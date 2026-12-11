@@ -31,7 +31,8 @@ Trwałość: `localStorage` natychmiast, wysyłka do Google Apps Script po 1,5 s
 - Tekst od użytkownika zawsze przez `esc()`. Liczby przez `fmt()` (przecinek dziesiętny), wejście przez `num()`.
 - Kolory przez zmienne CSS; kolory dni `--c-push/pull/upper` (fiolet/niebieski/zielony jak w Notion), akcent pomarańczowy.
 - Jedna zakładka: Trening. Wykres ćwiczenia to okienko otwierane z karty („Zobacz wykres”), nie osobna zakładka. Ustawienia pod zębatką. Okienko i ustawienia odkładają wpis w historii, żeby Wstecz na Androidzie je zamykał.
-- Zapis serii: ciężar −/+ na górze, pod spodem stałe wiersze serii (tyle, ile w planie) z powtórzeniami −/+ i ✓. ✓ zapisuje bieżący ciężar i powtórzenia z wiersza; ponowne ✓ cofa. Bez list liczb do wyboru i bez znikających elementów.
+- Karta ćwiczenia: duże pola „Ostatnio” (ciężar + powtórzenia z każdej serii) i „Cel”; po zrobieniu „Dziś” (zielone) obok „Ostatnio”. Kółko w prawym górnym rogu = oznacz całe ćwiczenie jako zrobione (zapisuje wartości z edytora albo z ostatniego razu); ponowne dotknięcie odznacza, a wartości wracają przy kolejnym zaznaczeniu (`ui.undo`).
+- Edytor (po rozwinięciu): ciężar −/+ (jeden dla wszystkich serii) i stałe wiersze powtórzeń −/+. **Zmiany to szkic (`ui.draft`) — nic nie zapisuje się automatycznie**; zapis tylko przyciskiem „Zapisz” (zwija kartę) albo kółkiem. Zwinięcie bez zapisu porzuca szkic.
 - Ciężar i serie mają być duże i wyróżnione. Bez tekstów-instrukcji w interfejsie.
 - Tylko ciemny motyw — jasnego nie dodawać.
 

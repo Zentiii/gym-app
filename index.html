@@ -89,36 +89,43 @@ label.f>.eyebrow{display:block;margin-bottom:6px}
 .extitle{display:flex;gap:10px;align-items:center}
 .exnum{width:26px;height:26px;border-radius:999px;background:var(--panel3);display:flex;align-items:center;justify-content:center;
   font-size:12px;font-weight:800;flex:none;color:var(--dim)}
-.ex.done .exnum{background:var(--c-ok);color:var(--btn-ink)}
-.t1{font-size:16px;font-weight:700;line-height:1.3}
+.t1{font-size:17px;font-weight:700;line-height:1.3;flex:1;min-width:0}
+.donebtn{width:46px;height:46px;border-radius:999px;border:2px solid var(--panel3);background:none;flex:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--panel3)}
+.donebtn[data-on="1"]{background:var(--c-ok);border-color:var(--c-ok);color:var(--btn-ink)}
+.donebtn:active{transform:scale(.92)}
+.ex.done .exnum{background:var(--f-ok);color:var(--t-ok)}
 .t2{font-size:12px;color:var(--dim);margin-top:8px;line-height:1.4}
 .t2 b{color:var(--text);font-weight:700}
-.bigrow{display:flex;gap:8px;margin-top:10px}
-.big{background:var(--panel2);border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.bigrow{display:flex;gap:8px;margin-top:12px}
+.big{background:var(--panel2);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
 .big.grow{flex:1}
-.big span{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim2);font-weight:700}
-.big b{font-size:24px;font-weight:800;line-height:1.15;white-space:nowrap}
-.big b small{font-size:13px;font-weight:700;color:var(--dim)}
-.up{color:var(--t-acc);font-weight:700}
-.logger{margin-top:14px}
+.big.today{background:var(--f-ok)}
+.big.today .lbl{color:var(--t-ok)}
+.big .lbl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim2);font-weight:700;white-space:nowrap}
+.big .v1{font-size:28px;font-weight:800;line-height:1.1;white-space:nowrap}
+.big .v1 small{font-size:14px;font-weight:700;color:var(--dim)}
+.big .v2{font-size:21px;font-weight:800;line-height:1.2;white-space:nowrap}
+.big .v2 i{font-style:normal;color:var(--dim2);margin:0 4px;font-weight:600}
+.big .v3{font-size:12px;color:var(--dim);font-weight:600}
+.up{margin-top:10px;color:var(--t-acc);font-weight:800;font-size:14px}
+.logger{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
 .wrow{display:grid;grid-template-columns:64px 1fr 64px;gap:10px;align-items:center;margin:8px 0 16px}
 .stepbtn{height:64px;border-radius:18px;background:var(--panel2);border:0;font-size:30px;font-weight:700;cursor:pointer}
-.stepbtn:active,.rstep button:active,.chk:active{transform:scale(.95)}
+.stepbtn:active,.rstep button:active{transform:scale(.95)}
 .wval{display:flex;align-items:baseline;justify-content:center;gap:6px}
 .wval input{width:120px;text-align:right;font-size:42px;font-weight:800;background:none;border:0;padding:0;border-radius:10px}
 .wval span{font-size:16px;font-weight:700;color:var(--dim)}
 .uplink{background:var(--f-acc);color:var(--t-acc);border:0;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;letter-spacing:0;text-transform:none;margin-left:6px}
-.srow{display:grid;grid-template-columns:26px 1fr 60px;gap:10px;align-items:center;margin-top:8px}
+.srow{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:center;margin-top:8px}
 .snum{font-size:14px;font-weight:800;color:var(--dim2);text-align:center}
-.rstep{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;background:var(--panel2);border-radius:16px}
-.rstep button{height:56px;border:0;background:none;font-size:26px;font-weight:700;cursor:pointer}
+.rstep{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;background:var(--panel2);border-radius:16px}
+.rstep button{height:56px;border:0;background:none;font-size:28px;font-weight:700;cursor:pointer}
 .rv{text-align:center;line-height:1.1}
-.rv b{font-size:26px;font-weight:800}
+.rv b{font-size:28px;font-weight:800}
 .rv span{display:block;font-size:11px;color:var(--dim);font-weight:600}
-.chk{height:56px;border-radius:16px;border:0;background:var(--panel2);font-size:24px;font-weight:800;color:var(--dim2);cursor:pointer}
-.chk[data-on="1"]{background:var(--c-ok);color:var(--btn-ink)}
-.srow.done .rstep{background:var(--f-ok)}
-.srow.done .snum{color:var(--t-ok)}
+.savebar{display:grid;grid-template-columns:auto 1fr;gap:8px;margin-top:16px}
+.savebar .btn{padding:16px 18px}
 
 /* --- okienko z wykresem --- */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50}
@@ -241,7 +248,7 @@ function normalize(d){
 
 /* ================= stan ================= */
 let S;
-const ui={tab:'trening',date:todayISO(),day:null,open:null,w:{},r:{},chart:null,metric:'top',pt:null,
+const ui={tab:'trening',date:todayISO(),day:null,open:null,draft:null,undo:{},chart:null,metric:'top',pt:null,
   syncState:'off',set:{syncUrl:'',showSetup:false}};
 
 function loadLocal(){try{const r=localStorage.getItem(KEY);return normalize(r?JSON.parse(r):null)}catch(e){return seed()}}
@@ -358,60 +365,60 @@ function viewTrening(){
   return day.slots.map((s,i)=>slotCard(s,i,wo)).join('');
 }
 
-function curW(exId){
-  if(ui.w[exId]!==undefined)return ui.w[exId];
-  const wo=findWorkout(ui.date,ui.day), en=wo&&wo.entries.find(e=>e.ex===exId);
-  if(en&&en.sets.length)return en.sets[en.sets.length-1].w;
-  const last=lastSession(exId);
-  return last?topW(last.sets,EX(exId).assist):'';
+/* Wartości na start edycji: dzisiejszy zapis, cofnięty zapis albo ostatni trening; bez historii — dół zakresu. */
+function draftFor(slot){
+  const exId=slot.cur, ex=EX(exId), en=getEntry(exId,false);
+  const base=en&&en.sets.length?en.sets:ui.undo[exId]||null;
+  const src=base||(lastSession(exId)||{}).sets||null;
+  const rows=Math.max(slot.sets,base?base.length:0);
+  return {slot:slot.id,w:src?topW(src,ex.assist):'',
+    reps:Array.from({length:rows},(_,i)=>{const s=src&&(src[i]||src[src.length-1]);return s&&s.r!=null?s.r:slot.lo})};
 }
+function draft(slot){if(!ui.draft||ui.draft.slot!==slot.id)ui.draft=draftFor(slot);return ui.draft}
 
-/* Powtórzenia na start w serii i: to, co już zmieniłeś, inaczej wynik z tej samej serii ostatnio, inaczej dół zakresu. */
-function repDefault(slot,exId,i,last){
-  const p=ui.r[exId]&&ui.r[exId][i]; if(p!=null)return p;
-  if(last){const s=last.sets[i]||last.sets[last.sets.length-1]; if(s&&s.r!=null)return s.r}
-  return slot.lo;
+function valBox(label,sets,ex,cls){
+  const u=unitLbl(ex.unit), ws=sets.map(s=>s.w), lo=Math.min(...ws), hi=Math.max(...ws), same=lo===hi;
+  return `<div class="big grow${cls?' '+cls:''}"><span class="lbl">${label}</span>
+    <span class="v1 mono">${same?fmt(lo):fmt(lo)+'–'+fmt(hi)} <small>${u}</small></span>
+    ${sets.some(s=>s.r!=null)?`<span class="v2 mono">${sets.map(s=>s.r==null?'—':s.r).join('<i>/</i>')}</span>`:''}
+    ${same?'':`<span class="v3 mono">${ws.map(fmt).join(' / ')} ${u}</span>`}</div>`;
 }
 
 function slotCard(slot,i,wo){
   const exId=slot.cur, ex=EX(exId), open=ui.open===slot.id, u=unitLbl(ex.unit);
-  const entry=wo&&wo.entries.find(e=>e.ex===exId);
-  const n=entry?entry.sets.length:0, done=n>=slot.sets;
-  const last=lastSession(exId), h=progressHint(slot,exId,last), w=curW(exId);
+  const entry=wo&&wo.entries.find(e=>e.ex===exId), done=!!(entry&&entry.sets.length);
+  const last=lastSession(exId), h=progressHint(slot,exId,last);
+  const lastB=last?valBox('Ostatnio · '+shortDate(last.date),last.sets,ex)
+    :'<div class="big grow"><span class="lbl">Ostatnio</span><span class="v1">—</span><span class="v3">pierwszy raz</span></div>';
+  const goal=`<div class="big"><span class="lbl">Cel</span><span class="v1 mono">${slot.lo}–${slot.hi}</span>
+    <span class="v3">${slot.setsTxt||slot.sets} serie${slot.rir?' · RIR '+slot.rir:''}</span></div>`;
   return `<div class="ex${open?' open':''}${done?' done':''}" id="slot-${slot.id}">
     <div class="exhead" data-act="open:${slot.id}">
-      <div class="extitle"><span class="exnum">${done?'✓':i+1}</span><div class="t1">${esc(ex.name)}</div></div>
-      ${open?'':`<div class="bigrow">
-        <div class="big grow"><span>Ciężar</span><b class="mono">${w===''?'—':fmt(num(w))} <small>${u}</small></b></div>
-        <div class="big grow"><span>Serie</span><b class="mono">${slot.setsTxt||slot.sets} × ${slot.lo}–${slot.hi}</b></div>
-        ${slot.rir?`<div class="big"><span>RIR</span><b class="mono">${slot.rir}</b></div>`:''}
-      </div>
-      <div class="t2">${n?'Dziś: '+setsSummary(entry.sets,ex):last?'Ostatnio: '+setsSummary(last.sets,ex)+' · '+shortDate(last.date):'Jeszcze bez historii'}
-        ${h&&!n?` · <span class="up">↑ dołóż do ${fmt(h.next)} ${u}</span>`:''}</div>`}
+      <div class="extitle"><span class="exnum">${i+1}</span><div class="t1">${esc(ex.name)}</div>
+        <button class="donebtn" data-on="${done?1:0}" data-act="done:${slot.id}" aria-label="${done?'Odznacz ćwiczenie':'Oznacz jako zrobione'}">✓</button></div>
+      <div class="bigrow">${done?valBox('Dziś',entry.sets,ex,'today')+lastB:lastB+goal}</div>
+      ${h&&!done&&!open?`<div class="up">↑ dołóż do ${fmt(h.next)} ${u}</div>`:''}
     </div>
-    ${open?loggerHtml(slot,ex,entry,h,last):''}
+    ${open?loggerHtml(slot,ex,h,done):''}
   </div>`;
 }
 
-function loggerHtml(slot,ex,entry,h,last){
-  const w=curW(ex.id), u=unitLbl(ex.unit), n=entry?entry.sets.length:0, rows=Math.max(slot.sets,n);
+function loggerHtml(slot,ex,h,done){
+  const d=draft(slot), u=unitLbl(ex.unit);
   return `<div class="logger">
-    <div class="eyebrow">Ciężar${h&&!n?`<button class="uplink" data-act="hintw:${slot.id}:${h.next}">↑ dołóż do ${fmt(h.next)} ${u}</button>`:''}</div>
+    <div class="eyebrow">Ciężar${h&&!done&&num(d.w)!==h.next?`<button class="uplink" data-act="hintw:${h.next}">↑ dołóż do ${fmt(h.next)} ${u}</button>`:''}</div>
     <div class="wrow">
       <button class="stepbtn" data-act="w:-" aria-label="Mniej">−</button>
-      <div class="wval"><input class="mono" inputmode="decimal" data-w="${ex.id}" value="${typeof w==='number'?fmt(w):esc(w)}" placeholder="0" aria-label="Ciężar"><span>${u}</span></div>
+      <div class="wval"><input class="mono" inputmode="decimal" data-w="1" value="${typeof d.w==='number'?fmt(d.w):esc(d.w)}" placeholder="0" aria-label="Ciężar"><span>${u}</span></div>
       <button class="stepbtn" data-act="w:+" aria-label="Więcej">+</button>
     </div>
-    <div class="eyebrow">Serie · ${slot.lo}–${slot.hi} powt.${slot.rir?' · RIR '+slot.rir:''}</div>
-    ${Array.from({length:rows},(_,i)=>{const s=entry&&entry.sets[i], r=s?s.r:repDefault(slot,ex.id,i,last);
-      return `<div class="srow${s?' done':''}">
-        <span class="snum">${i+1}</span>
-        <div class="rstep"><button data-act="r:${i}:-" aria-label="Mniej powtórzeń">−</button>
-          <div class="rv"><b class="mono">${r==null?'—':r}</b><span>${s?fmt(s.w)+' '+u:'powt.'}</span></div>
-          <button data-act="r:${i}:+" aria-label="Więcej powtórzeń">+</button></div>
-        <button class="chk" data-on="${s?1:0}" data-act="chk:${i}" aria-label="${s?'Cofnij serię':'Zapisz serię'} ${i+1}">✓</button>
-      </div>`}).join('')}
-    <button class="btn ghost" style="margin-top:14px" data-act="chart:${ex.id}">📈 Zobacz wykres</button>
+    <div class="eyebrow">Powtórzenia · cel ${slot.lo}–${slot.hi}</div>
+    ${d.reps.map((r,i)=>`<div class="srow"><span class="snum">${i+1}</span>
+      <div class="rstep"><button data-act="r:${i}:-" aria-label="Mniej powtórzeń w serii ${i+1}">−</button>
+        <div class="rv"><b class="mono">${r}</b><span>powt.</span></div>
+        <button data-act="r:${i}:+" aria-label="Więcej powtórzeń w serii ${i+1}">+</button></div></div>`).join('')}
+    <div class="savebar"><button class="btn ghost" data-act="chart:${ex.id}">📈 Wykres</button>
+      <button class="btn" data-act="save">Zapisz</button></div>
   </div>`;
 }
 
@@ -603,7 +610,7 @@ async function pull(){
     if(j&&j.ok&&!j.data){push();return}
     if(j&&j.ok&&j.data&&typeof j.data==='object'){
       const remote=normalize(j.data);
-      if((remote.updatedAt||0)>(S.updatedAt||0)){S=remote;localStorage.setItem(KEY,JSON.stringify(S));ui.w={};ui.r={};render();toast('Pobrano nowsze dane')}
+      if((remote.updatedAt||0)>(S.updatedAt||0)){S=remote;localStorage.setItem(KEY,JSON.stringify(S));ui.draft=null;ui.undo={};render();toast('Pobrano nowsze dane')}
       else if((S.updatedAt||0)>(remote.updatedAt||0)){push();return}
     }
     setSync(j&&j.ok?'ok':'err');
@@ -631,27 +638,29 @@ function cleanup(){
   S.workouts=S.workouts.filter(w=>w.entries.length);
 }
 
-/* Zaznaczenie serii zapisuje bieżący ciężar i powtórzenia z tego wiersza; ponowne dotknięcie cofa. */
-function toggleSet(i){
-  const slot=findSlot(ui.open); if(!slot)return;
-  const exId=slot.cur, en=getEntry(exId,false);
-  if(en&&en.sets[i]){en.sets.splice(i,1);cleanup();persist();return render()}
-  const raw=curW(exId), w=num(raw);
-  if(raw===''||!isFinite(w)||w<0){toast('Najpierw wpisz ciężar');return}
-  const r=repDefault(slot,exId,i,lastSession(exId));
-  const e=getEntry(exId,true); e.sets.push({w:r2(w),r}); ui.w[exId]=r2(w);
-  if(ui.r[exId])delete ui.r[exId][i];
+/* Zmiany w edytorze to szkic — trafiają do danych dopiero po „Zapisz” albo kółku „zrobione”. */
+function commit(slot,d){
+  const w=num(d.w);
+  if(d.w===''||!isFinite(w)||w<0){toast('Najpierw ustaw ciężar');return false}
+  const en=getEntry(slot.cur,true); en.sets=d.reps.map(r=>({w:r2(w),r}));
+  delete ui.undo[slot.cur];
   persist(); if(navigator.vibrate)navigator.vibrate(15);
-  if(e.sets.length===slot.sets)toast('Ćwiczenie zrobione 💪');
-  render();
+  return true;
 }
-
-function stepReps(i,dir){
+function collapse(id){ui.open=null;ui.draft=null;render();
+  requestAnimationFrame(()=>{const el=document.getElementById('slot-'+id);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})})}
+function saveDraft(){
   const slot=findSlot(ui.open); if(!slot)return;
-  const exId=slot.cur, en=getEntry(exId,false);
-  if(en&&en.sets[i]){en.sets[i].r=Math.max(1,(en.sets[i].r||slot.lo)+dir);persist();return render()}
-  const cur=repDefault(slot,exId,i,lastSession(exId));
-  (ui.r[exId]=ui.r[exId]||{})[i]=Math.max(1,cur+dir); render();
+  if(commit(slot,draft(slot))){toast('Zapisano');collapse(slot.id)}
+}
+function toggleDone(id){
+  const slot=findSlot(id); if(!slot)return;
+  const en=getEntry(slot.cur,false);
+  if(en&&en.sets.length){ui.undo[slot.cur]=en.sets.map(s=>({...s}));en.sets=[];cleanup();persist();
+    if(ui.open===id)ui.draft=draftFor(slot);toast('Odznaczono');return render()}
+  const d=ui.open===id?draft(slot):draftFor(slot);
+  if(!commit(slot,d)){ui.open=id;ui.draft=d;render();return scrollToOpen()}
+  toast('Zrobione 💪'); collapse(id);
 }
 
 function act(a){
@@ -659,19 +668,21 @@ function act(a){
   switch(k){
     case 'settings': return openLayer(()=>{ui.tab='wiecej';ui.open=null;window.scrollTo(0,0)});
     case 'back': return closeLayer();
-    case 'day': ui.day=v; ui.open=null; ui.w={}; ui.r={}; return render();
-    case 'open': ui.open=ui.open===v?null:v; render(); return scrollToOpen();
-    case 'hintw': ui.w[findSlot(v).cur]=Number(p[2]); return render();
-    case 'w': {const sl=findSlot(ui.open); if(!sl)return; const ex=EX(sl.cur);
-      const cur=num(curW(ex.id))||0; ui.w[ex.id]=Math.max(0,r2(cur+(v==='+'?1:-1)*ex.step)); return render()}
-    case 'r': return stepReps(Number(v),p[2]==='+'?1:-1);
-    case 'chk': return toggleSet(Number(v));
+    case 'day': ui.day=v; ui.open=null; ui.draft=null; ui.undo={}; return render();
+    case 'open': ui.draft=null; ui.open=ui.open===v?null:v; render(); return scrollToOpen();
+    case 'done': return toggleDone(v);
+    case 'save': return saveDraft();
+    case 'hintw': {const sl=findSlot(ui.open); if(!sl)return; draft(sl).w=Number(v); return render()}
+    case 'w': {const sl=findSlot(ui.open); if(!sl)return; const d=draft(sl), ex=EX(sl.cur);
+      d.w=Math.max(0,r2((num(d.w)||0)+(v==='+'?1:-1)*ex.step)); return render()}
+    case 'r': {const sl=findSlot(ui.open); if(!sl)return; const d=draft(sl), i=Number(v);
+      d.reps[i]=Math.max(1,d.reps[i]+(p[2]==='+'?1:-1)); return render()}
     case 'chart': return openLayer(()=>{ui.chart=v;ui.pt=null});
     case 'chartclose': return closeLayer();
     case 'metric': ui.metric=v; return render();
     case 'pt': ui.pt=Number(v); return render();
     case 'goto': {const date=v, day=p[2];
-      ui.chart=null; ui.date=date; ui.day=day; ui.open=null; ui.w={}; ui.r={};
+      ui.chart=null; ui.date=date; ui.day=day; ui.open=null; ui.draft=null; ui.undo={};
       if(history.state&&history.state.layer)history.back(); else render();
       return window.scrollTo(0,0)}
     case 'exunit': S.ex[ui.chart].unit=v; persist(); return render();
@@ -685,7 +696,7 @@ function act(a){
     case 'jsonout': return exportJson();
     case 'jsonin': return importJson();
     case 'reset': if(!confirm('Skasować wszystko, co wpisałeś, i wrócić do stanu z Notion? Tego nie da się cofnąć.'))return;
-      S=seed(); persist(); ui.w={}; ui.r={}; ui.day=null; toast('Przywrócono stan z Notion'); return render();
+      S=seed(); persist(); ui.draft=null; ui.undo={}; ui.day=null; toast('Przywrócono stan z Notion'); return render();
   }
 }
 
@@ -694,10 +705,10 @@ root.addEventListener('click',e=>{
   if(e.target.type==='date'&&e.target.showPicker){try{e.target.showPicker()}catch(_){}return}
   const el=e.target.closest('[data-act]');if(el)act(el.dataset.act)});
 root.addEventListener('input',e=>{const t=e.target;
-  if(t.dataset.w!==undefined)ui.w[t.dataset.w]=t.value;
+  if(t.dataset.w!==undefined){if(ui.draft)ui.draft.w=t.value}
   else if(t.dataset.set)ui.set[t.dataset.set]=t.value});
 root.addEventListener('change',e=>{const t=e.target;
-  if(t.dataset.field==='date'&&t.value){ui.date=t.value;ui.day=null;ui.open=null;ui.w={};ui.r={};render()}});
+  if(t.dataset.field==='date'&&t.value){ui.date=t.value;ui.day=null;ui.open=null;ui.draft=null;ui.undo={};render()}});
 root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.w!==undefined)e.target.blur()});
 
 function exportJson(){
@@ -711,7 +722,7 @@ function importJson(){
     r.onload=()=>{try{const d=JSON.parse(r.result);
       if(!d||!d.ex||!Array.isArray(d.workouts))throw 0;
       if(!confirm('Wczytać kopię? Obecne dane zostaną zastąpione.'))return;
-      S=normalize(d);persist();ui.w={};ui.r={};ui.day=null;toast('Wczytano kopię');render()}
+      S=normalize(d);persist();ui.draft=null;ui.undo={};ui.day=null;toast('Wczytano kopię');render()}
       catch(e){toast('To nie wygląda na kopię tej aplikacji')}};
     r.readAsText(f)};
   i.click();
