@@ -1,5 +1,5 @@
 // Synchronizacja aplikacji Siłka — wklej całość w Rozszerzenia → Apps Script.
-// Ten sam kod pokazuje aplikacja w Więcej → Synchronizacja (stała GAS w index.html) — trzymaj je identyczne.
+// Ten sam kod pokazuje aplikacja w Ustawieniach (stała GAS w index.html) — trzymaj je identyczne.
 var PLIK = 'silownia.json';
 
 function doGet(e){
@@ -41,14 +41,14 @@ function mirror(d){
   var sh = ss.getSheetByName('Serie') || ss.insertSheet('Serie');
   var ex = d.ex || {}, dni = {};
   (d.days || []).forEach(function(x){ dni[x.id] = x.name; });
-  var rows = [['Data','Dzień','Ćwiczenie','Seria','Ciężar','Jednostka','Powtórzenia','Sygnał barku/łokcia']];
+  var rows = [['Data','Dzień','Ćwiczenie','Seria','Ciężar','Jednostka','Powtórzenia']];
   (d.workouts || []).slice().sort(function(a,b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; })
     .forEach(function(w){
       (w.entries || []).forEach(function(en){
         var e = ex[en.ex] || {name: en.ex, unit: 'kg'};
         (en.sets || []).forEach(function(s, i){
           rows.push([w.date, dni[w.day] || w.day, e.name, i + 1, s.w,
-            e.unit === 'kaf' ? 'kafelki' : 'kg', s.r == null ? '' : s.r, en.flag ? 'tak' : '']);
+            e.unit === 'kaf' ? 'kafelki' : 'kg', s.r == null ? '' : s.r]);
         });
       });
     });

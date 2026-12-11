@@ -4,21 +4,21 @@ Osobista aplikacja jednej osoby, używana na siłowni z telefonu (Android, zains
 
 ## Domena
 
-- Plan: dni (`days`: push, pull, upper) → pozycje (`slots`) z zakresem powtórzeń `lo–hi`, liczbą serii i RIR. Każda pozycja ma listę zamienników `ex[]` i aktualnie wybrane ćwiczenie `cur`. Zamiana (⇄) zmienia `cur` na stałe.
+- Plan: dni (`days`: push, pull, upper) → pozycje (`slots`) z zakresem powtórzeń `lo–hi`, liczbą serii i RIR. Pozycja wskazuje ćwiczenie przez `cur` (pole `ex[]` zostało w danych na przyszłość). **Zamiana ćwiczeń jest celowo usunięta** — użytkownik nie chce jej na razie; nie dodawaj z powrotem bez prośby.
 - Ćwiczenie (`S.ex[id]`) ma **jedną historię niezależnie od dnia** — wyciskanie na płaskiej z Push i z Upper to ten sam wykres.
 - `unit`: `kg` albo `kaf` (kafelki na maszynach bez opisanych kilogramów — wartość to liczba kafelków, nie przeliczamy na kg).
 - `assist: true` — przeciwwaga (podciąganie na maszynie): **mniej kg = progres**. Każda logika porównująca ciężary musi to uwzględniać.
 - Progresja podwójna: górny zakres we wszystkich seriach na tym samym ciężarze → podpowiedź „dołóż” (`progressHint`). Pozycje `noProg` (V-raise od fizjo) jej nie dostają — tam nie goni się ciężaru.
 - Wynik treningu do wykrywania zastoju/spadku: szacowany 1RM Epleya; przy przeciwwadze najmniejszy ciężar, potem powtórzenia (`analyze`). Zastój = 3+ treningi bez poprawy rekordu.
-- 🩹 flaga przy wpisie = sygnał z barku/łokcia (w planie reguła: +1 RIR następnym razem). Ma trafić do przyszłego raportu dla AI.
+- Dzień na start: ten już zaczęty danego dnia, inaczej ten, którego nie było najdłużej (`suggestDay`). **Nie opierać się na rozpisce dni tygodnia z Notion** — treningi są przestawne.
 
 ## Architektura
 
 Jeden plik `index.html`, vanilla JS, bez budowania — ten sam wzorzec co wcześniejszy panel budżetu. Pełne przemalowanie `innerHTML` przy każdej zmianie, zdarzenia przez delegację: `data-act="akcja:param"` → `act()`. Pole ciężaru (`data-w`) aktualizuje stan bez przerysowania, żeby nie tracić focusu.
 
 ```
-S  — {v:1, ex:{id:{id,name,unit,step,assist?}}, days:[{id,name,sub,color,slots:[…]}], workouts:[{id,date,day,imported?,entries:[{ex,flag,sets:[{w,r}]}]}], updatedAt}
-ui — stan ulotny: tab, date, day, open (otwarta pozycja), w (wpisywane ciężary), sheet, ex (szczegóły ćwiczenia), metric, pt…
+S  — {v:1, ex:{id:{id,name,unit,step,assist?}}, days:[{id,name,sub,color,slots:[…]}], workouts:[{id,date,day,imported?,entries:[{ex,sets:[{w,r}]}]}], updatedAt}
+ui — stan ulotny: tab ('trening'|'wiecej'), date, day, open (otwarta pozycja), w (wpisywany ciężar), r (powtórzenia w niezaznaczonych seriach), chart (okienko z wykresem), metric, pt…
 ```
 
 Trwałość: `localStorage` natychmiast, wysyłka do Google Apps Script po 1,5 s (`queuePush`). Skrypt trzyma `silownia.json` na Dysku i robi arkusz „Serie” (wiersz na serię). Konflikty: wygrywa nowszy `updatedAt` — nie przerabiać na merge bez prośby. Kod skryptu jest w stałej `GAS` i w `apps-script.gs` — **muszą być identyczne** (plik `.gs` generowany z `index.html`). Adres skryptu tylko w `localStorage`, nigdy w repo (repo jest publiczne).
@@ -30,10 +30,13 @@ Trwałość: `localStorage` natychmiast, wysyłka do Google Apps Script po 1,5 s
 - Cały interfejs po polsku, komunikaty po ludzku.
 - Tekst od użytkownika zawsze przez `esc()`. Liczby przez `fmt()` (przecinek dziesiętny), wejście przez `num()`.
 - Kolory przez zmienne CSS; kolory dni `--c-push/pull/upper` (fiolet/niebieski/zielony jak w Notion), akcent pomarańczowy.
-- Zapis serii ma zostać w 1–2 dotknięciach: dotknięcie liczby powtórzeń = zapis serii z bieżącym ciężarem.
+- Jedna zakładka: Trening. Wykres ćwiczenia to okienko otwierane z karty („Zobacz wykres”), nie osobna zakładka. Ustawienia pod zębatką. Okienko i ustawienia odkładają wpis w historii, żeby Wstecz na Androidzie je zamykał.
+- Zapis serii: ciężar −/+ na górze, pod spodem stałe wiersze serii (tyle, ile w planie) z powtórzeniami −/+ i ✓. ✓ zapisuje bieżący ciężar i powtórzenia z wiersza; ponowne ✓ cofa. Bez list liczb do wyboru i bez znikających elementów.
+- Ciężar i serie mają być duże i wyróżnione. Bez tekstów-instrukcji w interfejsie.
+- Tylko ciemny motyw — jasnego nie dodawać.
 
 ## Plan rozwoju
 
-1. ✅ Etap 1: plan, zapis serii, zamiana ćwiczeń, kafelki, wykresy, synchronizacja.
+1. ✅ Etap 1: plan, zapis serii, kafelki, wykres w okienku, synchronizacja. (Zamiana ćwiczeń, sygnał barku, jasny motyw i zakładka Postępy usunięte na prośbę użytkownika.)
 2. Etap 2: kalendarz (wypełniany automatycznie z treningów + ręczne wpisy, np. brzuch) i zakładka Ciało (waga ze średnią 7-dniową, obwody).
 3. Etap 3: raport dla AI do schowka (1/2/3 miesiące, z zasadami planu), edycja planu w aplikacji.
