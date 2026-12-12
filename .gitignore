@@ -2,3 +2,6 @@
 .DS_Store
 # prywatne screeny pomiarów (repo jest publiczne)
 dane/
+
+# zrzuty ekranów do Figmy (widać na nich pomiary ciała)
+screeny/
