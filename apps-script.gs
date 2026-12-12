@@ -52,10 +52,11 @@ function mirror(d){
     });
   });
   tabela(ss, 'Serie', serie);
-  var cialo = [['Data','Waga (kg)','Pas (cm)','Klatka (cm)','Ramię (cm)']];
+  var pola = [['weight','Waga (kg)'],['waist','Pas (cm)'],['chest','Klatka (cm)'],['arm','Ramię (cm)'],
+    ['hips','Biodra (cm)'],['thigh','Udo (cm)'],['calf','Łydka (cm)']];
+  var cialo = [['Data'].concat(pola.map(function(p){ return p[1]; }))];
   (d.body || []).slice().sort(byDate).forEach(function(b){
-    cialo.push([b.date, b.weight == null ? '' : b.weight, b.waist == null ? '' : b.waist,
-      b.chest == null ? '' : b.chest, b.arm == null ? '' : b.arm]);
+    cialo.push([b.date].concat(pola.map(function(p){ return b[p[0]] == null ? '' : b[p[0]]; })));
   });
   tabela(ss, 'Ciało', cialo);
   var akt = [['Data','Aktywność']];

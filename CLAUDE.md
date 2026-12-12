@@ -18,7 +18,8 @@ Jeden plik `index.html`, vanilla JS, bez budowania — ten sam wzorzec co wcześ
 
 ```
 S  — {v:1, ex:{id:{id,name,unit,step,assist?}}, days:[{id,name,sub,color,slots:[…]}], workouts:[{id,date,day,imported?,entries:[{ex,sets:[{w,r}]}]}],
-     body:[{id,date,weight?,waist?,chest?,arm?}] (jeden pomiar na dzień), acts:['Brzuch',…], marks:[{date,type}], updatedAt}
+     body:[{id,date,weight?,waist?,chest?,arm?,hips?,thigh?,calf?}] (jeden pomiar na dzień), acts:['Brzuch',…], marks:[{date,type}],
+     imports:['avodiet-2026-12',…] (wykonane jednorazowe importy z BODY_IMPORTS — z sync czekają na pierwszy pull), updatedAt}
 ui — stan ulotny: tab ('trening'|'kalendarz'|'cialo'|'wiecej'), prevTab, cal/calSel (kalendarz), body (formularz pomiaru, metryka), date, day, open (otwarta pozycja), w (wpisywany ciężar), r (powtórzenia w niezaznaczonych seriach), chart (okienko z wykresem), metric, pt…
 ```
 
@@ -33,7 +34,7 @@ Trwałość: `localStorage` natychmiast, wysyłka do Google Apps Script po 1,5 s
 - Kolory przez zmienne CSS; kolory dni `--c-push/pull/upper` (fiolet/niebieski/zielony jak w Notion), akcent pomarańczowy.
 - Dolne zakładki: Trening, Kalendarz, Ciało. Bez napisu z nazwą aplikacji u góry (po lewej status synchronizacji, po prawej zębatka ustawień). Wykres ćwiczenia to okienko otwierane z karty, nie osobna zakładka.
 - Kalendarz: treningi pojawiają się same z zapisanych serii (kolor dnia); ręcznie zaznacza się tylko inne aktywności (`acts`, domyślnie Brzuch, można dopisać własne). Dotknięcie treningu/dnia otwiera Trening na tej dacie.
-- Ciało: pomiar na wybrany dzień (waga −/+ 0,1, opcjonalne obwody), zapis przyciskiem; wykres z średnią z 7 dni dla wagi, zmiana z 30 dni, historia (dotknięcie = edycja).
+- Ciało: u góry lista rozwijana (co na wykresie) i „+ Nowy pomiar” po prawej; formularz pomiaru to okienko (waga −/+ 0,1, opcjonalne obwody, zapis przyciskiem), otwierane też dotknięciem wpisu w historii. Zakres wykresu: miesiąc / 3 mies. (domyślnie) / 6 mies. / wszystko; bez średniej (usunięta na prośbę użytkownika), kropki pomiarów jaskrawopomarańczowe (`--c-pt`), zmiana w wybranym zakresie. Historia: karta na pomiar, nagłówki miesięcy, waga ze zmianą od poprzedniej, obwody w siatce.
 - Ustawienia pod zębatką. Okienko i ustawienia odkładają wpis w historii, żeby Wstecz na Androidzie je zamykał.
 - Karta ćwiczenia: duże pola „Ostatnio” (ciężar + powtórzenia z każdej serii) i „Cel”; po zrobieniu „Dziś” (zielone) obok „Ostatnio”. Małe kółko (rozmiar numerka) w prawym górnym rogu = oznacz całe ćwiczenie jako zrobione (zapisuje wartości z edytora albo z ostatniego razu); ponowne dotknięcie odznacza, a wartości wracają przy kolejnym zaznaczeniu (`ui.undo`).
 - Edytor (po rozwinięciu): ciężar −/+ (jeden dla wszystkich serii) i stałe wiersze powtórzeń −/+. **Zmiany to szkic (`ui.draft`) — nic nie zapisuje się automatycznie**; zapis tylko przyciskiem „Zapisz” (zwija kartę) albo kółkiem. Zwinięcie bez zapisu porzuca szkic.

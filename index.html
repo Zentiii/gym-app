@@ -18,7 +18,7 @@
   color-scheme:dark;
   --ink:#0A0B0D; --panel:#16181C; --panel2:#1E2127; --panel3:#2A2E36; --line:#2A2E36;
   --text:#EDEFF3; --dim:#8B919C; --dim2:#5F6672;
-  --c-acc:#FF8A3D; --c-ok:#35D07F; --bad:#FF4D5E;
+  --c-acc:#FF8A3D; --c-pt:#FFA24D; --c-ok:#35D07F; --bad:#FF4D5E;
   --t-acc:#FFB07A; --t-ok:#5FE39C; --t-bad:#FF8792;
   --f-acc:rgba(255,138,61,.16); --f-ok:rgba(53,208,127,.16); --f-bad:rgba(255,77,94,.16);
   --c-push:#A78BFA; --c-pull:#5B8DEF; --c-upper:#35D07F;
@@ -153,6 +153,26 @@ label.f>.eyebrow{display:block;margin-bottom:6px}
 .mgrid label{display:flex;flex-direction:column;gap:4px}
 .mgrid input{padding:10px;font-size:18px;font-weight:700;text-align:center}
 .linkbtn{background:none;border:0;color:var(--t-acc);font-size:13px;font-weight:700;cursor:pointer;padding:10px 0 0}
+.bodyhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.sel{position:relative;display:inline-block}
+.sel select{appearance:none;-webkit-appearance:none;background:var(--panel2);color:var(--text);border:0;border-radius:14px;
+  padding:10px 40px 10px 14px;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
+.sel option{background:var(--panel2);color:var(--text)}
+.sel::after{content:'';position:absolute;right:16px;top:50%;width:7px;height:7px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);
+  transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.hmonth{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim2);font-weight:700;margin:20px 4px 8px}
+.sec>h2+.hmonth{margin-top:4px}
+.hcard{display:block;width:100%;text-align:left;background:var(--panel);border:0;border-radius:18px;padding:14px 16px;margin-top:8px;
+  cursor:pointer;color:var(--text);font:inherit}
+.hcard:active{transform:scale(.99)}
+.hhead{display:flex;align-items:baseline;gap:10px}
+.hdate{flex:1;font-size:14px;font-weight:700;color:var(--dim)}
+.hdelta{font-size:12px;font-weight:700;color:var(--dim2)}
+.hw{font-size:21px;font-weight:800}
+.hw small{font-size:12px;color:var(--dim);font-weight:700;margin-left:3px}
+.hgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.hgrid span{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim2);font-weight:700}
+.hgrid b{display:block;font-size:15px;font-weight:700;margin-top:3px}
 
 /* --- dolne zakładki --- */
 .bottomnav{position:fixed;left:0;right:0;bottom:0;height:calc(72px + env(safe-area-inset-bottom));background:var(--ink);
@@ -271,20 +291,52 @@ function seed(){
     W('2026-12-10','push',[['plaska',x3(23.5,8,7,8)],['skos',x3(18.2,10,10,10)],['rozpkl',x3(8,12,12,12)],
       ['rozpodw',x3(5,12,15,12)],['triceps',x3(22.5,12,8,8)]])
   ];
-  return {v:1,ex,days,workouts,body:[],acts:['Brzuch'],marks:[],updatedAt:0};
+  return {v:1,ex,days,workouts,body:[],acts:['Brzuch'],marks:[],imports:[],updatedAt:0};
 }
 
 function normalize(d){
   if(!d||typeof d!=='object'||!d.ex||!Array.isArray(d.days)||!Array.isArray(d.workouts))return seed();
   return {v:1,ex:d.ex,days:d.days,workouts:d.workouts,
     body:Array.isArray(d.body)?d.body:[],acts:Array.isArray(d.acts)?d.acts:['Brzuch'],marks:Array.isArray(d.marks)?d.marks:[],
-    updatedAt:d.updatedAt||0};
+    imports:Array.isArray(d.imports)?d.imports:[],updatedAt:d.updatedAt||0};
+}
+
+/* Jednorazowe importy pomiarów ciała z innych aplikacji. Wpis trafia tylko w dzień, w którym nie ma jeszcze
+   pomiaru; znacznik w S.imports pilnuje, żeby usunięty ręcznie pomiar nie wracał.
+   [data, waga, pas, biodra, klatka, ramię, udo, łydka] */
+const BODY_IMPORTS=[{id:'avodiet-2026-12',rows:[
+  ['2025-11-21',63.7,77,91.5,84,27,54,38.5],['2025-12-16',63,75,91.5,83.5,27,54,38.5],['2025-12-26',63.5,75,91.5,84,27,54.5,39],
+  ['2026-01-09',64,75,91.5,84,27,54.5,39],['2026-02-13',64.4,75.5,92,86,27,53,38.5],['2026-03-01',64.75,75,92,84,27,55,38.5],
+  ['2026-03-24',64.25,75,90.5,84,27,53,37],['2026-04-17',64.4,75,90,85,27.5,53.5,38.5],['2026-04-22',64.4,75,90,85,27.5,53.5,38.5],
+  ['2026-05-01',65,75.5,91.5,85,27,54.5,38.5],['2026-05-08',65,75.5,92,84,27,55,39],['2026-05-15',64,75.5,91,84,27,54.5,38],
+  ['2026-05-25',64,75.5,91,84,27,54.5,38],['2026-06-02',64.85,75.5,91,84,27,54.5,38],['2026-06-08',65.5,75.5,91,85,27,56,38],
+  ['2026-06-16',64.25,75.5,91,84,27,56,38],['2026-06-23',65.6,75.5,91.5,85.5,27.5,56,38],['2026-07-01',66,75.5,91.5,86,28,56,38],
+  ['2026-07-06',66.25,75.5,91.5,88,28,54.5,38.5],['2026-07-14',66.95,75.5,91.5,88,28,54.5,38.5],['2026-07-20',66.95,75,91.5,89,28.5,54.5,38.5],
+  ['2026-07-28',67.4,75.5,91.5,89,28,54.5,38.5],['2026-08-04',68,77,91.5,89,28.5,55,38.5],['2026-08-11',68.4,76.5,92,90,28.5,54,38.5],
+  ['2026-08-19',68.6,76.5,91.5,90,28.5,55,38.5],['2026-08-26',69,77,92,91,28.5,55,38.5],['2026-09-02',69.6,77,93,91,29,55.5,38.5],
+  ['2026-09-09',69.7,77,93,91,29,55.5,38.5],['2026-09-29',70.8,78,94,93,29,57.5,38.5],['2026-10-06',70.8,78,94,93,29,57,38.5],
+  ['2026-10-12',71.3,79,94,93,29.5,57,39],['2026-10-19',70.9,78,94,93,29.5,57,39],['2026-10-28',71.7,78,94,93,29,57,39],
+  ['2026-11-03',71.8,78,94,93,29,57,39],['2026-11-10',71.65,79,95.5,93,29,57,39],['2026-11-16',71.8,79,96,93,29,57.5,39],
+  ['2026-11-25',72.2,79,96,93,29.5,57.5,39],['2026-11-30',72.4,79,96,94,29.5,57.5,39],['2026-12-07',72.5,79,96,94,29.5,57.5,39]]}];
+function applyImports(){
+  let n=0, changed=false;
+  if(!Array.isArray(S.imports))S.imports=[];
+  for(const imp of BODY_IMPORTS){
+    if(S.imports.includes(imp.id))continue;
+    for(const [date,weight,waist,hips,chest,arm,thigh,calf] of imp.rows){
+      if(S.body.some(x=>x.date===date))continue;
+      S.body.push({id:uid(),date,weight,waist,hips,chest,arm,thigh,calf}); n++}
+    S.imports.push(imp.id); changed=true;
+  }
+  if(!changed)return;
+  persist(); ui.body.loaded=null; render();
+  if(n)toast('Dodano '+n+' pomiarów ciała z poprzedniej aplikacji');
 }
 
 /* ================= stan ================= */
 let S;
 const ui={tab:'trening',prevTab:'trening',cal:todayISO().slice(0,7),calSel:todayISO(),newAct:'',
-  body:{date:todayISO(),loaded:null,f:{},more:false,metric:'weight',pt:null},date:todayISO(),day:null,open:null,draft:null,undo:{},chart:null,metric:'top',pt:null,
+  body:{date:todayISO(),loaded:null,f:{},more:false,metric:'weight',range:'3m',form:false,pt:null},date:todayISO(),day:null,open:null,draft:null,undo:{},chart:null,metric:'top',pt:null,
   syncState:'off',set:{syncUrl:'',showSetup:false}};
 
 function loadLocal(){try{const r=localStorage.getItem(KEY);return normalize(r?JSON.parse(r):null)}catch(e){return seed()}}
@@ -388,9 +440,9 @@ function render(){
         :`<button class="iconbtn" data-act="settings" aria-label="Ustawienia">${svgGear('var(--dim)')}</button>`}
     </div>${t==='trening'?treningTop():''}</div></div>
   <div class="wrap">${t==='trening'?viewTrening():t==='kalendarz'?viewCalendar():t==='cialo'?viewBody():viewSettings()}</div>
-  ${ui.chart?chartSheet(ui.chart):''}
+  ${ui.chart?chartSheet(ui.chart):t==='cialo'&&ui.body.form?bodySheet():''}
   ${set?'':bottomNav()}`;
-  document.body.style.overflow=ui.chart?'hidden':'';
+  document.body.style.overflow=ui.chart||(t==='cialo'&&ui.body.form)?'hidden':'';
 }
 
 function bottomNav(){
@@ -590,7 +642,8 @@ function calDay(iso){
 }
 
 /* ---------- Ciało ---------- */
-const METRICS=[{k:'weight',label:'Waga',unit:'kg'},{k:'waist',label:'Pas',unit:'cm'},{k:'chest',label:'Klatka',unit:'cm'},{k:'arm',label:'Ramię',unit:'cm'}];
+const METRICS=[{k:'weight',label:'Waga',unit:'kg'},{k:'waist',label:'Pas',unit:'cm'},{k:'chest',label:'Klatka',unit:'cm'},{k:'arm',label:'Ramię',unit:'cm'},
+  {k:'hips',label:'Biodra',unit:'cm'},{k:'thigh',label:'Udo',unit:'cm'},{k:'calf',label:'Łydka',unit:'cm'}];
 const bodySorted=()=>S.body.slice().sort((a,b)=>a.date.localeCompare(b.date));
 /* Formularz ładuje się z pomiaru z wybranego dnia, a jak go nie ma — z ostatniej wagi. */
 function bodyForm(){
@@ -599,15 +652,11 @@ function bodyForm(){
     const e=S.body.find(x=>x.date===b.date), lastW=bodySorted().filter(x=>x.weight!=null).pop();
     b.f={}; METRICS.forEach(m=>{b.f[m.k]=e&&e[m.k]!=null?fmt(e[m.k]):''});
     if(!e&&lastW)b.f.weight=fmt(lastW.weight);
-    b.more=!!(e&&(e.waist!=null||e.chest!=null||e.arm!=null)); b.loaded=b.date;
+    b.more=!!(e&&METRICS.slice(1).some(m=>e[m.k]!=null)); b.loaded=b.date;
   }
   return b.f;
 }
-/* Średnia z pomiarów z ostatnich 7 dni (wygładza codzienne wahania wagi). */
-function avg7(pts){return pts.map(p=>{const from=isoOf(new Date(parseISO(p.date).getTime()-6*864e5));
-  const win=pts.filter(q=>q.date>=from&&q.date<=p.date);return {date:p.date,v:r2(win.reduce((s,q)=>s+q.v,0)/win.length)}})}
-
-function lineChart(pts,avg,sel,act){
+function lineChart(pts,sel,act){
   const W=Math.max(260,Math.min(window.innerWidth,640)-60), H=200, pl=36, pr=12, pt=12, pb=26;
   const ts=pts.map(p=>parseISO(p.date).getTime());
   let x0=Math.min(...ts), x1=Math.max(...ts); if(x1===x0){x0-=4*864e5;x1+=4*864e5}
@@ -619,23 +668,68 @@ function lineChart(pts,avg,sel,act){
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Wykres pomiarów">
     ${ticks.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+3}" text-anchor="end">${fmt(v)}</text>`).join('')}
     ${[...new Set(xl)].map(i=>`<text x="${X(ts[i])}" y="${H-8}" text-anchor="${i===0?'start':i===pts.length-1?'end':'middle'}">${shortDate(pts[i].date)}</text>`).join('')}
-    ${avg&&pts.length>1?`<polyline points="${avg.map((p,i)=>X(ts[i])+','+Y(p.v)).join(' ')}" fill="none" stroke="var(--c-acc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>`:''}
-    <polyline points="${pts.map((p,i)=>X(ts[i])+','+Y(p.v)).join(' ')}" fill="none" stroke="var(--dim2)" stroke-width="1.5" stroke-dasharray="${avg?'3 4':'0'}"/>
-    ${pts.map((p,i)=>`<circle cx="${X(ts[i])}" cy="${Y(p.v)}" r="${i===sel?7:4.5}" fill="${i===sel?'var(--text)':'var(--dim)'}" stroke="var(--panel)" stroke-width="2"/>
+    <polyline points="${pts.map((p,i)=>X(ts[i])+','+Y(p.v)).join(' ')}" fill="none" stroke="var(--c-pt)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".45"/>
+    ${pts.map((p,i)=>`<circle cx="${X(ts[i])}" cy="${Y(p.v)}" r="${i===sel?7:4.5}" fill="${i===sel?'var(--text)':'var(--c-pt)'}" stroke="${i===sel?'var(--c-pt)':'var(--panel)'}" stroke-width="${i===sel?3:2}"/>
       <circle cx="${X(ts[i])}" cy="${Y(p.v)}" r="16" fill="transparent" data-act="${act}:${i}" style="cursor:pointer"/>`).join('')}
   </svg>`;
 }
 
+/* Zakres wykresu liczony wstecz od dziś. */
+const RANGES=[['1m','Miesiąc',1],['3m','3 mies.',3],['6m','6 mies.',6],['all','Wszystko',0]];
+const plPomiar=n=>n===1?'pomiar':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'pomiary':'pomiarów';
+function rangeFrom(r){const R=RANGES.find(x=>x[0]===r);if(!R||!R[2])return '';
+  const d=parseISO(todayISO());d.setMonth(d.getMonth()-R[2]);return isoOf(d)}
+
 function viewBody(){
+  const b=ui.body, M=METRICS.find(m=>m.k===b.metric)||METRICS[0], R=RANGES.find(x=>x[0]===b.range)||RANGES[3];
+  const all=bodySorted().filter(x=>x[M.k]!=null).map(x=>({date:x.date,v:x[M.k]}));
+  const from=rangeFrom(R[0]), k0=all.findIndex(p=>p.date>=from), k=k0<0?all.length:k0;
+  const pts=all.slice(k);
+  const sel=b.pt!=null&&pts[b.pt]?b.pt:pts.length-1, cur=pts[pts.length-1], first=pts[0], ch=cur?r2(cur.v-first.v):0;
+  return `<div class="bodyhead">
+    <label class="sel"><select data-field="bmetric" aria-label="Co pokazać na wykresie">${METRICS.map(m=>
+      `<option value="${m.k}"${m.k===M.k?' selected':''}>${m.label}</option>`).join('')}</select></label>
+    <button class="btn slim" data-act="bnew">+ Nowy pomiar</button></div>
+  <div class="seg2" style="margin-top:12px">${RANGES.map(([id,l])=>`<button data-on="${id===R[0]?1:0}" data-act="brange:${id}">${l}</button>`).join('')}</div>
+  ${!all.length?`<div class="empty" style="margin-top:10px">Brak pomiarów: ${M.label.toLowerCase()}.</div>`
+   :!pts.length?`<div class="empty" style="margin-top:10px">Brak pomiarów w tym okresie.</div>`:`
+  <div class="card" style="margin-top:10px">${lineChart(pts,sel,'bpt')}
+    <div class="t2"><b>${dayLabel(pts[sel].date)}</b> · ${fmt(pts[sel].v)} ${M.unit}</div>
+  </div>
+  <div class="stats">
+    <div class="stat"><span>Teraz</span><b class="mono">${fmt(cur.v)} ${M.unit}</b><span>${shortDate(cur.date)}</span></div>
+    <div class="stat"><span>Zmiana</span><b class="mono">${ch>0?'+':''}${fmt(ch)} ${M.unit}</b><span>od ${shortDate(first.date)}</span></div>
+    <div class="stat"><span>Min – max</span><b class="mono">${fmt(Math.min(...pts.map(p=>p.v)))}–${fmt(Math.max(...pts.map(p=>p.v)))}</b><span>${pts.length} ${plPomiar(pts.length)}</span></div>
+  </div>`}
+  ${bodyHistory()}`;
+}
+
+/* Historia: karta na pomiar, nagłówki miesięcy, waga ze zmianą od poprzedniego ważenia, obwody w siatce. */
+function bodyHistory(){
+  const rows=bodySorted(); if(!rows.length)return '';
+  let out='', month='';
+  for(let i=rows.length-1;i>=0;i--){
+    const x=rows[i], ym=x.date.slice(0,7);
+    if(ym!==month){month=ym;out+=`<div class="hmonth">${MONTHS[+ym.slice(5)-1]} ${ym.slice(0,4)}</div>`}
+    let prev=null; for(let j=i-1;j>=0;j--)if(rows[j].weight!=null){prev=rows[j];break}
+    const d=x.weight!=null&&prev?r2(x.weight-prev.weight):0, circ=METRICS.slice(1).filter(m=>x[m.k]!=null);
+    out+=`<button class="hcard" data-act="bedit:${x.date}">
+      <div class="hhead"><span class="hdate">${dayLabel(x.date)}</span>
+        ${d?`<span class="hdelta mono">${d>0?'+':''}${fmt(d)}</span>`:''}
+        ${x.weight!=null?`<span class="hw mono">${fmt(x.weight)}<small>kg</small></span>`:''}</div>
+      ${circ.length?`<div class="hgrid">${circ.map(m=>`<div><span>${m.label}</span><b class="mono">${fmt(x[m.k])}</b></div>`).join('')}</div>`:''}
+    </button>`;
+  }
+  return `<div class="sec"><h2>Historia</h2>${out}</div>`;
+}
+
+/* Formularz pomiaru w okienku: „Nowy pomiar” (dziś) albo dotknięcie wpisu w historii. */
+function bodySheet(){
   const b=ui.body, f=bodyForm(), exists=S.body.some(x=>x.date===b.date), today=b.date===todayISO();
-  const M=METRICS.find(m=>m.k===b.metric)||METRICS[0];
-  const pts=bodySorted().filter(x=>x[M.k]!=null).map(x=>({date:x.date,v:x[M.k]}));
-  const sel=b.pt!=null&&pts[b.pt]?b.pt:pts.length-1, cur=pts[pts.length-1];
-  const ago=cur?isoOf(new Date(parseISO(cur.date).getTime()-30*864e5)):null;
-  const base=cur?(pts.filter(p=>p.date<=ago).pop()||pts[0]):null, ch=cur?r2(cur.v-base.v):0;
-  const avg=M.k==='weight'?avg7(pts):null;
-  return `<div class="sec" style="margin-top:8px"><h2>Pomiar</h2><div class="card">
-    <label class="datepill">📅 ${today?'Dziś · ':''}${dayLabel(b.date)}<input type="date" data-field="bdate" value="${b.date}" aria-label="Data pomiaru"></label>
+  return `<div class="overlay" data-act="bclose"></div>
+  <div class="sheet" role="dialog" aria-label="Pomiar ciała">
+    <div class="sheethead"><h3>${exists?'Pomiar':'Nowy pomiar'}</h3><button class="x" data-act="bclose" aria-label="Zamknij">✕</button></div>
+    <label class="datepill" style="margin-top:12px">📅 ${today?'Dziś · ':''}${dayLabel(b.date)}<input type="date" data-field="bdate" value="${b.date}" aria-label="Data pomiaru"></label>
     <div class="eyebrow" style="margin-top:14px">Waga</div>
     <div class="wrow">
       <button class="stepbtn" data-act="bw:-" aria-label="Mniej">−</button>
@@ -647,22 +741,7 @@ function viewBody(){
       :'<button class="linkbtn" data-act="bmore">+ Dodaj obwody</button>'}
     <div class="savebar" style="grid-template-columns:${exists?'auto 1fr':'1fr'}">${exists?'<button class="btn ghost" data-act="bdel">Usuń</button>':''}
       <button class="btn" data-act="bsave">${exists?'Zapisz zmiany':'Zapisz'}</button></div>
-  </div></div>
-  <div class="seg2" style="margin-top:20px">${METRICS.map(m=>`<button data-on="${m.k===M.k?1:0}" data-act="bmetric:${m.k}">${m.label}</button>`).join('')}</div>
-  ${!pts.length?`<div class="empty" style="margin-top:10px">Brak pomiarów: ${M.label.toLowerCase()}. Wpisz pierwszy powyżej.</div>`:`
-  <div class="card" style="margin-top:10px">${lineChart(pts,avg,sel,'bpt')}
-    ${avg&&pts.length>1?'<div class="legend"><span><i style="background:var(--c-acc)"></i>średnia z 7 dni</span><span><i style="background:var(--dim)"></i>pomiar</span></div>':''}
-    <div class="t2"><b>${dayLabel(pts[sel].date)}</b> · ${fmt(pts[sel].v)} ${M.unit}${avg?' · średnia '+fmt(avg[sel].v)+' '+M.unit:''}</div>
-  </div>
-  <div class="stats">
-    <div class="stat"><span>Teraz</span><b class="mono">${fmt(cur.v)} ${M.unit}</b><span>${shortDate(cur.date)}</span></div>
-    <div class="stat"><span>Zmiana 30 dni</span><b class="mono">${ch>0?'+':''}${fmt(ch)} ${M.unit}</b><span>od ${shortDate(base.date)}</span></div>
-    <div class="stat"><span>Min – max</span><b class="mono">${fmt(Math.min(...pts.map(p=>p.v)))}–${fmt(Math.max(...pts.map(p=>p.v)))}</b><span>${pts.length} pomiarów</span></div>
-  </div>`}
-  ${S.body.length?`<div class="sec"><h2>Historia</h2><div class="card" style="padding:2px 14px">${bodySorted().reverse().map(x=>
-    `<button class="hrow" data-act="bedit:${x.date}"><div class="m"><div class="t2" style="margin:0"><b>${dayLabel(x.date)}</b></div>
-      <div class="t2">${METRICS.filter(m=>x[m.k]!=null).map(m=>(m.k==='weight'?'':m.label.toLowerCase()+' ')+'<b>'+fmt(x[m.k])+' '+m.unit+'</b>').join(' · ')}</div></div>
-      <span class="arrow">›</span></button>`).join('')}</div></div>`:''}`;
+  </div>`;
 }
 
 function saveBody(){
@@ -674,7 +753,7 @@ function saveBody(){
   if(!any){toast('Wpisz przynajmniej wagę');return}
   const old=S.body.find(x=>x.date===b.date); if(old)e.id=old.id;
   S.body=S.body.filter(x=>x.date!==b.date).concat([e]);
-  persist(); b.loaded=null; b.pt=null; toast('Zapisano pomiar'); render();
+  persist(); b.loaded=null; b.pt=null; toast('Zapisano pomiar'); closeLayer();
 }
 
 /* ---------- Ustawienia ---------- */
@@ -765,10 +844,11 @@ function mirror(d){
     });
   });
   tabela(ss, 'Serie', serie);
-  var cialo = [['Data','Waga (kg)','Pas (cm)','Klatka (cm)','Ramię (cm)']];
+  var pola = [['weight','Waga (kg)'],['waist','Pas (cm)'],['chest','Klatka (cm)'],['arm','Ramię (cm)'],
+    ['hips','Biodra (cm)'],['thigh','Udo (cm)'],['calf','Łydka (cm)']];
+  var cialo = [['Data'].concat(pola.map(function(p){ return p[1]; }))];
   (d.body || []).slice().sort(byDate).forEach(function(b){
-    cialo.push([b.date, b.weight == null ? '' : b.weight, b.waist == null ? '' : b.waist,
-      b.chest == null ? '' : b.chest, b.arm == null ? '' : b.arm]);
+    cialo.push([b.date].concat(pola.map(function(p){ return b[p[0]] == null ? '' : b[p[0]]; })));
   });
   tabela(ss, 'Ciało', cialo);
   var akt = [['Data','Aktywność']];
@@ -814,12 +894,13 @@ async function pull(){
     }
     setSync(j&&j.ok?'ok':'err');
   }catch(e){setSync('err')}
+  finally{applyImports()}
 }
 
 /* ================= nawigacja (przycisk Wstecz na Androidzie zamyka okienko / ustawienia) ================= */
 function openLayer(fn){fn();history.pushState({layer:1},'');render()}
-function closeLayer(){if(history.state&&history.state.layer)history.back();else{if(ui.chart)ui.chart=null;else ui.tab=ui.prevTab||'trening';render()}}
-window.addEventListener('popstate',()=>{if(ui.chart)ui.chart=null;else if(ui.tab==='wiecej')ui.tab=ui.prevTab||'trening';render()});
+function closeLayer(){if(history.state&&history.state.layer)history.back();else{if(ui.chart)ui.chart=null;else if(ui.body.form)ui.body.form=false;else ui.tab=ui.prevTab||'trening';render()}}
+window.addEventListener('popstate',()=>{if(ui.chart)ui.chart=null;else if(ui.body.form)ui.body.form=false;else if(ui.tab==='wiecej')ui.tab=ui.prevTab||'trening';render()});
 
 /* ================= interakcje ================= */
 function scrollToOpen(){if(!ui.open)return;requestAnimationFrame(()=>{
@@ -882,10 +963,12 @@ function act(a){
     case 'bmore': ui.body.more=true; return render();
     case 'bsave': return saveBody();
     case 'bdel': {if(!confirm('Usunąć pomiar z '+dayLabel(ui.body.date)+'?'))return;
-      S.body=S.body.filter(x=>x.date!==ui.body.date); persist(); ui.body.loaded=null; ui.body.pt=null; toast('Usunięto'); return render()}
-    case 'bmetric': ui.body.metric=v; ui.body.pt=null; return render();
+      S.body=S.body.filter(x=>x.date!==ui.body.date); persist(); ui.body.loaded=null; ui.body.pt=null; toast('Usunięto'); return closeLayer()}
+    case 'brange': ui.body.range=v; ui.body.pt=null; return render();
     case 'bpt': ui.body.pt=Number(v); return render();
-    case 'bedit': ui.body.date=v; ui.body.loaded=null; render(); return window.scrollTo(0,0);
+    case 'bnew': return openLayer(()=>{ui.body.form=true; ui.body.date=todayISO(); ui.body.loaded=null});
+    case 'bedit': return openLayer(()=>{ui.body.form=true; ui.body.date=v; ui.body.loaded=null});
+    case 'bclose': return closeLayer();
     case 'back': return closeLayer();
     case 'day': ui.day=v; ui.open=null; ui.draft=null; ui.undo={}; return render();
     case 'open': ui.draft=null; ui.open=ui.open===v?null:v; render(); return scrollToOpen();
@@ -930,7 +1013,8 @@ root.addEventListener('input',e=>{const t=e.target;
   else if(t.dataset.set)ui.set[t.dataset.set]=t.value});
 root.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.field==='date'&&t.value){ui.date=t.value;ui.day=null;ui.open=null;ui.draft=null;ui.undo={};render()}
-  else if(t.dataset.field==='bdate'&&t.value){ui.body.date=t.value;ui.body.loaded=null;render()}});
+  else if(t.dataset.field==='bdate'&&t.value){ui.body.date=t.value;ui.body.loaded=null;render()}
+  else if(t.dataset.field==='bmetric'){ui.body.metric=t.value;ui.body.pt=null;render()}});
 root.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter')return;
   if(t.dataset.nact)act('addact');else if(t.dataset.w!==undefined||t.dataset.b)t.blur()});
 
@@ -955,7 +1039,8 @@ function importJson(){
 S=loadLocal();
 ui.syncState=syncUrl()?'busy':'off';
 render();
-if(syncUrl())pull();
+/* Z synchronizacją import czeka na pierwsze pobranie z Dysku, żeby nie nadpisać nowszych danych stamtąd. */
+if(syncUrl())pull(); else applyImports();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&syncUrl())pull()});
 window.addEventListener('online',()=>{if(syncUrl())pull()});
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(ui.chart||ui.tab==='cialo')render()},200)});
