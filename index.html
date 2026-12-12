@@ -94,7 +94,7 @@ label.f>.eyebrow{display:block;margin-bottom:6px}
   padding:8px 14px;min-height:44px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .datepill input{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;border:0;cursor:pointer}
 .days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-.daychip{background:var(--panel2);border:0;border-radius:16px;padding:9px 6px;cursor:pointer;text-align:center;display:flex;flex-direction:column;gap:2px}
+.daychip{background:var(--panel2);border:0;border-radius:16px;padding:9px 6px;cursor:pointer;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:56px}
 .daychip b{font-size:16px;font-weight:800;color:var(--dim)}
 .daychip span{font-size:11px;color:var(--dim2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .daychip[data-on="1"]{background:var(--df);box-shadow:inset 0 0 0 2px var(--dc)}
@@ -164,21 +164,40 @@ label.f>.eyebrow{display:block;margin-bottom:6px}
 .calnav{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
 .calnav b{font-size:19px;font-weight:800}
 .calnav button{width:40px;height:40px;border-radius:12px;background:var(--panel2);border:0;font-size:20px;font-weight:700;cursor:pointer}
-.calsum{display:flex;flex-wrap:nowrap;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none;min-height:30px}
-.calsum::-webkit-scrollbar{display:none}
-.pill{flex:none;display:inline-flex;align-items:center;gap:6px;background:var(--panel);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;color:var(--dim)}
-.pill i{width:8px;height:8px;border-radius:9px}
-.pill b{color:var(--text)}
+.calday{font-size:19px;font-weight:800;margin-top:8px}
+.gtypes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.gbtn{min-height:60px;border:0;border-radius:16px;background:var(--panel2);color:var(--text);font:inherit;font-size:16px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.gbtn i{width:9px;height:9px;border-radius:9px;background:var(--dc);flex:none}
+.gbtn[data-on="1"]{background:var(--dc);color:var(--btn-ink)}
+.gbtn[data-on="1"] i{background:var(--btn-ink);opacity:.35}
+.gbtn:disabled{opacity:.35;cursor:default}
+.gbtn:active:not(:disabled){transform:scale(.97)}
 .calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px}
 .calh{font-size:11px;color:var(--dim2);text-align:center;font-weight:700;padding:2px 0}
-.cell{height:52px;border:0;border-radius:12px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:4px;font-size:15px;font-weight:700;color:var(--dim);cursor:pointer;padding:0}
-.cell.has{background:var(--cf);color:var(--ct)}
+.cell{min-height:58px;border:0;border-radius:12px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  gap:3px;font-size:13px;font-weight:700;color:var(--dim);cursor:pointer;padding:6px 0 5px;min-width:0}
+.cell.today>span:first-child{color:var(--text);font-weight:800}
 .cell.today{box-shadow:inset 0 0 0 2px var(--dim2)}
-.cell.sel{box-shadow:inset 0 0 0 2px var(--text)}
-.cell .dots{display:flex;gap:3px;height:6px}
-.cell .dots i{width:6px;height:6px;border-radius:9px}
+.cell.picked{box-shadow:inset 0 0 0 2px var(--text)}
+.cell.future>span:first-child{opacity:.45}
 .cell.blank{visibility:hidden}
+.gpills{display:flex;flex-direction:column;gap:2px;width:100%;align-items:center}
+.gpill{font-style:normal;font-size:9px;font-weight:800;color:var(--btn-ink);border-radius:5px;padding:2px 0;width:calc(100% - 6px);text-align:center;
+  line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gstats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.gstat{background:var(--panel);border-radius:18px;padding:14px 16px}
+.gstat b{display:block;font-size:34px;font-weight:800;line-height:1}
+.gstat span{display:block;font-size:13px;color:var(--dim);font-weight:600;margin-top:6px}
+.gbars{display:flex;flex-direction:column;gap:12px}
+.gbar{display:grid;grid-template-columns:64px 1fr 24px;align-items:center;gap:10px;font-size:14px;font-weight:700}
+.gbar>span:nth-child(2){height:8px;background:var(--panel2);border-radius:4px;overflow:hidden}
+.gbar>span:nth-child(2) i{display:block;height:100%;border-radius:4px}
+.gbar b{text-align:right;color:var(--dim);font-size:13px}
+.glast{display:flex;align-items:center;gap:10px;min-height:48px;font-size:15px;font-weight:700}
+.glast+.glast{border-top:1px solid var(--line)}
+.glast i{width:9px;height:9px;border-radius:9px;flex:none}
+.glast span{margin-left:auto;color:var(--dim);font-size:13px;font-weight:600}
 .addrow{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
 .addrow input{padding:10px 12px;font-size:15px}
 
@@ -337,9 +356,13 @@ function seed(){
 }
 
 function normalize(d){
-  if(!d||typeof d!=='object'||!d.ex||!Array.isArray(d.days)||!Array.isArray(d.workouts))return seed();
+  if(!d||typeof d!=='object'||!d.ex||!Array.isArray(d.days)||!Array.isArray(d.workouts))return normalize(seed());
+  let marks=Array.isArray(d.marks)?d.marks:[];
+  // Kalendarz odłączony od Treningu (12.2026): jednorazowo przenosimy do niego treningi zapisane wcześniej, potem już nic nie dopisuje się samo.
+  if(!d.calSplit){const seen=new Set(marks.filter(m=>m.day).map(m=>m.date+'|'+m.day));
+    for(const w of d.workouts){const k=w.date+'|'+w.day; if(!seen.has(k)&&(w.entries||[]).some(e=>e.sets&&e.sets.length)){seen.add(k);marks=marks.concat([{date:w.date,day:w.day}])}}}
   return {v:1,ex:d.ex,days:d.days,workouts:d.workouts,
-    body:Array.isArray(d.body)?d.body:[],acts:Array.isArray(d.acts)?d.acts:['Brzuch'],marks:Array.isArray(d.marks)?d.marks:[],
+    body:Array.isArray(d.body)?d.body:[],acts:Array.isArray(d.acts)?d.acts:['Brzuch'],marks,calSplit:1,
     imports:Array.isArray(d.imports)?d.imports:[],updatedAt:d.updatedAt||0};
 }
 
@@ -381,7 +404,7 @@ const ui={tab:'trening',prevTab:'trening',cal:todayISO().slice(0,7),calSel:today
   body:{date:todayISO(),loaded:null,orig:null,carried:false,f:{},more:false,metric:'weight',range:'3m',form:false,pt:null},date:todayISO(),day:null,open:null,drafts:{},undo:{},chart:null,metric:'top',pt:null,exset:false,addAct:false,saveErr:false,
   syncState:'off',set:{syncUrl:'',showSetup:false}};
 
-function loadLocal(){try{const r=localStorage.getItem(KEY);return normalize(r?JSON.parse(r):null)}catch(e){return seed()}}
+function loadLocal(){try{const r=localStorage.getItem(KEY);return normalize(r?JSON.parse(r):null)}catch(e){return normalize(seed())}}
 /* Nieudany zapis w telefonie to najgorszy błąd: zostaje stały baner z kopią, aż zapis znów się uda. */
 function persist(){S.updatedAt=Date.now();
   try{localStorage.setItem(KEY,JSON.stringify(S));if(ui.saveErr){ui.saveErr=false;render()}}
@@ -527,9 +550,9 @@ function datePill(){const today=ui.date===todayISO();
   return `<label class="datepill">${ic('cal')}${today?'Dziś · ':''}${dayLabel(ui.date)}<input type="date" data-field="date" value="${ui.date}" aria-label="Zmień datę treningu"></label>`}
 /* Przycisk dnia: postęp „2/7” w trakcie, wypełniony kolorem dnia, gdy wszystkie ćwiczenia są zrobione. */
 function treningTop(){
-  return `<div class="days">${S.days.map(d=>{const pr=dayProgress(ui.date,d.id), full=pr.done===pr.total, ld=lastDate(d.id);
+  return `<div class="days">${S.days.map(d=>{const pr=dayProgress(ui.date,d.id), full=pr.done===pr.total;
     return `<button class="daychip" style="${dayVars(d.color)}" data-on="${ui.day===d.id?1:0}" data-full="${full?1:0}" data-act="day:${d.id}" aria-pressed="${ui.day===d.id}">
-      <b>${esc(d.name)}</b><span>${pr.done?`<span class="ok">${full?ic('check',13)+' komplet':pr.done+'/'+pr.total}</span>`:ld?'ostatnio '+shortDate(ld):'jeszcze nie było'}</span></button>`}).join('')}</div>`;
+      <b>${esc(d.name)}</b>${pr.done?`<span><span class="ok">${full?ic('check',13)+' komplet':pr.done+'/'+pr.total}</span></span>`:''}</button>`}).join('')}</div>`;
 }
 
 function viewTrening(){
@@ -685,52 +708,59 @@ function chartSheet(id){
 }
 
 /* ---------- Kalendarz ----------
-   Treningi pojawiają się same (z zapisanych serii). Ręcznie zaznacza się tylko inne aktywności, np. brzuch. */
+   Niezależny od zakładki Trening: wszystko zaznacza się ręcznie. Trening = {date, day}, inna aktywność = {date, type}. */
 const MONTHS=['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
 const MONTHS_GEN=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
 const longDate=iso=>{const d=parseISO(iso);return ['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'][d.getDay()]+', '+d.getDate()+' '+MONTHS_GEN[d.getMonth()]};
 const shiftMonth=(ym,n)=>{const p=ym.split('-').map(Number);const d=new Date(p[0],p[1]-1+n,1);return isoOf(d).slice(0,7)};
-const workoutsOn=date=>S.workouts.filter(w=>w.date===date&&hasSets(w)).sort((a,b)=>S.days.findIndex(d=>d.id===a.day)-S.days.findIndex(d=>d.id===b.day));
-const marksOn=date=>S.marks.filter(m=>m.date===date);
+const gymOn=date=>S.days.filter(d=>S.marks.some(m=>m.date===date&&m.day===d.id));
+const actsOn=date=>S.acts.filter(a=>S.marks.some(m=>m.date===date&&m.type===a));
+const isGym=m=>!!m.day&&S.days.some(d=>d.id===m.day);
+const markHas=(m,key)=>key.day?m.day===key.day:m.type===key.type;
+function daysAgo(iso){const n=Math.round((parseISO(todayISO())-parseISO(iso))/864e5);
+  return n===0?'dziś':n===1?'wczoraj':n+' '+plural(n,'dzień','dni','dni')+' temu'}
 
 function viewCalendar(){
   const ym=ui.cal, [y,m]=ym.split('-').map(Number), first=new Date(y,m-1,1);
-  const off=(first.getDay()+6)%7, dim=new Date(y,m,0).getDate(), today=todayISO();
-  const inMonth=x=>x.date.slice(0,7)===ym;
-  const mw=S.workouts.filter(w=>inMonth(w)&&hasSets(w)), mm=S.marks.filter(inMonth);
+  const off=(first.getDay()+6)%7, dim=new Date(y,m,0).getDate(), today=todayISO(), sel=ui.calSel, future=sel>today;
   const cells=[];
   for(let i=0;i<off;i++)cells.push('<span class="cell blank"></span>');
   for(let d=1;d<=dim;d++){
-    const iso=ym+'-'+String(d).padStart(2,'0'), ws=workoutsOn(iso), ms=marksOn(iso);
-    const c=ws.length?dayById(ws[0].day).color:null;
-    const dots=ws.slice(1).map(w=>`<i style="background:var(--c-${dayById(w.day).color})"></i>`).join('')+(ms.length?'<i style="background:var(--c-act)"></i>':'');
-    cells.push(`<button class="cell${c?' has':''}${iso===today?' today':''}${iso===ui.calSel?' sel':''}" ${c?`style="--cf:var(--f-${c});--ct:var(--t-${c})"`:''} data-act="calsel:${iso}" aria-label="${longDate(iso)}">
-      <span>${d}</span><span class="dots">${dots}</span></button>`);
+    const iso=ym+'-'+String(d).padStart(2,'0'), gs=gymOn(iso), as=actsOn(iso);
+    const pills=gs.map(g=>`<i class="gpill" style="background:var(--c-${g.color})">${esc(g.name)}</i>`).join('')
+      +as.map(a=>`<i class="gpill" style="background:var(--c-act)">${esc(a)}</i>`).join('');
+    cells.push(`<button class="cell${iso===today?' today':''}${iso===sel?' picked':''}${iso>today?' future':''}" data-act="calsel:${iso}" aria-label="${longDate(iso)}${gs.length||as.length?': '+esc(gs.map(g=>g.name).concat(as).join(', ')):''}">
+      <span>${d}</span><span class="gpills">${pills}</span></button>`);
   }
-  return `<div class="calnav"><button data-act="calm:-1" aria-label="Poprzedni miesiąc">${ic('left',20)}</button><b>${MONTHS[m-1]} ${y}</b>
+  // podsumowanie: bieżący tydzień i pokazywany miesiąc (tylko treningi), podział na dni, ostatni raz
+  const gym=S.marks.filter(isGym), now=parseISO(today);
+  const mon=new Date(now); mon.setDate(now.getDate()-(now.getDay()+6)%7);
+  const monISO=isoOf(mon), sun=new Date(mon); sun.setDate(mon.getDate()+6); const sunISO=isoOf(sun);
+  const week=gym.filter(x=>x.date>=monISO&&x.date<=sunISO).length;
+  const inMonth=gym.filter(x=>x.date.slice(0,7)===ym);
+  const per=S.days.map(d=>({d,n:inMonth.filter(x=>x.day===d.id).length})), max=Math.max(1,...per.map(p=>p.n));
+  const lastOf=key=>S.marks.filter(x=>markHas(x,key)&&x.date<=today).map(x=>x.date).sort().pop();
+  const selName=sel===today?'Dziś':sel===isoOf(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1))?'Wczoraj':longDate(sel);
+  const selGym=gymOn(sel).map(d=>d.id), selActs=actsOn(sel);
+  return `<h2 class="calday">${selName===longDate(sel)?selName.charAt(0).toUpperCase()+selName.slice(1):selName}</h2>
+  <div class="gtypes">${S.days.map(d=>{const on=selGym.includes(d.id);
+    return `<button class="gbtn" style="${dayVars(d.color)}" data-on="${on?1:0}" data-act="gym:${d.id}" aria-pressed="${on}"${future?' disabled':''}><i></i>${esc(d.name)}</button>`}).join('')}</div>
+  <div class="chips" style="margin-top:10px">${S.acts.map((a,i)=>{const on=selActs.includes(a);
+    return `<button class="chip" data-on="${on?1:0}" data-act="mark:${i}" aria-pressed="${on}"${future?' disabled':''}>${esc(a)}</button>`}).join('')}${ui.addAct||future?'':'<button class="chip" data-act="addopen">+ Nowa</button>'}</div>
+  ${ui.addAct&&!future?`<div class="addrow"><input data-nact="1" value="${esc(ui.newAct)}" placeholder="Nowa aktywność, np. Bieganie" aria-label="Nazwa nowej aktywności"><button class="btn slim" data-act="addact">Dodaj</button></div>`:''}
+  <div class="calnav" style="margin-top:22px"><button data-act="calm:-1" aria-label="Poprzedni miesiąc">${ic('left',20)}</button><b>${MONTHS[m-1]} ${y}</b>
     <button data-act="calm:1" aria-label="Następny miesiąc">${ic('right',20)}</button></div>
-  <div class="calsum"><span class="pill"><b>${mw.length}</b> ${mw.length===1?'trening':mw.length>=2&&mw.length<=4?'treningi':'treningów'}</span>
-    ${S.days.map(d=>{const n=mw.filter(w=>w.day===d.id).length;return n?`<span class="pill"><i style="background:var(--c-${d.color})"></i>${esc(d.name)} <b>${n}</b></span>`:''}).join('')}
-    ${S.acts.map(a=>{const n=mm.filter(x=>x.type===a).length;return n?`<span class="pill"><i style="background:var(--c-act)"></i>${esc(a)} <b>${n}</b></span>`:''}).join('')}</div>
   <div class="calgrid">${['pn','wt','śr','czw','pt','sob','nd'].map(h=>`<span class="calh">${h}</span>`).join('')}${cells.join('')}</div>
-  ${calDay(ui.calSel)}`;
-}
-
-function calDay(iso){
-  const ws=workoutsOn(iso), ms=marksOn(iso).map(x=>x.type);
-  return `<div class="sec" style="margin-top:18px"><h2>${longDate(iso)}</h2>
-  <div class="card" style="padding:4px 14px">
-    ${ws.length?ws.map(w=>{const d=dayById(w.day), n=w.entries.filter(e=>e.sets.length).length;
-      return `<button class="hrow" data-act="goto:${iso}:${w.day}"><i class="ddot" style="background:var(--c-${d.color})"></i>
-        <div class="m"><div class="t1" style="font-size:15px">${esc(d.name)}</div><div class="t2">${n} ${n===1?'ćwiczenie':n<=4?'ćwiczenia':'ćwiczeń'}</div></div><span class="arrow">${ic('right',18)}</span></button>`}).join('')
-      :iso>todayISO()?'<div class="t2" style="margin:12px 0">Brak treningu.</div>'
-      :`<div class="t2" style="margin:10px 0 4px">Brak zapisanego treningu. Zapisz:</div>
-        <div class="chips" style="margin:6px 0 10px">${S.days.map(d=>`<button class="chip day" style="${dayVars(d.color)}" data-act="goto:${iso}:${d.id}">${esc(d.name)}</button>`).join('')}</div>`}
+  <div class="gstats">
+    <div class="gstat"><b class="mono">${week}</b><span>w tym tygodniu</span></div>
+    <div class="gstat"><b class="mono">${inMonth.length}</b><span>${MONTHS[m-1].toLowerCase()}</span></div>
   </div>
-  <div class="eyebrow" style="margin:16px 0 8px">Inne aktywności</div>
-  <div class="chips">${S.acts.map((a,i)=>`<button class="chip" data-on="${ms.includes(a)?1:0}" data-act="mark:${i}" aria-pressed="${ms.includes(a)}">${ms.includes(a)?ic('check',14)+' ':''}${esc(a)}</button>`).join('')}${ui.addAct?'':'<button class="chip" data-act="addopen">+ Nowa</button>'}</div>
-  ${ui.addAct?`<div class="addrow"><input data-nact="1" value="${esc(ui.newAct)}" placeholder="Nowa aktywność, np. Bieganie" aria-label="Nazwa nowej aktywności"><button class="btn slim" data-act="addact">Dodaj</button></div>`:''}
-  </div>`;
+  <div class="sec" style="margin-top:22px"><h2>Podział · ${MONTHS[m-1].toLowerCase()}</h2>
+    <div class="gbars">${per.map(p=>`<div class="gbar"><span>${esc(p.d.name)}</span><span><i style="width:${p.n/max*100}%;background:var(--c-${p.d.color})"></i></span><b class="mono">${p.n}</b></div>`).join('')}</div></div>
+  <div class="sec" style="margin-top:22px"><h2>Ostatnio</h2><div class="card" style="padding:2px 14px">
+    ${S.days.map(d=>{const l=lastOf({day:d.id});return `<div class="glast"><i style="background:var(--c-${d.color})"></i>${esc(d.name)}<span>${l?daysAgo(l):'jeszcze nie było'}</span></div>`}).join('')}
+    ${S.acts.map(a=>{const l=lastOf({type:a});return l?`<div class="glast"><i style="background:var(--c-act)"></i>${esc(a)}<span>${daysAgo(l)}</span></div>`:''}).join('')}
+  </div></div>`;
 }
 
 /* ---------- Ciało ---------- */
@@ -950,7 +980,7 @@ function mirror(d){
   });
   tabela(ss, 'Ciało', cialo);
   var akt = [['Data','Aktywność']];
-  (d.marks || []).slice().sort(byDate).forEach(function(m){ akt.push([m.date, m.type]); });
+  (d.marks || []).slice().sort(byDate).forEach(function(m){ akt.push([m.date, m.type || ('Trening ' + (dni[m.day] || m.day))]); });
   tabela(ss, 'Aktywności', akt);
 }
 
@@ -1073,11 +1103,15 @@ function act(a){
       d.reps.push(d.reps.filter(r=>r>0).pop()||sl.lo); if(d.ws)d.ws.push(d.ws[d.ws.length-1]); touched(d); return render()}
     case 'calm': ui.cal=shiftMonth(ui.cal,Number(v)); return render();
     case 'calsel': ui.calSel=v; return render();
-    case 'mark': {const a=S.acts[Number(v)], d=ui.calSel; if(a==null)return;
+    case 'gym': {const d=ui.calSel; if(d>todayISO()||!S.days.some(x=>x.id===v))return;
+      const has=S.marks.some(m=>m.date===d&&m.day===v);
+      S.marks=has?S.marks.filter(m=>!(m.date===d&&m.day===v)):S.marks.concat([{date:d,day:v}]);
+      persist(); return render()}
+    case 'mark': {const a=S.acts[Number(v)], d=ui.calSel; if(a==null||d>todayISO())return;
       const has=S.marks.some(m=>m.date===d&&m.type===a);
       S.marks=has?S.marks.filter(m=>!(m.date===d&&m.type===a)):S.marks.concat([{date:d,type:a}]);
       persist(); return render()}
-    case 'addact': {const n=ui.newAct.trim(); if(!n){toast('Wpisz nazwę aktywności','err');return}
+    case 'addact': {const n=ui.newAct.trim(); if(!n){toast('Wpisz nazwę aktywności','err');return} if(ui.calSel>todayISO())return;
       if(!S.acts.some(a=>a.toLowerCase()===n.toLowerCase()))S.acts.push(n);
       const a=S.acts.find(x=>x.toLowerCase()===n.toLowerCase());
       if(!S.marks.some(m=>m.date===ui.calSel&&m.type===a))S.marks.push({date:ui.calSel,type:a});
@@ -1123,7 +1157,7 @@ function act(a){
     case 'jsonout': return exportJson();
     case 'jsonin': return importJson();
     case 'reset': if(!confirm('Skasować wszystko, co wpisałeś, i wrócić do stanu z Notion? Tego nie da się cofnąć.'))return;
-      S=seed(); persist(); ui.drafts={}; saveDrafts(); ui.undo={}; ui.day=null; ui.body.loaded=null; toast('Przywrócono stan z Notion'); return render();
+      S=normalize(seed()); persist(); ui.drafts={}; saveDrafts(); ui.undo={}; ui.day=null; ui.body.loaded=null; toast('Przywrócono stan z Notion'); return render();
   }
 }
 

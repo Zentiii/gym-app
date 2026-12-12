@@ -60,7 +60,7 @@ function mirror(d){
   });
   tabela(ss, 'Ciało', cialo);
   var akt = [['Data','Aktywność']];
-  (d.marks || []).slice().sort(byDate).forEach(function(m){ akt.push([m.date, m.type]); });
+  (d.marks || []).slice().sort(byDate).forEach(function(m){ akt.push([m.date, m.type || ('Trening ' + (dni[m.day] || m.day))]); });
   tabela(ss, 'Aktywności', akt);
 }
 
