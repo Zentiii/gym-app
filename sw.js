@@ -1,6 +1,6 @@
 // Tryb offline: najpierw sieć (żeby zawsze była najnowsza wersja), a bez zasięgu — kopia z pamięci.
 // Zapytania do Google (synchronizacja, fonty) idą zawsze prosto do sieci.
-const CACHE = 'silka-v3';
+const CACHE = 'silka-v4';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

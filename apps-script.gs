@@ -38,20 +38,33 @@ function znajdz(){
 function mirror(d){
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   if (!ss) return;
-  var sh = ss.getSheetByName('Serie') || ss.insertSheet('Serie');
+  var byDate = function(a,b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; };
   var ex = d.ex || {}, dni = {};
   (d.days || []).forEach(function(x){ dni[x.id] = x.name; });
-  var rows = [['Data','Dzień','Ćwiczenie','Seria','Ciężar','Jednostka','Powtórzenia']];
-  (d.workouts || []).slice().sort(function(a,b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; })
-    .forEach(function(w){
-      (w.entries || []).forEach(function(en){
-        var e = ex[en.ex] || {name: en.ex, unit: 'kg'};
-        (en.sets || []).forEach(function(s, i){
-          rows.push([w.date, dni[w.day] || w.day, e.name, i + 1, s.w,
-            e.unit === 'kaf' ? 'kafelki' : 'kg', s.r == null ? '' : s.r]);
-        });
+  var serie = [['Data','Dzień','Ćwiczenie','Seria','Ciężar','Jednostka','Powtórzenia']];
+  (d.workouts || []).slice().sort(byDate).forEach(function(w){
+    (w.entries || []).forEach(function(en){
+      var e = ex[en.ex] || {name: en.ex, unit: 'kg'};
+      (en.sets || []).forEach(function(s, i){
+        serie.push([w.date, dni[w.day] || w.day, e.name, i + 1, s.w,
+          e.unit === 'kaf' ? 'kafelki' : 'kg', s.r == null ? '' : s.r]);
       });
     });
+  });
+  tabela(ss, 'Serie', serie);
+  var cialo = [['Data','Waga (kg)','Pas (cm)','Klatka (cm)','Ramię (cm)']];
+  (d.body || []).slice().sort(byDate).forEach(function(b){
+    cialo.push([b.date, b.weight == null ? '' : b.weight, b.waist == null ? '' : b.waist,
+      b.chest == null ? '' : b.chest, b.arm == null ? '' : b.arm]);
+  });
+  tabela(ss, 'Ciało', cialo);
+  var akt = [['Data','Aktywność']];
+  (d.marks || []).slice().sort(byDate).forEach(function(m){ akt.push([m.date, m.type]); });
+  tabela(ss, 'Aktywności', akt);
+}
+
+function tabela(ss, nazwa, rows){
+  var sh = ss.getSheetByName(nazwa) || ss.insertSheet(nazwa);
   sh.clear();
   sh.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
   sh.getRange(1, 1, 1, rows[0].length).setFontWeight('bold');

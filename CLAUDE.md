@@ -17,11 +17,12 @@ Osobista aplikacja jednej osoby, używana na siłowni z telefonu (Android, zains
 Jeden plik `index.html`, vanilla JS, bez budowania — ten sam wzorzec co wcześniejszy panel budżetu. Pełne przemalowanie `innerHTML` przy każdej zmianie, zdarzenia przez delegację: `data-act="akcja:param"` → `act()`. Pole ciężaru (`data-w`) aktualizuje stan bez przerysowania, żeby nie tracić focusu.
 
 ```
-S  — {v:1, ex:{id:{id,name,unit,step,assist?}}, days:[{id,name,sub,color,slots:[…]}], workouts:[{id,date,day,imported?,entries:[{ex,sets:[{w,r}]}]}], updatedAt}
-ui — stan ulotny: tab ('trening'|'wiecej'), date, day, open (otwarta pozycja), w (wpisywany ciężar), r (powtórzenia w niezaznaczonych seriach), chart (okienko z wykresem), metric, pt…
+S  — {v:1, ex:{id:{id,name,unit,step,assist?}}, days:[{id,name,sub,color,slots:[…]}], workouts:[{id,date,day,imported?,entries:[{ex,sets:[{w,r}]}]}],
+     body:[{id,date,weight?,waist?,chest?,arm?}] (jeden pomiar na dzień), acts:['Brzuch',…], marks:[{date,type}], updatedAt}
+ui — stan ulotny: tab ('trening'|'kalendarz'|'cialo'|'wiecej'), prevTab, cal/calSel (kalendarz), body (formularz pomiaru, metryka), date, day, open (otwarta pozycja), w (wpisywany ciężar), r (powtórzenia w niezaznaczonych seriach), chart (okienko z wykresem), metric, pt…
 ```
 
-Trwałość: `localStorage` natychmiast, wysyłka do Google Apps Script po 1,5 s (`queuePush`). Skrypt trzyma `silownia.json` na Dysku i robi arkusz „Serie” (wiersz na serię). Konflikty: wygrywa nowszy `updatedAt` — nie przerabiać na merge bez prośby. Kod skryptu jest w stałej `GAS` i w `apps-script.gs` — **muszą być identyczne** (plik `.gs` generowany z `index.html`). Adres skryptu tylko w `localStorage`, nigdy w repo (repo jest publiczne).
+Trwałość: `localStorage` natychmiast, wysyłka do Google Apps Script po 1,5 s (`queuePush`). Skrypt trzyma `silownia.json` na Dysku i robi arkusze „Serie” (wiersz na serię), „Ciało” i „Aktywności”. Konflikty: wygrywa nowszy `updatedAt` — nie przerabiać na merge bez prośby. Kod skryptu jest w stałej `GAS` i w `apps-script.gs` — **muszą być identyczne** (plik `.gs` generowany z `index.html`). Adres skryptu tylko w `localStorage`, nigdy w repo (repo jest publiczne).
 
 `sw.js` — network-first z kopią offline; przy zmianie listy plików podbij `CACHE`. Ikony PNG wygenerowane skryptem z `icon.svg`.
 
@@ -30,8 +31,11 @@ Trwałość: `localStorage` natychmiast, wysyłka do Google Apps Script po 1,5 s
 - Cały interfejs po polsku, komunikaty po ludzku.
 - Tekst od użytkownika zawsze przez `esc()`. Liczby przez `fmt()` (przecinek dziesiętny), wejście przez `num()`.
 - Kolory przez zmienne CSS; kolory dni `--c-push/pull/upper` (fiolet/niebieski/zielony jak w Notion), akcent pomarańczowy.
-- Jedna zakładka: Trening. Wykres ćwiczenia to okienko otwierane z karty („Zobacz wykres”), nie osobna zakładka. Ustawienia pod zębatką. Okienko i ustawienia odkładają wpis w historii, żeby Wstecz na Androidzie je zamykał.
-- Karta ćwiczenia: duże pola „Ostatnio” (ciężar + powtórzenia z każdej serii) i „Cel”; po zrobieniu „Dziś” (zielone) obok „Ostatnio”. Kółko w prawym górnym rogu = oznacz całe ćwiczenie jako zrobione (zapisuje wartości z edytora albo z ostatniego razu); ponowne dotknięcie odznacza, a wartości wracają przy kolejnym zaznaczeniu (`ui.undo`).
+- Dolne zakładki: Trening, Kalendarz, Ciało. Bez napisu z nazwą aplikacji u góry (po lewej status synchronizacji, po prawej zębatka ustawień). Wykres ćwiczenia to okienko otwierane z karty, nie osobna zakładka.
+- Kalendarz: treningi pojawiają się same z zapisanych serii (kolor dnia); ręcznie zaznacza się tylko inne aktywności (`acts`, domyślnie Brzuch, można dopisać własne). Dotknięcie treningu/dnia otwiera Trening na tej dacie.
+- Ciało: pomiar na wybrany dzień (waga −/+ 0,1, opcjonalne obwody), zapis przyciskiem; wykres z średnią z 7 dni dla wagi, zmiana z 30 dni, historia (dotknięcie = edycja).
+- Ustawienia pod zębatką. Okienko i ustawienia odkładają wpis w historii, żeby Wstecz na Androidzie je zamykał.
+- Karta ćwiczenia: duże pola „Ostatnio” (ciężar + powtórzenia z każdej serii) i „Cel”; po zrobieniu „Dziś” (zielone) obok „Ostatnio”. Małe kółko (rozmiar numerka) w prawym górnym rogu = oznacz całe ćwiczenie jako zrobione (zapisuje wartości z edytora albo z ostatniego razu); ponowne dotknięcie odznacza, a wartości wracają przy kolejnym zaznaczeniu (`ui.undo`).
 - Edytor (po rozwinięciu): ciężar −/+ (jeden dla wszystkich serii) i stałe wiersze powtórzeń −/+. **Zmiany to szkic (`ui.draft`) — nic nie zapisuje się automatycznie**; zapis tylko przyciskiem „Zapisz” (zwija kartę) albo kółkiem. Zwinięcie bez zapisu porzuca szkic.
 - Ciężar i serie mają być duże i wyróżnione. Bez tekstów-instrukcji w interfejsie.
 - Tylko ciemny motyw — jasnego nie dodawać.
@@ -39,5 +43,5 @@ Trwałość: `localStorage` natychmiast, wysyłka do Google Apps Script po 1,5 s
 ## Plan rozwoju
 
 1. ✅ Etap 1: plan, zapis serii, kafelki, wykres w okienku, synchronizacja. (Zamiana ćwiczeń, sygnał barku, jasny motyw i zakładka Postępy usunięte na prośbę użytkownika.)
-2. Etap 2: kalendarz (wypełniany automatycznie z treningów + ręczne wpisy, np. brzuch) i zakładka Ciało (waga ze średnią 7-dniową, obwody).
+2. ✅ Etap 2: kalendarz (automatycznie z treningów + inne aktywności) i zakładka Ciało (waga ze średnią 7-dniową, obwody).
 3. Etap 3: raport dla AI do schowka (1/2/3 miesiące, z zasadami planu), edycja planu w aplikacji.

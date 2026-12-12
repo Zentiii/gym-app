@@ -29,14 +29,13 @@
 html,body{background:var(--ink)}
 body{font-family:'Manrope',system-ui,-apple-system,sans-serif;color:var(--text);min-height:100vh;
   -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
-  padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+  padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 button{font-family:inherit;color:inherit}
 .mono{font-variant-numeric:tabular-nums}
 .eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim2);font-weight:700}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
 .top{position:sticky;top:0;z-index:20;background:var(--ink);padding:14px 0 10px;padding-top:calc(14px + env(safe-area-inset-top))}
 .toprow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:38px}
-.brand{font-size:22px;font-weight:800;letter-spacing:-.02em}
 .topright{display:flex;align-items:center;gap:10px}
 .iconbtn{width:38px;height:38px;border-radius:12px;background:var(--panel2);border:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .sync{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--dim)}
@@ -67,7 +66,7 @@ label.f>.eyebrow{display:block;margin-bottom:6px}
 .btn.slim{padding:10px 16px;width:auto;border-radius:999px;font-size:13px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .back{background:none;border:0;color:var(--t-acc);font-size:15px;font-weight:700;cursor:pointer;padding:6px 0}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--c-acc);
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--c-acc);
   color:var(--btn-ink);padding:12px 20px;border-radius:999px;font-size:13px;font-weight:700;z-index:70;max-width:88vw;text-align:center;
   box-shadow:0 10px 28px rgba(0,0,0,.4)}
 
@@ -90,8 +89,9 @@ label.f>.eyebrow{display:block;margin-bottom:6px}
 .exnum{width:26px;height:26px;border-radius:999px;background:var(--panel3);display:flex;align-items:center;justify-content:center;
   font-size:12px;font-weight:800;flex:none;color:var(--dim)}
 .t1{font-size:17px;font-weight:700;line-height:1.3;flex:1;min-width:0}
-.donebtn{width:46px;height:46px;border-radius:999px;border:2px solid var(--panel3);background:none;flex:none;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--panel3)}
+.donebtn{width:26px;height:26px;border-radius:999px;border:2px solid var(--panel3);background:none;flex:none;cursor:pointer;padding:0;
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--panel3);position:relative}
+.donebtn::after{content:'';position:absolute;inset:-10px}
 .donebtn[data-on="1"]{background:var(--c-ok);border-color:var(--c-ok);color:var(--btn-ink)}
 .donebtn:active{transform:scale(.92)}
 .ex.done .exnum{background:var(--f-ok);color:var(--t-ok)}
@@ -126,6 +126,39 @@ label.f>.eyebrow{display:block;margin-bottom:6px}
 .rv span{display:block;font-size:11px;color:var(--dim);font-weight:600}
 .savebar{display:grid;grid-template-columns:auto 1fr;gap:8px;margin-top:16px}
 .savebar .btn{padding:16px 18px}
+
+/* --- kalendarz --- */
+.calnav{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.calnav b{font-size:19px;font-weight:800}
+.calnav button{width:40px;height:40px;border-radius:12px;background:var(--panel2);border:0;font-size:20px;font-weight:700;cursor:pointer}
+.calsum{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;color:var(--dim)}
+.pill i{width:8px;height:8px;border-radius:9px}
+.pill b{color:var(--text)}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px}
+.calh{font-size:11px;color:var(--dim2);text-align:center;font-weight:700;padding:2px 0}
+.cell{height:52px;border:0;border-radius:12px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;font-size:15px;font-weight:700;color:var(--dim);cursor:pointer;padding:0}
+.cell.has{background:var(--cf);color:var(--ct)}
+.cell.today{box-shadow:inset 0 0 0 2px var(--dim2)}
+.cell.sel{box-shadow:inset 0 0 0 2px var(--c-acc)}
+.cell .dots{display:flex;gap:3px;height:6px}
+.cell .dots i{width:6px;height:6px;border-radius:9px}
+.cell.blank{visibility:hidden}
+.addrow{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.addrow input{padding:10px 12px;font-size:15px}
+
+/* --- ciało --- */
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.mgrid label{display:flex;flex-direction:column;gap:4px}
+.mgrid input{padding:10px;font-size:18px;font-weight:700;text-align:center}
+.linkbtn{background:none;border:0;color:var(--t-acc);font-size:13px;font-weight:700;cursor:pointer;padding:10px 0 0}
+
+/* --- dolne zakładki --- */
+.bottomnav{position:fixed;left:0;right:0;bottom:0;height:calc(72px + env(safe-area-inset-bottom));background:var(--ink);
+  border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding:10px 12px 0;z-index:30}
+.navbtn{display:flex;flex-direction:column;align-items:center;gap:4px;width:84px;background:none;border:0;cursor:pointer;color:var(--dim);font-size:11px;font-weight:700}
+.navbtn[data-on="1"]{color:var(--c-acc)}
 
 /* --- okienko z wykresem --- */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50}
@@ -238,17 +271,20 @@ function seed(){
     W('2026-12-10','push',[['plaska',x3(23.5,8,7,8)],['skos',x3(18.2,10,10,10)],['rozpkl',x3(8,12,12,12)],
       ['rozpodw',x3(5,12,15,12)],['triceps',x3(22.5,12,8,8)]])
   ];
-  return {v:1,ex,days,workouts,updatedAt:0};
+  return {v:1,ex,days,workouts,body:[],acts:['Brzuch'],marks:[],updatedAt:0};
 }
 
 function normalize(d){
   if(!d||typeof d!=='object'||!d.ex||!Array.isArray(d.days)||!Array.isArray(d.workouts))return seed();
-  return {v:1,ex:d.ex,days:d.days,workouts:d.workouts,updatedAt:d.updatedAt||0};
+  return {v:1,ex:d.ex,days:d.days,workouts:d.workouts,
+    body:Array.isArray(d.body)?d.body:[],acts:Array.isArray(d.acts)?d.acts:['Brzuch'],marks:Array.isArray(d.marks)?d.marks:[],
+    updatedAt:d.updatedAt||0};
 }
 
 /* ================= stan ================= */
 let S;
-const ui={tab:'trening',date:todayISO(),day:null,open:null,draft:null,undo:{},chart:null,metric:'top',pt:null,
+const ui={tab:'trening',prevTab:'trening',cal:todayISO().slice(0,7),calSel:todayISO(),newAct:'',
+  body:{date:todayISO(),loaded:null,f:{},more:false,metric:'weight',pt:null},date:todayISO(),day:null,open:null,draft:null,undo:{},chart:null,metric:'top',pt:null,
   syncState:'off',set:{syncUrl:'',showSetup:false}};
 
 function loadLocal(){try{const r=localStorage.getItem(KEY);return normalize(r?JSON.parse(r):null)}catch(e){return seed()}}
@@ -336,17 +372,31 @@ function toast(m){const el=document.getElementById('toast');el.className='toast'
   el.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>el.style.display='none',2000)}
 const syncLabel=st=>({off:'lokalnie',busy:'zapisuję',ok:'w chmurze',err:'błąd sync'})[st];
 
+const ICONS={
+  dumbbell:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+  calendar:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  body:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.3 10a5 5 0 0 1 7.4 0M12 12.5l1.6-2.3"/>'
+};
+const svgIcon=(k,c)=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
+
 function render(){
   if(!ui.day)ui.day=suggestDay(ui.date);
-  const tr=ui.tab==='trening';
+  const t=ui.tab, set=t==='wiecej';
   document.getElementById('root').innerHTML=`<div class="top"><div class="wrap"><div class="toprow">
-      ${tr?'<div class="brand">Siłka</div>':'<button class="back" data-act="back">‹ Trening</button>'}
-      <div class="topright"><div class="sync" data-st="${ui.syncState}"><i></i><span>${syncLabel(ui.syncState)}</span></div>
-        ${tr?`<button class="iconbtn" data-act="settings" aria-label="Ustawienia">${svgGear('var(--dim)')}</button>`:''}</div>
-    </div>${tr?treningTop():''}</div></div>
-  <div class="wrap">${tr?viewTrening():viewSettings()}</div>
-  ${ui.chart?chartSheet(ui.chart):''}`;
+      ${set?'<button class="back" data-act="back">‹ Wróć</button>':`<div class="sync" data-st="${ui.syncState}"><i></i><span>${syncLabel(ui.syncState)}</span></div>`}
+      ${set?`<div class="sync" data-st="${ui.syncState}"><i></i><span>${syncLabel(ui.syncState)}</span></div>`
+        :`<button class="iconbtn" data-act="settings" aria-label="Ustawienia">${svgGear('var(--dim)')}</button>`}
+    </div>${t==='trening'?treningTop():''}</div></div>
+  <div class="wrap">${t==='trening'?viewTrening():t==='kalendarz'?viewCalendar():t==='cialo'?viewBody():viewSettings()}</div>
+  ${ui.chart?chartSheet(ui.chart):''}
+  ${set?'':bottomNav()}`;
   document.body.style.overflow=ui.chart?'hidden':'';
+}
+
+function bottomNav(){
+  return `<nav class="bottomnav">${[['trening','Trening','dumbbell'],['kalendarz','Kalendarz','calendar'],['cialo','Ciało','body']].map(([id,l,ic])=>{
+    const on=ui.tab===id;
+    return `<button class="navbtn" data-on="${on?1:0}" data-act="tab:${id}">${svgIcon(ic,on?'var(--c-acc)':'var(--dim)')}<span>${l}</span></button>`}).join('')}</nav>`;
 }
 
 /* ---------- Trening ---------- */
@@ -491,6 +541,142 @@ function chartSheet(id){
   </div>`;
 }
 
+/* ---------- Kalendarz ----------
+   Treningi pojawiają się same (z zapisanych serii). Ręcznie zaznacza się tylko inne aktywności, np. brzuch. */
+const MONTHS=['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
+const MONTHS_GEN=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
+const longDate=iso=>{const d=parseISO(iso);return ['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'][d.getDay()]+', '+d.getDate()+' '+MONTHS_GEN[d.getMonth()]};
+const shiftMonth=(ym,n)=>{const p=ym.split('-').map(Number);const d=new Date(p[0],p[1]-1+n,1);return isoOf(d).slice(0,7)};
+const workoutsOn=date=>S.workouts.filter(w=>w.date===date&&hasSets(w)).sort((a,b)=>S.days.findIndex(d=>d.id===a.day)-S.days.findIndex(d=>d.id===b.day));
+const marksOn=date=>S.marks.filter(m=>m.date===date);
+
+function viewCalendar(){
+  const ym=ui.cal, [y,m]=ym.split('-').map(Number), first=new Date(y,m-1,1);
+  const off=(first.getDay()+6)%7, dim=new Date(y,m,0).getDate(), today=todayISO();
+  const inMonth=x=>x.date.slice(0,7)===ym;
+  const mw=S.workouts.filter(w=>inMonth(w)&&hasSets(w)), mm=S.marks.filter(inMonth);
+  const cells=[];
+  for(let i=0;i<off;i++)cells.push('<span class="cell blank"></span>');
+  for(let d=1;d<=dim;d++){
+    const iso=ym+'-'+String(d).padStart(2,'0'), ws=workoutsOn(iso), ms=marksOn(iso);
+    const c=ws.length?dayById(ws[0].day).color:null;
+    const dots=ws.slice(1).map(w=>`<i style="background:var(--c-${dayById(w.day).color})"></i>`).join('')+(ms.length?'<i style="background:var(--c-acc)"></i>':'');
+    cells.push(`<button class="cell${c?' has':''}${iso===today?' today':''}${iso===ui.calSel?' sel':''}" ${c?`style="--cf:var(--f-${c});--ct:var(--t-${c})"`:''} data-act="calsel:${iso}" aria-label="${longDate(iso)}">
+      <span>${d}</span><span class="dots">${dots}</span></button>`);
+  }
+  return `<div class="calnav"><button data-act="calm:-1" aria-label="Poprzedni miesiąc">‹</button><b>${MONTHS[m-1]} ${y}</b>
+    <button data-act="calm:1" aria-label="Następny miesiąc">›</button></div>
+  <div class="calsum"><span class="pill"><b>${mw.length}</b> ${mw.length===1?'trening':mw.length>=2&&mw.length<=4?'treningi':'treningów'}</span>
+    ${S.days.map(d=>{const n=mw.filter(w=>w.day===d.id).length;return n?`<span class="pill"><i style="background:var(--c-${d.color})"></i>${esc(d.name)} <b>${n}</b></span>`:''}).join('')}
+    ${S.acts.map(a=>{const n=mm.filter(x=>x.type===a).length;return n?`<span class="pill"><i style="background:var(--c-acc)"></i>${esc(a)} <b>${n}</b></span>`:''}).join('')}</div>
+  <div class="calgrid">${['pn','wt','śr','czw','pt','sob','nd'].map(h=>`<span class="calh">${h}</span>`).join('')}${cells.join('')}</div>
+  ${calDay(ui.calSel)}`;
+}
+
+function calDay(iso){
+  const ws=workoutsOn(iso), ms=marksOn(iso).map(x=>x.type);
+  return `<div class="sec" style="margin-top:18px"><h2>${longDate(iso)}</h2>
+  <div class="card" style="padding:4px 14px">
+    ${ws.length?ws.map(w=>{const d=dayById(w.day), n=w.entries.filter(e=>e.sets.length).length;
+      return `<button class="hrow" data-act="goto:${iso}:${w.day}"><i class="ddot" style="background:var(--c-${d.color})"></i>
+        <div class="m"><div class="t1" style="font-size:15px">${esc(d.name)}</div><div class="t2">${n} ${n===1?'ćwiczenie':n<=4?'ćwiczenia':'ćwiczeń'}</div></div><span class="arrow">›</span></button>`}).join('')
+      :`<div class="t2" style="margin:10px 0 4px">Brak zapisanego treningu. Zapisz:</div>
+        <div class="chips" style="margin:6px 0 10px">${S.days.map(d=>`<button class="chip" data-act="goto:${iso}:${d.id}">${esc(d.name)}</button>`).join('')}</div>`}
+  </div>
+  <div class="eyebrow" style="margin:16px 0 8px">Inne aktywności</div>
+  <div class="chips">${S.acts.map((a,i)=>`<button class="chip" data-on="${ms.includes(a)?1:0}" data-act="mark:${i}">${ms.includes(a)?'✓ ':''}${esc(a)}</button>`).join('')}</div>
+  <div class="addrow"><input data-nact="1" value="${esc(ui.newAct)}" placeholder="Nowa aktywność, np. Bieganie"><button class="btn slim" data-act="addact">Dodaj</button></div>
+  </div>`;
+}
+
+/* ---------- Ciało ---------- */
+const METRICS=[{k:'weight',label:'Waga',unit:'kg'},{k:'waist',label:'Pas',unit:'cm'},{k:'chest',label:'Klatka',unit:'cm'},{k:'arm',label:'Ramię',unit:'cm'}];
+const bodySorted=()=>S.body.slice().sort((a,b)=>a.date.localeCompare(b.date));
+/* Formularz ładuje się z pomiaru z wybranego dnia, a jak go nie ma — z ostatniej wagi. */
+function bodyForm(){
+  const b=ui.body;
+  if(b.loaded!==b.date){
+    const e=S.body.find(x=>x.date===b.date), lastW=bodySorted().filter(x=>x.weight!=null).pop();
+    b.f={}; METRICS.forEach(m=>{b.f[m.k]=e&&e[m.k]!=null?fmt(e[m.k]):''});
+    if(!e&&lastW)b.f.weight=fmt(lastW.weight);
+    b.more=!!(e&&(e.waist!=null||e.chest!=null||e.arm!=null)); b.loaded=b.date;
+  }
+  return b.f;
+}
+/* Średnia z pomiarów z ostatnich 7 dni (wygładza codzienne wahania wagi). */
+function avg7(pts){return pts.map(p=>{const from=isoOf(new Date(parseISO(p.date).getTime()-6*864e5));
+  const win=pts.filter(q=>q.date>=from&&q.date<=p.date);return {date:p.date,v:r2(win.reduce((s,q)=>s+q.v,0)/win.length)}})}
+
+function lineChart(pts,avg,sel,act){
+  const W=Math.max(260,Math.min(window.innerWidth,640)-60), H=200, pl=36, pr=12, pt=12, pb=26;
+  const ts=pts.map(p=>parseISO(p.date).getTime());
+  let x0=Math.min(...ts), x1=Math.max(...ts); if(x1===x0){x0-=4*864e5;x1+=4*864e5}
+  const vs=pts.map(p=>p.v); let y0=Math.min(...vs), y1=Math.max(...vs);
+  const pad=(y1-y0)*0.2||Math.max(0.5,y1*0.02); y0=y0-pad; y1=y1+pad;
+  const X=t=>pl+(t-x0)/(x1-x0)*(W-pl-pr), Y=v=>pt+(1-(v-y0)/(y1-y0))*(H-pt-pb);
+  const ticks=niceTicks(y0,y1,4).filter(v=>v>=y0&&v<=y1);
+  const xl=[0,pts.length-1]; if(pts.length>4&&W>300)xl.splice(1,0,Math.floor((pts.length-1)/2));
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Wykres pomiarów">
+    ${ticks.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+3}" text-anchor="end">${fmt(v)}</text>`).join('')}
+    ${[...new Set(xl)].map(i=>`<text x="${X(ts[i])}" y="${H-8}" text-anchor="${i===0?'start':i===pts.length-1?'end':'middle'}">${shortDate(pts[i].date)}</text>`).join('')}
+    ${avg&&pts.length>1?`<polyline points="${avg.map((p,i)=>X(ts[i])+','+Y(p.v)).join(' ')}" fill="none" stroke="var(--c-acc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>`:''}
+    <polyline points="${pts.map((p,i)=>X(ts[i])+','+Y(p.v)).join(' ')}" fill="none" stroke="var(--dim2)" stroke-width="1.5" stroke-dasharray="${avg?'3 4':'0'}"/>
+    ${pts.map((p,i)=>`<circle cx="${X(ts[i])}" cy="${Y(p.v)}" r="${i===sel?7:4.5}" fill="${i===sel?'var(--text)':'var(--dim)'}" stroke="var(--panel)" stroke-width="2"/>
+      <circle cx="${X(ts[i])}" cy="${Y(p.v)}" r="16" fill="transparent" data-act="${act}:${i}" style="cursor:pointer"/>`).join('')}
+  </svg>`;
+}
+
+function viewBody(){
+  const b=ui.body, f=bodyForm(), exists=S.body.some(x=>x.date===b.date), today=b.date===todayISO();
+  const M=METRICS.find(m=>m.k===b.metric)||METRICS[0];
+  const pts=bodySorted().filter(x=>x[M.k]!=null).map(x=>({date:x.date,v:x[M.k]}));
+  const sel=b.pt!=null&&pts[b.pt]?b.pt:pts.length-1, cur=pts[pts.length-1];
+  const ago=cur?isoOf(new Date(parseISO(cur.date).getTime()-30*864e5)):null;
+  const base=cur?(pts.filter(p=>p.date<=ago).pop()||pts[0]):null, ch=cur?r2(cur.v-base.v):0;
+  const avg=M.k==='weight'?avg7(pts):null;
+  return `<div class="sec" style="margin-top:8px"><h2>Pomiar</h2><div class="card">
+    <label class="datepill">📅 ${today?'Dziś · ':''}${dayLabel(b.date)}<input type="date" data-field="bdate" value="${b.date}" aria-label="Data pomiaru"></label>
+    <div class="eyebrow" style="margin-top:14px">Waga</div>
+    <div class="wrow">
+      <button class="stepbtn" data-act="bw:-" aria-label="Mniej">−</button>
+      <div class="wval"><input class="mono" inputmode="decimal" data-b="weight" value="${esc(f.weight)}" placeholder="0" aria-label="Waga"><span>kg</span></div>
+      <button class="stepbtn" data-act="bw:+" aria-label="Więcej">+</button>
+    </div>
+    ${b.more?`<div class="eyebrow">Obwody (cm)</div><div class="mgrid">${METRICS.slice(1).map(m=>`<label><span class="eyebrow">${m.label}</span>
+      <input class="mono" inputmode="decimal" data-b="${m.k}" value="${esc(f[m.k])}" placeholder="—"></label>`).join('')}</div>`
+      :'<button class="linkbtn" data-act="bmore">+ Dodaj obwody</button>'}
+    <div class="savebar" style="grid-template-columns:${exists?'auto 1fr':'1fr'}">${exists?'<button class="btn ghost" data-act="bdel">Usuń</button>':''}
+      <button class="btn" data-act="bsave">${exists?'Zapisz zmiany':'Zapisz'}</button></div>
+  </div></div>
+  <div class="seg2" style="margin-top:20px">${METRICS.map(m=>`<button data-on="${m.k===M.k?1:0}" data-act="bmetric:${m.k}">${m.label}</button>`).join('')}</div>
+  ${!pts.length?`<div class="empty" style="margin-top:10px">Brak pomiarów: ${M.label.toLowerCase()}. Wpisz pierwszy powyżej.</div>`:`
+  <div class="card" style="margin-top:10px">${lineChart(pts,avg,sel,'bpt')}
+    ${avg&&pts.length>1?'<div class="legend"><span><i style="background:var(--c-acc)"></i>średnia z 7 dni</span><span><i style="background:var(--dim)"></i>pomiar</span></div>':''}
+    <div class="t2"><b>${dayLabel(pts[sel].date)}</b> · ${fmt(pts[sel].v)} ${M.unit}${avg?' · średnia '+fmt(avg[sel].v)+' '+M.unit:''}</div>
+  </div>
+  <div class="stats">
+    <div class="stat"><span>Teraz</span><b class="mono">${fmt(cur.v)} ${M.unit}</b><span>${shortDate(cur.date)}</span></div>
+    <div class="stat"><span>Zmiana 30 dni</span><b class="mono">${ch>0?'+':''}${fmt(ch)} ${M.unit}</b><span>od ${shortDate(base.date)}</span></div>
+    <div class="stat"><span>Min – max</span><b class="mono">${fmt(Math.min(...pts.map(p=>p.v)))}–${fmt(Math.max(...pts.map(p=>p.v)))}</b><span>${pts.length} pomiarów</span></div>
+  </div>`}
+  ${S.body.length?`<div class="sec"><h2>Historia</h2><div class="card" style="padding:2px 14px">${bodySorted().reverse().map(x=>
+    `<button class="hrow" data-act="bedit:${x.date}"><div class="m"><div class="t2" style="margin:0"><b>${dayLabel(x.date)}</b></div>
+      <div class="t2">${METRICS.filter(m=>x[m.k]!=null).map(m=>(m.k==='weight'?'':m.label.toLowerCase()+' ')+'<b>'+fmt(x[m.k])+' '+m.unit+'</b>').join(' · ')}</div></div>
+      <span class="arrow">›</span></button>`).join('')}</div></div>`:''}`;
+}
+
+function saveBody(){
+  const b=ui.body, f=bodyForm(), e={id:uid(),date:b.date};
+  let any=false;
+  for(const m of METRICS){const raw=String(f[m.k]||'').trim(); if(!raw)continue;
+    const v=num(raw); if(!isFinite(v)||v<=0){toast(m.label+': to nie wygląda na liczbę');return}
+    e[m.k]=r2(v); any=true}
+  if(!any){toast('Wpisz przynajmniej wagę');return}
+  const old=S.body.find(x=>x.date===b.date); if(old)e.id=old.id;
+  S.body=S.body.filter(x=>x.date!==b.date).concat([e]);
+  persist(); b.loaded=null; b.pt=null; toast('Zapisano pomiar'); render();
+}
+
 /* ---------- Ustawienia ---------- */
 function viewSettings(){
   const st=ui.set, u=syncUrl(), n=S.workouts.filter(hasSets).length;
@@ -522,7 +708,7 @@ function setupHtml(){
   <li>Skopiuj <b>adres aplikacji internetowej</b> kończący się na <b>/exec</b> i wklej go w pole wyżej.</li>
 </ol>
 <pre class="code">${esc(GAS)}</pre>
-<div class="s" style="margin-top:8px">Ten adres to klucz do Twoich danych — nie wklejaj go nigdzie publicznie. Po pierwszym zapisie na Dysku pojawi się plik <b>silownia.json</b> (cała baza), a w arkuszu zakładka <b>Serie</b> z każdą serią w osobnym wierszu.</div>`;
+<div class="s" style="margin-top:8px">Ten adres to klucz do Twoich danych — nie wklejaj go nigdzie publicznie. Po pierwszym zapisie na Dysku pojawi się plik <b>silownia.json</b> (cała baza), a w arkuszu zakładki <b>Serie</b>, <b>Ciało</b> i <b>Aktywności</b>.</div>`;
 }
 
 const GAS=`// Synchronizacja aplikacji Siłka — wklej całość w Rozszerzenia → Apps Script.
@@ -565,20 +751,33 @@ function znajdz(){
 function mirror(d){
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   if (!ss) return;
-  var sh = ss.getSheetByName('Serie') || ss.insertSheet('Serie');
+  var byDate = function(a,b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; };
   var ex = d.ex || {}, dni = {};
   (d.days || []).forEach(function(x){ dni[x.id] = x.name; });
-  var rows = [['Data','Dzień','Ćwiczenie','Seria','Ciężar','Jednostka','Powtórzenia']];
-  (d.workouts || []).slice().sort(function(a,b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; })
-    .forEach(function(w){
-      (w.entries || []).forEach(function(en){
-        var e = ex[en.ex] || {name: en.ex, unit: 'kg'};
-        (en.sets || []).forEach(function(s, i){
-          rows.push([w.date, dni[w.day] || w.day, e.name, i + 1, s.w,
-            e.unit === 'kaf' ? 'kafelki' : 'kg', s.r == null ? '' : s.r]);
-        });
+  var serie = [['Data','Dzień','Ćwiczenie','Seria','Ciężar','Jednostka','Powtórzenia']];
+  (d.workouts || []).slice().sort(byDate).forEach(function(w){
+    (w.entries || []).forEach(function(en){
+      var e = ex[en.ex] || {name: en.ex, unit: 'kg'};
+      (en.sets || []).forEach(function(s, i){
+        serie.push([w.date, dni[w.day] || w.day, e.name, i + 1, s.w,
+          e.unit === 'kaf' ? 'kafelki' : 'kg', s.r == null ? '' : s.r]);
       });
     });
+  });
+  tabela(ss, 'Serie', serie);
+  var cialo = [['Data','Waga (kg)','Pas (cm)','Klatka (cm)','Ramię (cm)']];
+  (d.body || []).slice().sort(byDate).forEach(function(b){
+    cialo.push([b.date, b.weight == null ? '' : b.weight, b.waist == null ? '' : b.waist,
+      b.chest == null ? '' : b.chest, b.arm == null ? '' : b.arm]);
+  });
+  tabela(ss, 'Ciało', cialo);
+  var akt = [['Data','Aktywność']];
+  (d.marks || []).slice().sort(byDate).forEach(function(m){ akt.push([m.date, m.type]); });
+  tabela(ss, 'Aktywności', akt);
+}
+
+function tabela(ss, nazwa, rows){
+  var sh = ss.getSheetByName(nazwa) || ss.insertSheet(nazwa);
   sh.clear();
   sh.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
   sh.getRange(1, 1, 1, rows[0].length).setFontWeight('bold');
@@ -610,7 +809,7 @@ async function pull(){
     if(j&&j.ok&&!j.data){push();return}
     if(j&&j.ok&&j.data&&typeof j.data==='object'){
       const remote=normalize(j.data);
-      if((remote.updatedAt||0)>(S.updatedAt||0)){S=remote;localStorage.setItem(KEY,JSON.stringify(S));ui.draft=null;ui.undo={};render();toast('Pobrano nowsze dane')}
+      if((remote.updatedAt||0)>(S.updatedAt||0)){S=remote;localStorage.setItem(KEY,JSON.stringify(S));ui.draft=null;ui.undo={};ui.body.loaded=null;render();toast('Pobrano nowsze dane')}
       else if((S.updatedAt||0)>(remote.updatedAt||0)){push();return}
     }
     setSync(j&&j.ok?'ok':'err');
@@ -619,8 +818,8 @@ async function pull(){
 
 /* ================= nawigacja (przycisk Wstecz na Androidzie zamyka okienko / ustawienia) ================= */
 function openLayer(fn){fn();history.pushState({layer:1},'');render()}
-function closeLayer(){if(history.state&&history.state.layer)history.back();else{ui.chart=null;ui.tab='trening';render()}}
-window.addEventListener('popstate',()=>{if(ui.chart)ui.chart=null;else ui.tab='trening';render()});
+function closeLayer(){if(history.state&&history.state.layer)history.back();else{if(ui.chart)ui.chart=null;else ui.tab=ui.prevTab||'trening';render()}}
+window.addEventListener('popstate',()=>{if(ui.chart)ui.chart=null;else if(ui.tab==='wiecej')ui.tab=ui.prevTab||'trening';render()});
 
 /* ================= interakcje ================= */
 function scrollToOpen(){if(!ui.open)return;requestAnimationFrame(()=>{
@@ -666,7 +865,27 @@ function toggleDone(id){
 function act(a){
   const p=a.split(':'), k=p[0], v=p[1];
   switch(k){
-    case 'settings': return openLayer(()=>{ui.tab='wiecej';ui.open=null;window.scrollTo(0,0)});
+    case 'settings': return openLayer(()=>{ui.prevTab=ui.tab;ui.tab='wiecej';ui.open=null;window.scrollTo(0,0)});
+    case 'tab': ui.tab=v; ui.open=null; ui.draft=null; render(); return window.scrollTo(0,0);
+    case 'calm': ui.cal=shiftMonth(ui.cal,Number(v)); return render();
+    case 'calsel': ui.calSel=v; return render();
+    case 'mark': {const a=S.acts[Number(v)], d=ui.calSel; if(a==null)return;
+      const has=S.marks.some(m=>m.date===d&&m.type===a);
+      S.marks=has?S.marks.filter(m=>!(m.date===d&&m.type===a)):S.marks.concat([{date:d,type:a}]);
+      persist(); return render()}
+    case 'addact': {const n=ui.newAct.trim(); if(!n){toast('Wpisz nazwę aktywności');return}
+      if(!S.acts.some(a=>a.toLowerCase()===n.toLowerCase()))S.acts.push(n);
+      const a=S.acts.find(x=>x.toLowerCase()===n.toLowerCase());
+      if(!S.marks.some(m=>m.date===ui.calSel&&m.type===a))S.marks.push({date:ui.calSel,type:a});
+      ui.newAct=''; persist(); return render()}
+    case 'bw': {const f=bodyForm(); f.weight=fmt(Math.max(0,r2((num(f.weight)||0)+(v==='+'?0.1:-0.1)))); return render()}
+    case 'bmore': ui.body.more=true; return render();
+    case 'bsave': return saveBody();
+    case 'bdel': {if(!confirm('Usunąć pomiar z '+dayLabel(ui.body.date)+'?'))return;
+      S.body=S.body.filter(x=>x.date!==ui.body.date); persist(); ui.body.loaded=null; ui.body.pt=null; toast('Usunięto'); return render()}
+    case 'bmetric': ui.body.metric=v; ui.body.pt=null; return render();
+    case 'bpt': ui.body.pt=Number(v); return render();
+    case 'bedit': ui.body.date=v; ui.body.loaded=null; render(); return window.scrollTo(0,0);
     case 'back': return closeLayer();
     case 'day': ui.day=v; ui.open=null; ui.draft=null; ui.undo={}; return render();
     case 'open': ui.draft=null; ui.open=ui.open===v?null:v; render(); return scrollToOpen();
@@ -682,7 +901,7 @@ function act(a){
     case 'metric': ui.metric=v; return render();
     case 'pt': ui.pt=Number(v); return render();
     case 'goto': {const date=v, day=p[2];
-      ui.chart=null; ui.date=date; ui.day=day; ui.open=null; ui.draft=null; ui.undo={};
+      ui.chart=null; ui.tab='trening'; ui.date=date; ui.day=day; ui.open=null; ui.draft=null; ui.undo={};
       if(history.state&&history.state.layer)history.back(); else render();
       return window.scrollTo(0,0)}
     case 'exunit': S.ex[ui.chart].unit=v; persist(); return render();
@@ -696,7 +915,7 @@ function act(a){
     case 'jsonout': return exportJson();
     case 'jsonin': return importJson();
     case 'reset': if(!confirm('Skasować wszystko, co wpisałeś, i wrócić do stanu z Notion? Tego nie da się cofnąć.'))return;
-      S=seed(); persist(); ui.draft=null; ui.undo={}; ui.day=null; toast('Przywrócono stan z Notion'); return render();
+      S=seed(); persist(); ui.draft=null; ui.undo={}; ui.day=null; ui.body.loaded=null; toast('Przywrócono stan z Notion'); return render();
   }
 }
 
@@ -706,10 +925,14 @@ root.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(el)act(el.dataset.act)});
 root.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.w!==undefined){if(ui.draft)ui.draft.w=t.value}
+  else if(t.dataset.b)bodyForm()[t.dataset.b]=t.value;
+  else if(t.dataset.nact)ui.newAct=t.value;
   else if(t.dataset.set)ui.set[t.dataset.set]=t.value});
 root.addEventListener('change',e=>{const t=e.target;
-  if(t.dataset.field==='date'&&t.value){ui.date=t.value;ui.day=null;ui.open=null;ui.draft=null;ui.undo={};render()}});
-root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.w!==undefined)e.target.blur()});
+  if(t.dataset.field==='date'&&t.value){ui.date=t.value;ui.day=null;ui.open=null;ui.draft=null;ui.undo={};render()}
+  else if(t.dataset.field==='bdate'&&t.value){ui.body.date=t.value;ui.body.loaded=null;render()}});
+root.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter')return;
+  if(t.dataset.nact)act('addact');else if(t.dataset.w!==undefined||t.dataset.b)t.blur()});
 
 function exportJson(){
   const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
@@ -722,7 +945,7 @@ function importJson(){
     r.onload=()=>{try{const d=JSON.parse(r.result);
       if(!d||!d.ex||!Array.isArray(d.workouts))throw 0;
       if(!confirm('Wczytać kopię? Obecne dane zostaną zastąpione.'))return;
-      S=normalize(d);persist();ui.draft=null;ui.undo={};ui.day=null;toast('Wczytano kopię');render()}
+      S=normalize(d);persist();ui.draft=null;ui.undo={};ui.day=null;ui.body.loaded=null;toast('Wczytano kopię');render()}
       catch(e){toast('To nie wygląda na kopię tej aplikacji')}};
     r.readAsText(f)};
   i.click();
@@ -735,7 +958,7 @@ render();
 if(syncUrl())pull();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&syncUrl())pull()});
 window.addEventListener('online',()=>{if(syncUrl())pull()});
-let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(ui.chart)render()},200)});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(ui.chart||ui.tab==='cialo')render()},200)});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
