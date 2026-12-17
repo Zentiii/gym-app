@@ -1409,7 +1409,11 @@ render();
 if(syncUrl())pull(); else applyImports();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&syncUrl())pull()});
 window.addEventListener('online',()=>{if(syncUrl())pull()});
-let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(ui.chart||ui.tab==='cialo')render()},200)});
+/* Wykresy zależą tylko od szerokości. Klawiatura w telefonie zmienia wysokość okna — przerysowanie wtedy zabrałoby focus z pola i schowało klawiaturę. */
+let rz,rzW=window.innerWidth;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{
+  if(window.innerWidth===rzW)return; rzW=window.innerWidth;
+  const a=document.activeElement; if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'))return;
+  if(ui.chart||ui.tab==='cialo')render()},200)});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
