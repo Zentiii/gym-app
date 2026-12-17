@@ -52,6 +52,7 @@ button{font-family:inherit;color:inherit}
 .top{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.82);-webkit-backdrop-filter:saturate(1.6) blur(20px);backdrop-filter:saturate(1.6) blur(20px);padding:14px 0 10px;padding-top:calc(14px + env(safe-area-inset-top))}
 .toprow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
 .toprow .datepill{flex:0 1 auto;min-width:0}
+.todaylbl{font-size:14px;font-weight:600;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .topright{display:flex;align-items:center;gap:10px}
 .iconbtn{width:44px;height:44px;flex:none;border-radius:999px;background:var(--card);box-shadow:var(--edge);color:var(--dim);border:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .sync{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--dim);background:none;border:0;padding:0;min-height:44px;flex:none;white-space:nowrap}
@@ -288,6 +289,9 @@ body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(110px 
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08);border-radius:30px 30px 0 0;padding:22px 16px calc(24px + env(safe-area-inset-bottom));z-index:51}
 .sheet::before{content:'';position:absolute;top:8px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:9px;background:rgba(255,255,255,.22)}
 .sheet .card,.sheet .stat,.sheet .exset{background:rgba(255,255,255,.05)}
+.sheet .ex{background:rgba(255,255,255,.05);scroll-margin-top:12px}
+.reps{margin-top:10px;padding:2px 14px}
+.reps .t1{font-size:16px;font-weight:700}
 .sheethead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .sheethead h3{font-size:22px;font-weight:700;letter-spacing:-.025em;line-height:1.2;padding-top:6px}
 .x{background:rgba(255,255,255,.08);border:0;color:var(--dim);cursor:pointer;font-size:15px;width:44px;height:44px;line-height:1;border-radius:999px;flex:none}
@@ -404,13 +408,25 @@ function seed(){
 
 function normalize(d){
   if(!d||typeof d!=='object'||!d.ex||!Array.isArray(d.days)||!Array.isArray(d.workouts))return normalize(seed());
-  let marks=Array.isArray(d.marks)?d.marks:[];
-  // Kalendarz odłączony od Treningu (12.2026): jednorazowo przenosimy do niego treningi zapisane wcześniej, potem już nic nie dopisuje się samo.
-  if(!d.calSplit){const seen=new Set(marks.filter(m=>m.day).map(m=>m.date+'|'+m.day));
-    for(const w of d.workouts){const k=w.date+'|'+w.day; if(!seen.has(k)&&(w.entries||[]).some(e=>e.sets&&e.sets.length)){seen.add(k);marks=marks.concat([{date:w.date,day:w.day}])}}}
-  return {v:1,ex:d.ex,days:d.days,workouts:d.workouts,
-    body:Array.isArray(d.body)?d.body:[],acts:Array.isArray(d.acts)?d.acts:['Brzuch'],marks,calSplit:1,
+  let marks=Array.isArray(d.marks)?d.marks:[], workouts=d.workouts;
+  /* Kalendarz z treningów (12.2026): trening w kalendarzu = zapisany trening. Dni zaznaczone wcześniej ręcznie, bez zapisu,
+     jednorazowo dostają kopię ostatniego wcześniejszego treningu tego dnia; w marks zostają tylko inne aktywności. */
+  if(d.cal!==2){workouts=workouts.slice();
+    marks.filter(m=>m.day&&d.days.some(x=>x.id===m.day)).sort((a,b)=>a.date.localeCompare(b.date)).forEach(m=>{
+      if(!workouts.some(w=>w.date===m.date&&w.day===m.day))workouts.push(copyWorkout(workouts,m.date,m.day))});
+    marks=marks.filter(m=>!m.day)}
+  return {v:1,ex:d.ex,days:d.days,workouts,
+    body:Array.isArray(d.body)?d.body:[],acts:Array.isArray(d.acts)?d.acts:['Brzuch'],marks,cal:2,
     imports:Array.isArray(d.imports)?d.imports:[],updatedAt:d.updatedAt||0};
+}
+/* Trening zaznaczony w kalendarzu: kopia ostatniego wcześniejszego treningu tego dnia, wpisanego przez Trening (nie innej kopii).
+   manual — zostaje w kalendarzu nawet bez serii; copy — data treningu, z którego skopiowano (znika po pierwszej poprawce). */
+function copyWorkout(list,date,day){
+  const src=list.filter(w=>w.day===day&&w.date<date&&!w.copy&&(w.entries||[]).some(e=>e.sets&&e.sets.length))
+    .sort((a,b)=>a.date.localeCompare(b.date)).pop();
+  const wo={id:uid(),date,day,manual:true,entries:src?src.entries.filter(e=>e.sets.length).map(e=>({ex:e.ex,sets:e.sets.map(s=>({w:s.w,r:s.r}))})):[]};
+  if(src)wo.copy=src.date;
+  return wo;
 }
 
 /* Jednorazowe importy pomiarów ciała z innych aplikacji. Wpis trafia tylko w dzień, w którym nie ma jeszcze
@@ -457,8 +473,11 @@ function persist(){S.updatedAt=Date.now();
   try{localStorage.setItem(KEY,JSON.stringify(S));if(ui.saveErr){ui.saveErr=false;render()}}
   catch(e){if(!ui.saveErr){ui.saveErr=true;render()}toast('Przeglądarka nie pozwala zapisać danych','err')}
   queuePush()}
+/* Edytor działa w jednym z dwóch miejsc: na Treningu (zawsze dziś) albo w raporcie z Kalendarza (ui.rep: dowolny dzień).
+   Oba mają {date, day, open}; cała logika edytora czyta je przez cx(). */
+const cx=()=>ui.rep||ui;
 /* Szkice edytora przeżywają zmianę zakładki, dnia i zamknięcie aplikacji; porzuca je tylko zwinięcie karty. */
-const dkey=id=>ui.date+'|'+ui.day+'|'+id;
+const dkey=id=>cx().date+'|'+cx().day+'|'+id;
 const hasDraft=id=>!!ui.drafts[dkey(id)];
 /* Kropka „niezapisane” tylko przy prawdziwej zmianie, nie po samym otwarciu karty. */
 const isDirty=id=>{const d=ui.drafts[dkey(id)];return !!(d&&d.dirty)};
@@ -488,7 +507,7 @@ function sessions(exId){
 }
 /* Ostatni trening ćwiczenia przed tym, który właśnie wpisujesz. */
 function lastSession(exId){
-  return sessions(exId).filter(s=>s.date<=ui.date&&!(s.date===ui.date&&s.day===ui.day)).pop()||null;
+  const c=cx(); return sessions(exId).filter(s=>s.date<=c.date&&!(s.date===c.date&&s.day===c.day)).pop()||null;
 }
 const topW=(sets,assist)=>{const ws=sets.map(s=>s.w);return assist?Math.min(...ws):Math.max(...ws)};
 const e1rm=s=>s.r?s.w*(1+s.r/30):s.w;
@@ -647,18 +666,21 @@ function render(){
   const t=ui.tab, set=t==='wiecej', rt=document.getElementById('root');
   /* Po przerysowaniu fokus wraca na ten sam przycisk (klawiatura, czytnik ekranu). */
   const fa=document.activeElement, fk=fa&&rt.contains(fa)&&fa.dataset?fa.dataset.act:null;
+  /* Okienko przerysowuje się przy każdym dotknięciu — przewinięcie zostaje tam, gdzie było. */
+  const keep={}; rt.querySelectorAll('.sheet').forEach(el=>{keep[el.dataset.anim]=el.scrollTop});
   rt.innerHTML=`<div class="top"><div class="wrap"><div class="toprow">
       ${set?'<button class="back" data-act="back">'+ic('left',18)+'Wróć</button>':syncEl()}
-      ${t==='trening'?datePill():''}
+      ${t==='trening'?todayLbl():''}
       ${set?syncEl():`<button class="iconbtn" data-act="settings" aria-label="Ustawienia">${svgGear('var(--dim)')}</button>`}
     </div>${t==='trening'?treningTop():''}</div></div>
   <div class="wrap">${ui.saveErr?'<div class="warn savewarn"><span>Dane nie zapisują się w telefonie. Zrób kopię, zanim zamkniesz aplikację.</span><button class="btn" data-act="jsonout">Zapisz kopię</button></div>':''}
   <div data-anim="v:${t==='trening'?'trening|'+ui.date+'|'+ui.day:t}" data-at="${set?'push':'view'}">${t==='trening'?viewTrening():t==='kalendarz'?viewCalendar():t==='cialo'?viewBody():viewSettings()}</div></div>
-  ${ui.chart?chartSheet(ui.chart):t==='cialo'&&ui.body.form?bodySheet():''}${ui.dp?dpSheet():''}
+  ${ui.chart?chartSheet(ui.chart):ui.rep&&t==='kalendarz'?repSheet():t==='cialo'&&ui.body.form?bodySheet():''}${ui.dp?dpSheet():''}
   ${t==='cialo'&&!ui.body.form?`<div class="bodyfab"><div class="wrap"><button class="btn add" data-act="bnew">${ic('plus',18)}Nowy pomiar</button></div></div>`:''}
   ${set?'':bottomNav()}`;
   document.body.dataset.tab=t;
-  document.body.style.overflow=ui.chart||ui.dp||(t==='cialo'&&ui.body.form)?'hidden':'';
+  document.body.style.overflow=ui.chart||ui.dp||ui.rep||(t==='cialo'&&ui.body.form)?'hidden':'';
+  rt.querySelectorAll('.sheet').forEach(el=>{if(keep[el.dataset.anim])el.scrollTop=keep[el.dataset.anim]});
   if(fk){const el=[...rt.querySelectorAll('[data-act]')].find(x=>x.dataset.act===fk);if(el)el.focus({preventScroll:true})}
   afterRender();
 }
@@ -672,22 +694,21 @@ function bottomNav(){
 }
 
 /* ---------- Trening ---------- */
-function datePill(){const today=ui.date===todayISO();
-  return `<button class="datepill" data-act="dp:date" aria-label="Zmień datę treningu" aria-haspopup="dialog">${ic('cal')}${today?'Dziś · ':''}${dayLabel(ui.date)}</button>`}
-/* Własne okienko wyboru dnia (zamiast systemowego): miesiąc, kropki dni z treningiem albo pomiarem, przyszłych dni nie da się wybrać. */
+/* Trening zapisuje się zawsze na dziś (inne dni: raport w Kalendarzu), więc data to tylko podpis. */
+const todayLbl=()=>`<span class="todaylbl">Dziś · ${dayLabel(ui.date)}</span>`;
+/* Własne okienko wyboru dnia pomiaru (zamiast systemowego): miesiąc, kropki dni z pomiarem, przyszłych dni nie da się wybrać. */
 function dpSheet(){
-  const dp=ui.dp, cur=dp.field==='date'?ui.date:ui.body.date, t=todayISO(), ym=dp.month, y=+ym.slice(0,4), mo=+ym.slice(5)-1;
+  const dp=ui.dp, cur=ui.body.date, t=todayISO(), ym=dp.month, y=+ym.slice(0,4), mo=+ym.slice(5)-1;
   const first=new Date(y,mo,1), lead=(first.getDay()+6)%7, days=new Date(y,mo+1,0).getDate();
   const dots={};
-  if(dp.field==='date')S.workouts.forEach(w=>{if(w.date.slice(0,7)===ym&&hasSets(w))(dots[w.date]=dots[w.date]||[]).push('var(--c-'+dayById(w.day).color+')')});
-  else S.body.forEach(b=>{if(b.date.slice(0,7)===ym)dots[b.date]=['var(--c-pt)']});
+  S.body.forEach(b=>{if(b.date.slice(0,7)===ym)dots[b.date]=['var(--c-pt)']});
   let cells=''; for(let i=0;i<lead;i++)cells+='<span></span>';
   for(let d=1;d<=days;d++){const iso=ym+'-'+String(d).padStart(2,'0'), fut=iso>t;
     cells+=`<button class="dpd${iso===t?' today':''}" data-on="${iso===cur?1:0}" data-act="dpset:${iso}"${fut?' disabled':''} aria-label="${dayLabel(iso)}"${iso===cur?' aria-current="date"':''}><span>${d}</span>${dots[iso]?`<i>${[...new Set(dots[iso])].slice(0,3).map(c=>`<b style="background:${c}"></b>`).join('')}</i>`:''}</button>`}
   const nextOk=ym<t.slice(0,7);
   return `<div class="overlay dp" data-act="back" data-anim="ovdp" data-at="fade"></div>
   <div class="sheet dp" role="dialog" aria-label="Wybierz dzień" data-anim="sheet:dp" data-at="sheet">
-    <div class="sheethead"><h3>${dp.field==='date'?'Dzień treningu':'Dzień pomiaru'}</h3><button class="x" data-act="back" aria-label="Zamknij">${ic('x',18)}</button></div>
+    <div class="sheethead"><h3>Dzień pomiaru</h3><button class="x" data-act="back" aria-label="Zamknij">${ic('x',18)}</button></div>
     <div class="dpnav"><button data-act="dpm:-1" aria-label="Poprzedni miesiąc">${ic('left',20)}</button><b>${MONTHS[mo]} ${y}</b>
       <button data-act="dpm:1" aria-label="Następny miesiąc"${nextOk?'':' disabled style="opacity:.3"'}>${ic('right',20)}</button></div>
     <div class="dpgrid">${['pn','wt','śr','czw','pt','sob','nd'].map(d=>`<span class="dph">${d}</span>`).join('')}</div>
@@ -727,7 +748,7 @@ function gainOf(slot){
   const last=lastSession(exId); if(!last)return null;
   const dw=r2(ex.assist?topW(last.sets,true)-topW(en.sets,true):topW(en.sets,false)-topW(last.sets,false));
   const reps=s=>s.reduce((t,x)=>t+(x.r||0),0), dr=reps(en.sets)-reps(last.sets);
-  const an=analyze(exId), i=an.pts.findIndex(p=>p.date===ui.date&&p.day===ui.day);
+  const c=cx(), an=analyze(exId), i=an.pts.findIndex(p=>p.date===c.date&&p.day===c.day);
   const rec=i>0&&an.pts[i].sc>Math.max(...an.pts.slice(0,i).map(p=>p.sc))+1e-9;
   const txt=dw>0?(ex.assist?'−':'+')+fmt(dw)+' '+unitLbl(ex.unit):dw===0&&dr>0?'+'+dr+' powt.':null;
   return txt||rec?{txt,rec}:null;
@@ -742,7 +763,7 @@ function valBox(label,sets,ex,cls,extra){
 }
 
 function slotCard(slot,i,wo){
-  const exId=slot.cur, ex=EX(exId), open=ui.open===slot.id, u=unitLbl(ex.unit);
+  const exId=slot.cur, ex=EX(exId), open=cx().open===slot.id, u=unitLbl(ex.unit), dd=cx().date;
   const entry=wo&&wo.entries.find(e=>e.ex===exId), done=!!(entry&&entry.sets.length);
   const last=lastSession(exId), h=progressHint(slot,exId,last);
   const lastB=last?valBox('Ostatnio · '+shortDate(last.date),last.sets,ex)
@@ -754,7 +775,7 @@ function slotCard(slot,i,wo){
     <div class="exhead" data-act="open:${slot.id}" role="button" tabindex="0" aria-expanded="${open}">
       <div class="extitle"><span class="exnum${!open&&isDirty(slot.id)?' dirty':''}">${i+1}</span><div class="t1">${esc(ex.name)}</div>
         <button class="donebtn" data-on="${done?1:0}" data-act="done:${slot.id}"${done?` data-anim="done:${slot.id}" data-at="pop"`:''} aria-label="${done?'Odznacz ćwiczenie':'Oznacz jako zrobione'}">${ic('check',18)}</button></div>
-      <div class="bigrow">${done?valBox('Dziś',entry.sets,ex,'today',badge)+lastB:lastB+goal}</div>
+      <div class="bigrow">${done?valBox(dd===todayISO()?'Dziś':shortDate(dd),entry.sets,ex,'today',badge)+lastB:lastB+goal}</div>
       ${h&&!done&&!open?`<div class="up">${ic('up')}dołóż do ${fmt(h.next)} ${u}</div>`:''}
     </div>
     ${open?loggerHtml(slot,ex,h,done):''}
@@ -779,7 +800,7 @@ function loggerHtml(slot,ex,h,done){
         <div class="rv"><b class="mono${cls}">${r||'pominięta'}</b><span>${r?(p!=null?'ostatnio '+p:'powt.'):'seria '+(i+1)}</span></div>
         <button data-act="r:${i}:+" aria-label="Więcej powtórzeń w serii ${i+1}">${ic('plus',24)}</button></div></div></div>`}).join('')}
     <button class="addset" data-act="addset">${ic('plus',16)}Seria</button>
-    <div class="savebar"><button class="btn ghost" data-act="chart:${ex.id}">${ic('chart',18)}Wykres</button>
+    <div class="savebar"${ui.rep?' style="grid-template-columns:1fr"':''}>${ui.rep?'':`<button class="btn ghost" data-act="chart:${ex.id}">${ic('chart',18)}Wykres</button>`}
       <button class="btn" data-act="save">Zapisz</button></div>
   </div>`;
 }
@@ -881,15 +902,17 @@ function chartSheet(id){
 }
 
 /* ---------- Kalendarz ----------
-   Niezależny od zakładki Trening: wszystko zaznacza się ręcznie. Trening = {date, day}, inna aktywność = {date, type}. */
+   Treningi biorą się z zapisów (S.workouts): to, co wpiszesz na Treningu, pojawia się tu samo. Zaznaczenie dnia tutaj tworzy
+   kopię ostatniego treningu tego dnia (copyWorkout); raport z edycją otwiera się w okienku. Inne aktywności = marks {date, type}. */
 const MONTHS=['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
 const MONTHS_GEN=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
 const longDate=iso=>{const d=parseISO(iso);return ['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'][d.getDay()]+', '+d.getDate()+' '+MONTHS_GEN[d.getMonth()]};
 const shiftMonth=(ym,n)=>{const p=ym.split('-').map(Number);const d=new Date(p[0],p[1]-1+n,1);return isoOf(d).slice(0,7)};
-const gymOn=date=>S.days.filter(d=>S.marks.some(m=>m.date===date&&m.day===d.id));
+const inCal=w=>w.manual||hasSets(w);
+const gymList=()=>S.workouts.filter(w=>inCal(w)&&S.days.some(d=>d.id===w.day));
+const gymOn=date=>S.days.filter(d=>S.workouts.some(w=>w.date===date&&w.day===d.id&&inCal(w)));
 const actsOn=date=>S.acts.filter(a=>S.marks.some(m=>m.date===date&&m.type===a));
-const isGym=m=>!!m.day&&S.days.some(d=>d.id===m.day);
-const markHas=(m,key)=>key.day?m.day===key.day:m.type===key.type;
+
 function daysAgo(iso){const n=Math.round((parseISO(todayISO())-parseISO(iso))/864e5);
   return n===0?'dziś':n===1?'wczoraj':n+' '+plural(n,'dzień','dni','dni')+' temu'}
 
@@ -906,18 +929,23 @@ function viewCalendar(){
       <span>${d}</span><span class="gpills">${pills}</span></button>`);
   }
   // podsumowanie: bieżący tydzień i pokazywany miesiąc (tylko treningi), podział na dni, ostatni raz
-  const gym=S.marks.filter(isGym), now=parseISO(today);
+  const gym=gymList(), now=parseISO(today);
   const mon=new Date(now); mon.setDate(now.getDate()-(now.getDay()+6)%7);
   const monISO=isoOf(mon), sun=new Date(mon); sun.setDate(mon.getDate()+6); const sunISO=isoOf(sun);
   const week=gym.filter(x=>x.date>=monISO&&x.date<=sunISO).length;
   const inMonth=gym.filter(x=>x.date.slice(0,7)===ym);
   const per=S.days.map(d=>({d,n:inMonth.filter(x=>x.day===d.id).length})), max=Math.max(1,...per.map(p=>p.n));
-  const lastOf=key=>S.marks.filter(x=>markHas(x,key)&&x.date<=today).map(x=>x.date).sort().pop();
+  const lastOf=key=>(key.day?gym.filter(x=>x.day===key.day):S.marks.filter(x=>x.type===key.type)).filter(x=>x.date<=today).map(x=>x.date).sort().pop();
   const selName=sel===today?'Dziś':sel===isoOf(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1))?'Wczoraj':longDate(sel);
   const selGym=gymOn(sel).map(d=>d.id), selActs=actsOn(sel);
   return `<h2 class="calday">${selName===longDate(sel)?selName.charAt(0).toUpperCase()+selName.slice(1):selName}</h2>
   <div class="gtypes">${S.days.map(d=>{const on=selGym.includes(d.id);
     return `<button class="gbtn" style="${dayVars(d.color)}" data-on="${on?1:0}" data-act="gym:${d.id}" aria-pressed="${on}"${future?' disabled':''}><i></i>${esc(d.name)}</button>`}).join('')}</div>
+  ${selGym.length?`<div class="card reps" data-anim="reps:${sel}" data-at="grow">${selGym.map(id=>{const d=dayById(id), wo=findWorkout(sel,id), pr=dayProgress(sel,id);
+    const n=wo.entries.reduce((t,e)=>t+e.sets.length,0);
+    return `<button class="hrow" data-act="rep:${sel}:${id}"><i class="ddot" style="background:var(--c-${d.color})"></i>
+      <div class="m"><div class="t1">${esc(d.name)}</div><div class="t2">${n?pr.done+'/'+pr.total+' ćwiczeń · '+n+' '+plural(n,'seria','serie','serii'):'bez zapisanych serii'}${wo.copy?' · kopia z '+shortDate(wo.copy):''}</div></div>
+      <span class="arrow">${ic('right',18)}</span></button>`}).join('')}</div>`:''}
   <div class="chips" style="margin-top:10px">${S.acts.map((a,i)=>{const on=selActs.includes(a);
     return `<button class="chip" data-on="${on?1:0}" data-act="mark:${i}" aria-pressed="${on}"${future?' disabled':''}>${esc(a)}</button>`}).join('')}${ui.addAct||future?'':'<button class="chip" data-act="addopen">+ Nowa</button>'}</div>
   ${ui.addAct&&!future?`<div class="addrow" data-anim="addrow" data-at="grow"><input data-nact="1" value="${esc(ui.newAct)}" placeholder="Nowa aktywność, np. Bieganie" aria-label="Nazwa nowej aktywności"><button class="btn slim" data-act="addact">Dodaj</button></div>`:''}
@@ -934,6 +962,31 @@ function viewCalendar(){
     ${S.days.map(d=>{const l=lastOf({day:d.id});return `<div class="glast"><i style="background:var(--c-${d.color})"></i>${esc(d.name)}<span>${l?daysAgo(l):'jeszcze nie było'}</span></div>`}).join('')}
     ${S.acts.map(a=>{const l=lastOf({type:a});return l?`<div class="glast"><i style="background:var(--c-act)"></i>${esc(a)}<span>${daysAgo(l)}</span></div>`:''}).join('')}
   </div></div>`;
+}
+
+/* Usunięcie treningu z danego dnia. Pyta tylko, gdy są w nim serie wpisane albo poprawione ręcznie (kopię łatwo odtworzyć). */
+function delWorkout(date,day){
+  const wo=findWorkout(date,day); if(!wo)return false;
+  if(hasSets(wo)&&!wo.copy&&!confirm('Usunąć trening '+dayById(day).name+' z '+dayLabel(date)+' razem z zapisanymi seriami?'))return false;
+  S.workouts=S.workouts.filter(w=>w!==wo);
+  for(const k in ui.drafts)if(k.startsWith(date+'|'+day+'|'))delete ui.drafts[k];
+  saveDrafts(); persist(); toast('Usunięto trening'); return true;
+}
+/* Raport treningu w okienku: te same karty i edytor co na Treningu, tylko dla wybranego dnia z kalendarza. */
+function repSheet(){
+  const r=ui.rep, d=dayById(r.day), wo=findWorkout(r.date,r.day), u=x=>unitLbl(EX(x).unit);
+  const n=wo?wo.entries.reduce((t,e)=>t+e.sets.length,0):0, pr=dayProgress(r.date,r.day);
+  const extra=wo?wo.entries.filter(e=>e.sets.length&&!d.slots.some(s=>s.cur===e.ex)):[];
+  const ld=longDate(r.date);
+  return `<div class="overlay" data-act="back" data-anim="ov" data-at="fade"></div>
+  <div class="sheet rep" role="dialog" aria-label="Trening ${esc(d.name)}, ${ld}" data-anim="sheet:rep:${r.date}:${r.day}" data-at="sheet" style="${dayVars(d.color)}">
+    <div class="sheethead"><h3><i class="ddot" style="background:var(--c-${d.color});margin-right:8px;vertical-align:4px;display:inline-block"></i>${esc(d.name)}</h3><button class="x" data-act="back" aria-label="Zamknij">${ic('x',18)}</button></div>
+    <div class="s" style="font-size:14px;margin-top:2px">${ld.charAt(0).toUpperCase()+ld.slice(1)} · ${n?pr.done+'/'+pr.total+' ćwiczeń · '+n+' '+plural(n,'seria','serie','serii'):'bez zapisanych serii'}</div>
+    ${wo&&wo.copy?`<div class="warn dim" style="margin-top:12px">Skopiowane z treningu ${dayLabel(wo.copy)}</div>`:''}
+    ${d.slots.map((s,i)=>slotCard(s,i,wo)).join('')}
+    ${extra.length?`<div class="sec"><h2>Spoza planu</h2><div class="card" style="padding:2px 14px">${extra.map(e=>`<div class="hrow" style="cursor:default"><div class="m"><div class="t2" style="margin:0"><b>${esc(EX(e.ex).name)}</b></div><div class="t2">${setsSummary(e.sets,EX(e.ex))}</div></div></div>`).join('')}</div></div>`:''}
+    ${wo?`<button class="btn danger" style="margin-top:18px" data-act="repdel">Usuń trening</button>`:''}
+  </div>`;
 }
 
 /* ---------- Ciało ---------- */
@@ -1211,9 +1264,9 @@ function dismissLayer(){
   if(ui.dp){const s=document.querySelector('.sheet.dp');return leave(()=>{ui.dp=null;render()},[s&&anim(s,[{transform:getComputedStyle(s).transform},{transform:'translateY(100%)'}],OUT),
     anim(document.querySelector('.overlay.dp'),[{opacity:1},{opacity:0}],OUT)])}
   if(ui.menu){return leave(()=>{ui.menu=null;render()},[anim(document.querySelector('.menu'),[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.92)'}],{duration:160,easing:'ease-in',fill:'forwards'})])}
-  const commit=()=>{if(ui.chart)ui.chart=null;else if(ui.body.form)ui.body.form=false;else if(ui.tab==='wiecej')ui.tab=ui.prevTab||'trening';render()};
+  const commit=()=>{if(ui.chart)ui.chart=null;else if(ui.rep){ui.rep=null;ui.undo={}}else if(ui.body.form)ui.body.form=false;else if(ui.tab==='wiecej')ui.tab=ui.prevTab||'trening';render()};
   const sh=document.querySelector('.sheet:not(.dp)');
-  if((ui.chart||ui.body.form)&&sh)return leave(commit,[anim(sh,[{transform:getComputedStyle(sh).transform==='none'?'none':getComputedStyle(sh).transform},{transform:'translateY(100%)'}],OUT),
+  if((ui.chart||ui.rep||ui.body.form)&&sh)return leave(commit,[anim(sh,[{transform:getComputedStyle(sh).transform==='none'?'none':getComputedStyle(sh).transform},{transform:'translateY(100%)'}],OUT),
     anim(document.querySelector('.overlay'),[{opacity:1},{opacity:0}],OUT)]);
   if(ui.tab==='wiecej')return leave(commit,[anim(document.querySelector('[data-at="push"]'),[{opacity:1,transform:'none'},{opacity:0,transform:'translateX(28px)'}],{...OUT,duration:200})]);
   commit();
@@ -1221,20 +1274,22 @@ function dismissLayer(){
 window.addEventListener('popstate',dismissLayer);
 
 /* ================= interakcje ================= */
-function scrollToOpen(){if(!ui.open)return;requestAnimationFrame(()=>{
-  const el=document.getElementById('slot-'+ui.open);if(el)el.scrollIntoView({block:'start',behavior:'smooth'})})}
+function scrollToOpen(){const id=cx().open;if(!id)return;requestAnimationFrame(()=>{
+  const el=document.getElementById('slot-'+id);if(el)el.scrollIntoView({block:'start',behavior:'smooth'})})}
 
 function getEntry(exId,create){
-  let wo=findWorkout(ui.date,ui.day);
-  if(!wo){if(!create)return null;wo={id:uid(),date:ui.date,day:ui.day,entries:[]};S.workouts.push(wo)}
+  const c=cx(); let wo=findWorkout(c.date,c.day);
+  if(!wo){if(!create)return null;wo={id:uid(),date:c.date,day:c.day,entries:[]};S.workouts.push(wo)}
   let en=wo.entries.find(e=>e.ex===exId);
   if(!en){if(!create)return null;en={ex:exId,sets:[]};wo.entries.push(en)}
   return en;
 }
 function cleanup(){
   S.workouts.forEach(w=>{w.entries=w.entries.filter(e=>e.sets.length)});
-  S.workouts=S.workouts.filter(w=>w.entries.length);
+  S.workouts=S.workouts.filter(w=>w.entries.length||w.manual);
 }
+/* Pierwsza poprawka w skopiowanym treningu robi z niego zwykły zapis. */
+function edited(){const c=cx(), wo=findWorkout(c.date,c.day); if(wo)delete wo.copy}
 
 /* Zmiany w edytorze to szkic — trafiają do danych dopiero po „Zapisz” albo kółku „zrobione”. */
 function commit(slot,d){
@@ -1242,34 +1297,34 @@ function commit(slot,d){
   if(!d.ws&&(d.w===''||!isFinite(w)||w<0)){toast('Najpierw ustaw ciężar','err');return false}
   const sets=d.reps.map((r,i)=>({w:r2(d.ws?d.ws[i]:w),r})).filter(s=>s.r>0);
   if(!sets.length){toast('Wszystkie serie są pominięte','err');return false}
-  const en=getEntry(slot.cur,true); en.sets=sets;
+  const en=getEntry(slot.cur,true); en.sets=sets; edited();
   delete ui.undo[slot.cur]; delete ui.drafts[dkey(slot.id)];
   persist(); saveDrafts(); if(navigator.vibrate)navigator.vibrate(15);
   return true;
 }
 /* Po zapisie: komplet dnia > rekord > zwykłe potwierdzenie. */
 function savedToast(slot,wasFull,msg){
-  const p=dayProgress(ui.date,ui.day), g=gainOf(slot);
-  if(p.done===p.total&&!wasFull)return toast(dayById(ui.day).name+' zrobiony · '+p.total+'/'+p.total,'ok');
+  const c=cx(), p=dayProgress(c.date,c.day), g=gainOf(slot);
+  if(p.done===p.total&&!wasFull)return toast(dayById(c.day).name+' zrobiony · '+p.total+'/'+p.total,'ok');
   toast(g&&g.rec?'Rekord · '+EX(slot.cur).name:msg,'ok');
 }
 function collapse(id){
-  const lg=document.querySelector('#slot-'+id+' .logger');
-  leave(()=>{ui.open=null;dropDraft(id);render();
+  const lg=document.querySelector('#slot-'+id+' .logger'), c=cx();
+  leave(()=>{c.open=null;if(cx()===c)dropDraft(id);render();
     requestAnimationFrame(()=>{const el=document.getElementById('slot-'+id);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})})},[lg&&growOut(lg)]);
 }
 function saveDraft(){
-  const slot=findSlot(ui.open); if(!slot)return;
-  const p=dayProgress(ui.date,ui.day);
+  const c=cx(), slot=findSlot(c.open); if(!slot)return;
+  const p=dayProgress(c.date,c.day);
   if(commit(slot,draft(slot))){savedToast(slot,p.done===p.total,'Zapisano');collapse(slot.id)}
 }
 function toggleDone(id){
   const slot=findSlot(id); if(!slot)return;
-  const en=getEntry(slot.cur,false);
-  if(en&&en.sets.length){ui.undo[slot.cur]=en.sets.map(s=>({...s}));en.sets=[];cleanup();persist();
-    if(ui.open===id)ui.drafts[dkey(id)]=draftFor(slot);toast('Odznaczono');return render()}
-  const d=hasDraft(id)?draft(slot):draftFor(slot), p=dayProgress(ui.date,ui.day);
-  if(!commit(slot,d)){ui.open=id;ui.drafts[dkey(id)]=d;saveDrafts();render();return scrollToOpen()}
+  const c=cx(), en=getEntry(slot.cur,false);
+  if(en&&en.sets.length){ui.undo[slot.cur]=en.sets.map(s=>({...s}));en.sets=[];edited();cleanup();persist();
+    if(c.open===id)ui.drafts[dkey(id)]=draftFor(slot);toast('Odznaczono');return render()}
+  const d=hasDraft(id)?draft(slot):draftFor(slot), p=dayProgress(c.date,c.day);
+  if(!commit(slot,d)){c.open=id;ui.drafts[dkey(id)]=d;saveDrafts();render();return scrollToOpen()}
   savedToast(slot,p.done===p.total,'Zrobione');
   const b=document.querySelector('#slot-'+id+' .donebtn'); if(b)b.dataset.on='1'; /* kółko zielenieje od razu, zanim zwinie się edytor */
   collapse(id);
@@ -1287,19 +1342,19 @@ function act(a){
       if(!confirm(n?'Usunąć „'+a+'”? Zniknie też z '+n+' '+plural(n,'dnia','dni','dni')+' w kalendarzu.':'Usunąć „'+a+'”?'))return;
       S.acts=S.acts.filter(x=>x!==a); S.marks=S.marks.filter(m=>m.type!==a); persist(); toast('Usunięto'); return render()}
     case 'exset': ui.exset=!ui.exset; return render();
-    case 'wmode': {const sl=findSlot(ui.open); if(!sl)return; const d=draft(sl), ex=EX(sl.cur);
+    case 'wmode': {const sl=findSlot(cx().open); if(!sl)return; const d=draft(sl), ex=EX(sl.cur);
       if(d.ws){d.w=topW(d.ws.map(w=>({w})),ex.assist);d.ws=null}else d.ws=d.reps.map(()=>num(d.w)||0);
       touched(d); return render()}
-    case 'ws': {const sl=findSlot(ui.open); if(!sl)return; const d=draft(sl), ex=EX(sl.cur), i=Number(v); if(!d.ws)return;
+    case 'ws': {const sl=findSlot(cx().open); if(!sl)return; const d=draft(sl), ex=EX(sl.cur), i=Number(v); if(!d.ws)return;
       d.ws[i]=Math.max(0,r2(d.ws[i]+(p[2]==='+'?1:-1)*ex.step)); d.w=topW(d.ws.map(w=>({w})),ex.assist); touched(d); return render()}
-    case 'addset': {const sl=findSlot(ui.open); if(!sl)return; const d=draft(sl);
+    case 'addset': {const sl=findSlot(cx().open); if(!sl)return; const d=draft(sl);
       d.reps.push(d.reps.filter(r=>r>0).pop()||sl.lo); if(d.ws)d.ws.push(d.ws[d.ws.length-1]); touched(d); return render()}
     case 'calm': ui.cal=shiftMonth(ui.cal,Number(v)); return render();
     case 'calsel': ui.calSel=v; return render();
     case 'gym': {const d=ui.calSel; if(d>todayISO()||!S.days.some(x=>x.id===v))return;
-      const has=S.marks.some(m=>m.date===d&&m.day===v);
-      S.marks=has?S.marks.filter(m=>!(m.date===d&&m.day===v)):S.marks.concat([{date:d,day:v}]);
-      persist(); return render()}
+      if(findWorkout(d,v)){delWorkout(d,v);return render()}
+      const wo=copyWorkout(S.workouts,d,v); S.workouts.push(wo); persist(); if(navigator.vibrate)navigator.vibrate(8);
+      toast(dayById(v).name+(wo.copy?' · skopiowano z '+dayLabel(wo.copy):' · bez wcześniejszego zapisu'),'ok'); return render()}
     case 'mark': {const a=S.acts[Number(v)], d=ui.calSel; if(a==null||d>todayISO())return;
       const has=S.marks.some(m=>m.date===d&&m.type===a);
       S.marks=has?S.marks.filter(m=>!(m.date===d&&m.type===a)):S.marks.concat([{date:d,type:a}]);
@@ -1320,32 +1375,33 @@ function act(a){
     case 'bedit': return openLayer(()=>{ui.body.form=true; ui.body.date=v; ui.body.orig=v; ui.body.loaded=null});
     case 'bclose': return closeLayer();
     case 'back': return closeLayer();
-    case 'dp': {const cur=v==='date'?ui.date:ui.body.date; return openLayer(()=>{ui.dp={field:v,month:cur.slice(0,7),dir:1}})}
+    case 'dp': return openLayer(()=>{ui.dp={field:v,month:ui.body.date.slice(0,7),dir:1}});
     case 'dpm': {const m=shiftMonth(ui.dp.month,Number(v)); if(m>todayISO().slice(0,7))return; ui.dp.month=m; ui.dp.dir=Number(v); return render()}
-    case 'dpset': {if(!ui.dp||v>todayISO())return; const f=ui.dp.field;
-      if(f==='date'){if(v!==ui.date){ui.date=v;ui.day=null;ui.open=null;ui.undo={}}}
-      else {ui.body.date=v;ui.body.loaded=ui.body.orig?v:null}
+    case 'dpset': {if(!ui.dp||v>todayISO())return;
+      ui.body.date=v; ui.body.loaded=ui.body.orig?v:null;
       if(navigator.vibrate)navigator.vibrate(8); return closeLayer()}
     case 'menu': return openLayer(()=>{ui.menu=v});
     case 'bmetric': ui.body.metric=v; ui.body.pt=null; return closeLayer();
     case 'day': ui.day=v; ui.open=null; ui.undo={}; saveDrafts(); return render();
-    case 'open': {if(ui.open===v)return collapse(v); const lg=ui.open&&document.querySelector('#slot-'+ui.open+' .logger');
-      return leave(()=>{ui.open=v; saveDrafts(); render(); scrollToOpen()},[lg&&growOut(lg)])}
+    case 'open': {const c=cx(); if(c.open===v)return collapse(v); const lg=c.open&&document.querySelector('#slot-'+c.open+' .logger');
+      return leave(()=>{c.open=v; saveDrafts(); render(); scrollToOpen()},[lg&&growOut(lg)])}
     case 'done': return toggleDone(v);
     case 'save': return saveDraft();
-    case 'hintw': {const sl=findSlot(ui.open); if(!sl)return; const d=draft(sl); d.w=Number(v); touched(d); return render()}
-    case 'w': {const sl=findSlot(ui.open); if(!sl)return; const d=draft(sl), ex=EX(sl.cur), dl=(v==='+'?1:-1)*ex.step;
+    case 'hintw': {const sl=findSlot(cx().open); if(!sl)return; const d=draft(sl); d.w=Number(v); touched(d); return render()}
+    case 'w': {const sl=findSlot(cx().open); if(!sl)return; const d=draft(sl), ex=EX(sl.cur), dl=(v==='+'?1:-1)*ex.step;
       d.w=Math.max(0,r2((num(d.w)||0)+dl)); if(d.ws)d.ws=d.ws.map(x=>Math.max(0,r2(x+dl))); touched(d); return render()}
-    case 'r': {const sl=findSlot(ui.open); if(!sl)return; const d=draft(sl), i=Number(v);
+    case 'r': {const sl=findSlot(cx().open); if(!sl)return; const d=draft(sl), i=Number(v);
       d.reps[i]=Math.max(0,d.reps[i]+(p[2]==='+'?1:-1)); touched(d); return render()}
     case 'chart': return openLayer(()=>{ui.chart=v;ui.pt=null;ui.exset=false});
     case 'chartclose': return closeLayer();
     case 'metric': ui.metric=v; return render();
     case 'pt': ui.pt=Number(v); return render();
-    case 'goto': {const date=v, day=p[2];
-      ui.chart=null; ui.tab='trening'; ui.date=date; ui.day=day; ui.open=null; ui.undo={};
-      if(history.state&&history.state.layer)history.back(); else render();
-      return window.scrollTo(0,0)}
+    case 'goto': {const date=v, day=p[2]; /* wykres zamienia się w raport tego treningu (ta sama warstwa — Wstecz go zamyka) */
+      ui.chart=null; ui.tab='kalendarz'; ui.cal=date.slice(0,7); ui.calSel=date; ui.rep={date,day,open:null}; ui.undo={};
+      if(!(history.state&&history.state.layer))history.pushState({layer:1},'');
+      render(); return window.scrollTo(0,0)}
+    case 'rep': return openLayer(()=>{ui.rep={date:v,day:p[2],open:null};ui.undo={}});
+    case 'repdel': {const r=ui.rep; if(!r)return; if(!delWorkout(r.date,r.day))return; return closeLayer()}
     case 'exunit': {const ex=S.ex[ui.chart]; if(!ex||ex.unit===v)return;
       if(!confirm('Liczyć „'+ex.name+'” w '+(v==='kaf'?'kafelkach':'kilogramach')+'? Zapisane liczby zostaną bez przeliczania.'))return;
       ex.unit=v; persist(); return render()}
@@ -1368,20 +1424,19 @@ root.addEventListener('click',e=>{
   if(e.target.type==='date'&&e.target.showPicker){try{e.target.showPicker()}catch(_){}return}
   const el=e.target.closest('[data-act]');if(el)act(el.dataset.act)});
 root.addEventListener('input',e=>{const t=e.target;
-  if(t.dataset.w!==undefined){const sl=findSlot(ui.open);if(sl){const d=draft(sl);d.w=t.value;touched(d)}}
+  if(t.dataset.w!==undefined){const sl=findSlot(cx().open);if(sl){const d=draft(sl);d.w=t.value;touched(d)}}
   else if(t.dataset.b){bodyForm()[t.dataset.b]=t.value;if(t.dataset.b==='weight'&&ui.body.carried){ui.body.carried=false;t.classList.remove('carried')}}
   else if(t.dataset.nact)ui.newAct=t.value;
   else if(t.dataset.set)ui.set[t.dataset.set]=t.value});
 root.addEventListener('change',e=>{const t=e.target;
-  if(t.dataset.field==='date'&&t.value){ui.date=t.value;ui.day=null;ui.open=null;ui.undo={};render()}
-  else if(t.dataset.field==='bdate'&&t.value){ui.body.date=t.value;ui.body.loaded=ui.body.orig?t.value:null;render()}
+  if(t.dataset.field==='bdate'&&t.value){ui.body.date=t.value;ui.body.loaded=ui.body.orig?t.value:null;render()}
   else if(t.dataset.field==='bmetric'){ui.body.metric=t.value;ui.body.pt=null;render()}});
 root.addEventListener('keydown',e=>{const t=e.target;
   if((e.key==='Enter'||e.key===' ')&&t.getAttribute&&t.getAttribute('role')==='button'&&t.dataset.act){e.preventDefault();return act(t.dataset.act)}
   if(e.key!=='Enter')return;
   if(t.dataset.nact)act('addact');else if(t.dataset.w!==undefined||t.dataset.b)t.blur()});
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(ui.dp||ui.menu||ui.chart||ui.body.form||ui.tab==='wiecej'))closeLayer()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(ui.dp||ui.menu||ui.chart||ui.rep||ui.body.form||ui.tab==='wiecej'))closeLayer()});
 
 function exportJson(){
   const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
@@ -1407,7 +1462,9 @@ ui.syncState=syncUrl()?(navigator.onLine===false?'offline':'busy'):'off';
 render();
 /* Z synchronizacją import czeka na pierwsze pobranie z Dysku, żeby nie nadpisać nowszych danych stamtąd. */
 if(syncUrl())pull(); else applyImports();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&syncUrl())pull()});
+/* Trening jest zawsze na dziś: po powrocie do aplikacji następnego dnia zaczyna się nowy. */
+function rollDay(){const t=todayISO(); if(ui.date===t)return; ui.date=t; ui.day=null; ui.open=null; ui.undo={}; ui.cal=t.slice(0,7); ui.calSel=t; render()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return; rollDay(); if(syncUrl())pull()});
 window.addEventListener('online',()=>{if(syncUrl())pull()});
 /* Wykresy zależą tylko od szerokości. Klawiatura w telefonie zmienia wysokość okna — przerysowanie wtedy zabrałoby focus z pola i schowało klawiaturę. */
 let rz,rzW=window.innerWidth;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{
