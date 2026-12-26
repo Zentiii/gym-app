@@ -5,3 +5,16 @@ dane/
 
 # zrzuty ekranów do Figmy (widać na nich pomiary ciała)
 screeny/
+
+# warsztat postaci 3D: duże dane i oryginał modelu zostają na komputerze (do repo idą tylko skrypty)
+model/zrodlo/warsztat/postac/
+model/zrodlo/warsztat/lekki/
+model/zrodlo/warsztat/stary-model/
+model/zrodlo/warsztat/**/*.npy
+model/zrodlo/warsztat/**/*.npz
+model/zrodlo/warsztat/**/*.gz
+model/zrodlo/warsztat/**/*.glb
+model/zrodlo/warsztat/**/*.jpg
+model/zrodlo/warsztat/**/*.webp
+model/zrodlo/warsztat/**/*.bin
+model/zrodlo/warsztat/**/__pycache__/

@@ -344,6 +344,39 @@ body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(110px 
 .hrow .t2{margin-top:2px}
 .ddot{width:9px;height:9px;border-radius:999px;flex:none}
 .arrow{color:var(--dim2);font-size:18px}
+/* Biblioteka ćwiczeń. .ph = miejsce na przyszły obrazek (podpis mówi, co tam będzie). */
+.infobtn{width:34px;height:34px;border-radius:999px;border:0;background:var(--f-info);color:var(--t-info);flex:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;position:relative}
+.infobtn::after{content:'';position:absolute;inset:-5px} .infobtn:active{transform:scale(.88)}
+.libbtn{display:flex!important;margin-top:16px}
+.libsearch{position:relative} .libsearch>.ic{position:absolute;left:14px;top:50%;margin-top:-9px;color:var(--dim2);pointer-events:none}
+.libsearch input{padding:14px 50px 14px 42px;border-radius:18px} .libsearch input::-webkit-search-cancel-button{display:none}
+.x[hidden]{display:none!important} .libsearch .x{position:absolute;right:3px;top:50%;margin-top:-22px;background:none}
+.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border:1.5px dashed rgba(255,255,255,.26);border-radius:16px;background:rgba(255,255,255,.03);color:var(--dim);padding:8px;min-width:0}
+.ph b{font-size:13px;font-weight:600;color:var(--text)} .ph span{font-size:12px;line-height:1.35}
+.ph.thumb{width:64px;height:64px;flex:none;border-radius:14px;padding:0} .ph.thumb span{font-size:11px}
+.ph.part{aspect-ratio:3/2} .ph.model{aspect-ratio:1/1;max-height:340px;width:100%;margin-top:14px;border-radius:22px;padding:24px} .ph.model b{font-size:16px} .ph.model span{font-size:14px;max-width:250px}
+.ph.move{aspect-ratio:3/4}
+/* Animowany model 3D: canvas wkłada model/model3d.js; przewijanie strony działa w pionie, obrót w poziomie. */
+.m3d{position:relative;height:clamp(300px,46vh,400px);margin-top:14px;border-radius:22px;background:var(--card);box-shadow:var(--edge);overflow:hidden}
+.m3d canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:pan-y;cursor:grab;outline:none}
+.m3d .st{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--dim);font-size:15px;padding:24px;text-align:center} .m3d .st .btn{width:auto}
+.m3d .play{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:999px;border:0;background:rgba(255,255,255,.14);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.m3d .play[hidden],.m3d .st[hidden]{display:none}
+.lic p+p{margin-top:12px} .lic{overflow-wrap:anywhere}
+.libgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.libpart{background:var(--card);box-shadow:var(--edge);border:0;border-radius:24px;padding:10px;text-align:left;cursor:pointer;min-width:0} .libpart:active{transform:scale(.98)}
+.libpart>.nm{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:10px 4px 4px;font-size:16px;font-weight:600;letter-spacing:-.02em} .libpart small{font-size:13px;font-weight:500;color:var(--dim)}
+.liblist{padding:2px 12px;margin-top:14px} .librow{gap:12px}
+.librow .t1{display:block;font-size:16px} .librow .t2{display:block;font-size:13px} .librow .ic{color:var(--dim2)}
+.libplan{font-weight:600}
+.infosub{font-size:14px;color:var(--dim);margin-top:4px}
+.musc{display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.4} .musc+.musc{margin-top:12px}
+.musc i{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle,#FFB43A 15%,#FF6A0A 75%);box-shadow:0 0 8px rgba(255,106,10,.7);flex:none;margin-top:5px} .musc.h i{background:#B87048;box-shadow:none}
+.musc small{display:block;font-size:13px;color:var(--dim)}
+.moves{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.how{list-style:none} .how li{display:flex;gap:12px;font-size:16px;line-height:1.45} .how li+li{margin-top:12px}
+.how li span{width:24px;height:24px;border-radius:50%;background:var(--panel3);color:var(--dim);font-size:12px;font-weight:700;display:grid;place-items:center;flex:none}
+.sheet .sec p{font-size:16px;line-height:1.45}
 ol.steps{list-style:none}
 .steps li{padding:26px 0} .steps li+li{border-top:1px solid var(--line)}
 .steps h3{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:700;letter-spacing:-.02em;line-height:1.25}
@@ -361,6 +394,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <div id="root"></div>
 <div id="toast" role="status" aria-live="polite" style="display:none"></div>
 
+<script src="biblioteka.js"></script>
 <script>
 /* ================= stałe i helpery ================= */
 const KEY='silka:v1', SYNCKEY='silka:sync', DRAFTKEY='silka:drafts', SEENKEY='silka:seen';
@@ -453,7 +487,7 @@ function copyWorkout(list,date,day){
 /* ================= stan ================= */
 let S;
 const ui={tab:'trening',prevTab:'trening',cal:todayISO().slice(0,7),calSel:todayISO(),newAct:'',
-  body:{date:todayISO(),loaded:null,orig:null,carried:false,f:{},more:false,metric:'weight',range:'3m',form:false,pt:null},date:todayISO(),day:null,open:null,drafts:{},undo:{},chart:null,metric:'top',pt:null,exset:false,addAct:false,saveErr:false,
+  body:{date:todayISO(),loaded:null,orig:null,carried:false,f:{},more:false,metric:'weight',range:'3m',form:false,pt:null},date:todayISO(),day:null,open:null,drafts:{},undo:{},info:null,lib:{part:null,eq:null,q:'',back:false,ys:[]},chart:null,metric:'top',pt:null,exset:false,addAct:false,saveErr:false,
   syncState:'off',set:{syncUrl:null,sec:null,back:false}};
 
 function loadLocal(){try{const r=localStorage.getItem(KEY);return normalize(r?JSON.parse(r):null)}catch(e){return normalize(seed())}}
@@ -566,6 +600,8 @@ const syncEl=()=>`<button class="sync" data-st="${ui.syncState}" data-act="syncr
 /* Ikony pełne (wypełnione kształty) jak w zestawie inspiracji; proste znaki (strzałki, plus, krzyżyk, ptaszek) grubą zaokrągloną kreską.
    Kolor zawsze z currentColor. */
 const FILL={
+  play:'<path d="M8 5.5v13l10.5-6.5z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>', pause:'<rect x="6" y="4.5" width="4.4" height="15" rx="1.6"/><rect x="13.6" y="4.5" width="4.4" height="15" rx="1.6"/>',
+  doc:'<path fill-rule="evenodd" d="M7 2h7l6 6v11a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Zm1 9.5v2h8v-2H8Zm0 4v2h5v-2H8Z"/>',
   dumbbell:'<rect x="1.5" y="9" width="3.2" height="6" rx="1.3"/><rect x="4.2" y="5.5" width="4.3" height="13" rx="1.8"/><rect x="15.5" y="5.5" width="4.3" height="13" rx="1.8"/><rect x="19.3" y="9" width="3.2" height="6" rx="1.3"/><rect x="8" y="10.4" width="8" height="3.2" rx="1"/>',
   cal:'<path fill-rule="evenodd" d="M5 5h14a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Zm1.6 6.4v2.8h2.8v-2.8H6.6Zm4 0v2.8h2.8v-2.8h-2.8Zm4 0v2.8h2.8v-2.8h-2.8Zm-8 4v2.8h2.8v-2.8H6.6Zm4 0v2.8h2.8v-2.8h-2.8Z"/><rect x="6.2" y="2" width="2.6" height="5.4" rx="1.3"/><rect x="15.2" y="2" width="2.6" height="5.4" rx="1.3"/>',
   body:'<path fill-rule="evenodd" d="M7.5 2.5h9a5 5 0 0 1 5 5v9a5 5 0 0 1-5 5h-9a5 5 0 0 1-5-5v-9a5 5 0 0 1 5-5ZM7.4 10.2h9.2a4.6 4.6 0 0 0-9.2 0Z"/><path d="M11.2 10.1l2.6-3.6a.75.75 0 0 1 1.2.9l-2.3 3.4Z"/>',
@@ -576,7 +612,8 @@ const FILL={
   trash:'<path d="M6 8h12v10.5a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z"/><rect x="4" y="4" width="16" height="2.6" rx="1.3"/><rect x="9" y="2" width="6" height="3" rx="1.2"/>',
   chart:'<rect x="3.5" y="12" width="4.6" height="9" rx="1.8"/><rect x="9.7" y="7" width="4.6" height="14" rx="1.8"/><rect x="15.9" y="3" width="4.6" height="18" rx="1.8"/>'
 };
-const STROKE={check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', x:'<path d="M7 7l10 10M17 7L7 17"/>',
+const STROKE={info:'<path d="M12 11v6.5M12 6.5h.01"/>', search:'<path d="M11 4.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13M16 16l4 4"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', x:'<path d="M7 7l10 10M17 7L7 17"/>',
   left:'<path d="M14.5 6l-6 6 6 6"/>', right:'<path d="M9.5 6l6 6-6 6"/>', up:'<path d="M12 19V5M6 11l6-6 6 6"/>', plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>', down:'<path d="M6.5 9.5l5.5 5.5 5.5-5.5"/>'};
 const ic=(k,s)=>FILL[k]
   ?`<svg class="ic" width="${s||16}" height="${s||16}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${FILL[k]}</svg>`
@@ -656,26 +693,26 @@ function leave(commit,anims){
 }
 function render(){
   if(!ui.day)ui.day=suggestDay(ui.date);
-  const t=ui.tab, set=t==='wiecej', rt=document.getElementById('root');
+  const t=ui.tab, set=t==='wiecej', lib=t==='biblioteka', rt=document.getElementById('root');
   /* Po przerysowaniu fokus wraca na ten sam przycisk (klawiatura, czytnik ekranu). */
   const fa=document.activeElement, fk=fa&&rt.contains(fa)&&fa.dataset?fa.dataset.act:null;
   /* Okienko przerysowuje się przy każdym dotknięciu — przewinięcie zostaje tam, gdzie było. */
   const keep={}; rt.querySelectorAll('.sheet').forEach(el=>{keep[el.dataset.anim]=el.scrollTop});
   rt.innerHTML=`<div class="top"><div class="wrap"><div class="toprow">
-      ${set?'<button class="back" data-act="back">'+ic('left',18)+(ui.set.sec==='setup'?'Synchronizacja':ui.set.sec?'Ustawienia':'Wróć')+'</button>':syncEl()}
+      ${lib?'<button class="back" data-act="back">'+ic('left',18)+(ui.lib.part?'Biblioteka':'Trening')+'</button>':set?'<button class="back" data-act="back">'+ic('left',18)+(ui.set.sec==='setup'?'Synchronizacja':ui.set.sec?'Ustawienia':'Wróć')+'</button>':syncEl()}
       ${t==='trening'?todayLbl():''}
-      ${set?syncEl():`<button class="iconbtn" data-act="settings" aria-label="Ustawienia">${svgGear('var(--dim)')}</button>`}
+      ${set||lib?syncEl():`<button class="iconbtn" data-act="settings" aria-label="Ustawienia">${svgGear('var(--dim)')}</button>`}
     </div>${t==='trening'?treningTop():''}</div></div>
   <div class="wrap">${ui.saveErr?'<div class="warn savewarn"><span>Dane nie zapisują się w telefonie. Zrób kopię, zanim zamkniesz aplikację.</span><button class="btn" data-act="jsonout">Zapisz kopię</button></div>':''}
-  <div data-anim="v:${t==='trening'?'trening|'+ui.date+'|'+ui.day:set?'wiecej|'+(ui.set.sec||''):t}" data-at="${set?'push':'view'}" data-dir="${set&&ui.set.back?-1:1}">${t==='trening'?viewTrening():t==='kalendarz'?viewCalendar():t==='cialo'?viewBody():viewSettings()}</div></div>
-  ${ui.chart?chartSheet(ui.chart):ui.rep&&t==='kalendarz'?repSheet():ui.addAct&&t==='kalendarz'?actSheet():t==='cialo'&&ui.body.form?bodySheet():''}${ui.dp?dpSheet():''}${incOpen()?incSheet():''}
+  <div data-anim="v:${t==='trening'?'trening|'+ui.date+'|'+ui.day:set?'wiecej|'+(ui.set.sec||''):lib?'lib|'+(ui.lib.part||''):t}" data-at="${set||lib?'push':'view'}" data-dir="${(set&&ui.set.back)||(lib&&ui.lib.back)?-1:1}">${t==='trening'?viewTrening():t==='kalendarz'?viewCalendar():t==='cialo'?viewBody():lib?viewLib():viewSettings()}</div></div>
+  ${ui.chart?chartSheet(ui.chart):ui.info?infoSheet(ui.info):ui.rep&&t==='kalendarz'?repSheet():ui.addAct&&t==='kalendarz'?actSheet():t==='cialo'&&ui.body.form?bodySheet():''}${ui.dp?dpSheet():''}${incOpen()?incSheet():''}
   ${t==='cialo'&&!ui.body.form?`<div class="bodyfab"><div class="wrap"><button class="btn add" data-act="bnew">${ic('plus',18)}Nowy pomiar</button></div></div>`:''}
-  ${set?'':bottomNav()}`;
+  ${set||lib?'':bottomNav()}`;
   document.body.dataset.tab=t;
-  document.body.style.overflow=incOpen()||ui.chart||ui.dp||ui.rep||ui.addAct||(t==='cialo'&&ui.body.form)?'hidden':'';
+  document.body.style.overflow=incOpen()||ui.chart||ui.info||ui.dp||ui.rep||ui.addAct||(t==='cialo'&&ui.body.form)?'hidden':'';
   rt.querySelectorAll('.sheet').forEach(el=>{if(keep[el.dataset.anim])el.scrollTop=keep[el.dataset.anim]});
   if(fk){const el=[...rt.querySelectorAll('[data-act]')].find(x=>x.dataset.act===fk);if(el)el.focus({preventScroll:true})}
-  afterRender();
+  afterRender(); m3Sync();
 }
 
 const navX=i=>`translateX(calc(${i} * (100% + 4px)))`;
@@ -719,7 +756,79 @@ function treningTop(){
 
 function viewTrening(){
   const day=dayById(ui.day), wo=findWorkout(ui.date,ui.day);
-  return day.slots.map((s,i)=>slotCard(s,i,wo)).join('');
+  return day.slots.map((s,i)=>slotCard(s,i,wo)).join('')
+    +(LIBX.length?`<button class="btn ghost libbtn" data-act="libopen">${ic('search',18)}Biblioteka ćwiczeń</button>`:'');
+}
+
+/* ---------- Biblioteka ćwiczeń ---------- */
+/* Opisy z biblioteka.js (plik aplikacji, nie dane użytkownika). Bez tego pliku aplikacja działa dalej, tylko bez biblioteki. */
+const LIBX=typeof LIB==='undefined'?[]:LIB, libEx=id=>LIBX.find(x=>x.id===id);
+const libMus=l=>l.map((m,i)=>i?LIB_MUSCLES[m].toLowerCase():LIB_MUSCLES[m]).join(', ');
+const plain=s=>s.toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+/* Miejsce na przyszły obrazek: podpis mówi, co w nim będzie. */
+const ph=(cls,title,note)=>`<div class="ph ${cls}">${title?`<b>${title}</b>`:''}${note?`<span>${note}</span>`:''}</div>`;
+const libDays=id=>S.days.filter(d=>d.slots.some(s=>s.cur===id));
+function libRow(x){
+  const ds=libDays(x.id);
+  return `<button class="hrow librow" data-act="info:${x.id}">${ph('thumb','','mięśnie')}<span class="m"><span class="t1">${esc(x.name)}</span>
+    <span class="t2">${esc(libMus(x.main))} · ${LIB_EQ[x.eq].toLowerCase()}</span>${ds.length?`<span class="t2 libplan">${ds.map(d=>`<span style="color:var(--t-${d.color})">${esc(d.name)}</span>`).join(' · ')}</span>`:''}</span>${ic('right',16)}</button>`;
+}
+const libList=l=>l.length?`<div class="card liblist">${l.map(libRow).join('')}</div>`:'<div class="empty" style="margin-top:14px">Nie ma takiego ćwiczenia.</div>';
+/* Szukanie po nazwie polskiej i angielskiej, mięśniu i sprzęcie; każde słowo musi pasować. */
+function libFind(q){
+  const w=plain(q).split(/\s+/).filter(Boolean);
+  return LIBX.filter(x=>{const t=plain([x.name,x.en,libMus(x.main),LIB_EQ[x.eq],LIB_PARTS.find(p=>p.id===x.part).name].join(' '));return w.every(k=>t.includes(k))});
+}
+function libHome(){
+  if(ui.lib.q.trim())return libList(libFind(ui.lib.q));
+  return `<div class="libgrid">${LIB_PARTS.map(p=>`<button class="libpart" data-act="libpart:${p.id}">${ph('part','','sylwetka: '+p.name.toLowerCase())}<span class="nm">${p.name}<small>${p.list.length}</small></span></button>`).join('')}</div>`;
+}
+function viewLib(){
+  const L=ui.lib, part=LIB_PARTS.find(p=>p.id===L.part);
+  if(!part)return `<div class="sec setpage"><h2>Biblioteka</h2>
+    <div class="libsearch">${ic('search',18)}<input type="search" data-lib="1" value="${esc(L.q)}" placeholder="Szukaj ćwiczenia" aria-label="Szukaj ćwiczenia" autocomplete="off" enterkeyhint="search"><button class="x" data-act="libclear" aria-label="Wyczyść"${L.q?'':' hidden'}>${ic('x',16)}</button></div>
+    <div id="libres">${libHome()}</div></div>`;
+  const all=LIBX.filter(x=>x.part===part.id), eqs=Object.keys(LIB_EQ).filter(e=>all.some(x=>x.eq===e));
+  return `<div class="sec setpage"><h2>${part.name}</h2>
+    <div class="chips" role="group" aria-label="Sprzęt"><button class="chip" data-on="${L.eq?0:1}" aria-pressed="${!L.eq}" data-act="libeq:">Wszystkie</button>${eqs.map(e=>`<button class="chip" data-on="${L.eq===e?1:0}" aria-pressed="${L.eq===e}" data-act="libeq:${e}">${LIB_EQ[e]}</button>`).join('')}</div>
+    ${libList(L.eq?all.filter(x=>x.eq===L.eq):all)}</div>`;
+}
+/* ---------- model 3D w opisie ----------
+   Ćwiczenia z gotową animacją (model/ruchy.json + kor_<id>.bin). Reszta ma na razie ramki .ph. */
+const RUCHY=new Set(['wznosy','drazek']);
+const m3={mod:null,id:null,on:!RM.matches,err:false,t:0};
+const m3Box=id=>`<div class="m3d" data-m3="${id}"><div class="st" role="status">Wczytuję model</div>
+  <button class="play" data-act="m3play" aria-label="${m3.on?'Zatrzymaj ruch':'Odtwórz ruch'}" hidden>${ic(m3.on?'pause':'play',20)}</button></div>`;
+/* Po każdym przerysowaniu: włóż model do okienka albo go zatrzymaj, gdy okienka nie ma.
+   Pierwsze wczytanie czeka, aż okienko wjedzie, żeby nie szarpało. */
+function m3Sync(){
+  const box=document.querySelector('.m3d'); clearTimeout(m3.t);
+  if(!box){if(m3.mod)m3.mod.stop();m3.id=null;m3.err=false;return}
+  const id=box.dataset.m3, x=libEx(id); if(m3.id!==id){m3.id=id;m3.on=!RM.matches;m3.err=false;m3Btn(box)}
+  if(m3.err)return m3Err(box);
+  const go=async()=>{try{
+      if(!m3.mod)m3.mod=await import('./model/model3d.js');
+      if(!box.isConnected||!await m3.mod.mount(box,id,x.main,x.help,m3.on))return;
+      box.querySelector('.st').hidden=true; box.querySelector('.play').hidden=false;
+    }catch(e){console.warn('Model 3D:',e); if(box.isConnected){m3.err=true;m3Err(box)}}};
+  if(m3.mod)go();else m3.t=setTimeout(go,RM.matches?0:380);
+}
+function m3Btn(box){const b=box.querySelector('.play');b.innerHTML=ic(m3.on?'pause':'play',20);b.setAttribute('aria-label',m3.on?'Zatrzymaj ruch':'Odtwórz ruch')}
+function m3Err(box){box.querySelector('.st').innerHTML='Nie udało się wczytać modelu. Za pierwszym razem potrzebny jest internet.<button class="btn ghost" data-act="m3retry">Spróbuj ponownie</button>'}
+function infoSheet(id){
+  const x=libEx(id); if(!x)return '';
+  const mus=(l,c,t)=>l.length?`<div class="musc${c}"><i></i><div>${esc(libMus(l))}<small>${t}</small></div></div>`:'';
+  return `<div class="overlay" data-act="back" data-anim="ov" data-at="fade"></div>
+  <div class="sheet info" role="dialog" aria-label="${esc(x.name)}" data-anim="sheet:info:${id}" data-at="sheet">
+    <div class="sheethead"><h3>${esc(x.name)}</h3><button class="x" data-act="back" aria-label="Zamknij">${ic('x',18)}</button></div>
+    <div class="infosub">${LIB_EQ[x.eq]}</div>
+    ${RUCHY.has(id)?m3Box(id):ph('model','Model 3D mięśni','Pokazuje, co pracuje. Obracasz go palcem.')}
+    <div class="card" style="margin-top:10px">${mus(x.main,'','główna praca')}${mus(x.help,' h','pomagają')}</div>
+    <div class="sec"><h2>Co daje</h2><p>${esc(x.why)}</p></div>
+    <div class="sec"><h2>Jak robić</h2>${RUCHY.has(id)?'':`<div class="moves" style="margin-bottom:16px">${ph('move','Start','pozycja początkowa')}${ph('move','Koniec','pozycja końcowa')}</div>`}
+      <ol class="how">${x.how.map((s,i)=>`<li><span>${i+1}</span><div>${esc(s)}</div></li>`).join('')}</ol></div>
+    <div class="sec"><h2>Częsty błąd</h2><p>${esc(x.bad)}</p></div>
+  </div>`;
 }
 
 /* Wartości na start edycji: dzisiejszy zapis, cofnięty zapis albo ostatni trening; bez historii — dół zakresu. */
@@ -767,7 +876,7 @@ function slotCard(slot,i,wo){
   return `<div class="ex${open?' open':''}${done?' done':''}" id="slot-${slot.id}">
     <div class="exhead" data-act="open:${slot.id}" role="button" tabindex="0" aria-expanded="${open}">
       <div class="extitle"><span class="exnum${!open&&isDirty(slot.id)?' dirty':''}">${i+1}</span><div class="t1">${esc(ex.name)}</div>
-        <button class="donebtn" data-on="${done?1:0}" data-act="done:${slot.id}"${done?` data-anim="done:${slot.id}" data-at="pop"`:''} aria-label="${done?'Odznacz ćwiczenie':'Oznacz jako zrobione'}">${ic('check',18)}</button></div>
+        ${!ui.rep&&libEx(exId)?`<button class="infobtn" data-act="info:${exId}" aria-label="Opis ćwiczenia">${ic('info',26)}</button>`:''}<button class="donebtn" data-on="${done?1:0}" data-act="done:${slot.id}"${done?` data-anim="done:${slot.id}" data-at="pop"`:''} aria-label="${done?'Odznacz ćwiczenie':'Oznacz jako zrobione'}">${ic('check',18)}</button></div>
       <div class="bigrow">${done?valBox(dd===todayISO()?'Dziś':shortDate(dd),entry.sets,ex,'today',badge)+lastB:lastB+goal}</div>
       ${h&&!done&&!open?`<div class="up">${ic('up')}dołóż do ${fmt(h.next)} ${u}</div>`:''}
     </div>
@@ -1104,14 +1213,14 @@ function saveBody(){
 
 /* ---------- Ustawienia ---------- */
 /* Lista kategorii; każda otwiera własny ekran (ui.set.sec) z osobnym wpisem w historii, więc Wstecz wraca do listy. */
-const SETSECS={sync:['Synchronizacja danych','cloud'],acts:['Inne aktywności','bolt'],copy:['Kopia danych','copy'],setup:['Jak połączyć z chmurą','cloud'],reset:['Ustawienia fabryczne','trash']};
+const SETSECS={sync:['Synchronizacja danych','cloud'],acts:['Inne aktywności','bolt'],copy:['Kopia danych','copy'],setup:['Jak połączyć z chmurą','cloud'],lic:['Źródła i licencje','doc'],reset:['Ustawienia fabryczne','trash']};
 function viewSettings(){
   const sec=ui.set.sec;
-  if(sec)return `<div class="sec setpage"><h2>${SETSECS[sec][0]}</h2>${{setup:setupHtml,sync:setSyncHtml,acts:setActsHtml,copy:setCopyHtml,reset:setResetHtml}[sec]()}</div>`;
+  if(sec)return `<div class="sec setpage"><h2>${SETSECS[sec][0]}</h2>${{setup:setupHtml,sync:setSyncHtml,acts:setActsHtml,copy:setCopyHtml,lic:setLicHtml,reset:setResetHtml}[sec]()}</div>`;
   const row=(id,val)=>`<button class="setrow" data-act="setsec:${id}"><span class="seticon">${ic(SETSECS[id][1],18)}</span>
     <span class="setname">${SETSECS[id][0]}</span><span class="setval">${val}</span>${ic('right',16)}</button>`;
   return `<div class="sec setpage"><h2>Ustawienia</h2>
-    <div class="card setlist">${row('sync','')}${row('acts',S.acts.length)}${row('copy','')}</div>
+    <div class="card setlist">${row('sync','')}${row('acts',S.acts.length)}${row('copy','')}${row('lic','')}</div>
     <div class="card setlist bad">${row('reset','')}</div></div>`;
 }
 function setSyncHtml(){
@@ -1151,6 +1260,13 @@ function addActivity(n){
   if(cal&&!S.marks.some(m=>m.date===d&&m.type===a))S.marks.push({date:d,type:a});
   ui.newAct=''; persist(); toast('Dodano „'+a+'”','ok'); render();
   if(cal)closeLayer();
+}
+/* Podpis wymagany przez licencję CC BY 4.0 — treść z model/LICENCJA.md, nie skracać. */
+function setLicHtml(){
+  return `<div class="card lic"><b>Model mięśni 3D</b><p style="margin-top:6px">human-muscle-rig © 2026 Robin Neubauer, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted from BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International (https://dbarchive.biosciencedbc.jp/en/bodyparts3d/).</p>
+    <p>Z tego modelu pochodzą szkielet, zakresy ruchu i podział na mięśnie, dopasowane do innej postaci. Ruchy, sprzęt i kolory dodane w tej aplikacji.</p></div>
+    <div class="card lic"><b>Postać 3D</b><p style="margin-top:6px">Wygenerowana w Magnific, uproszczona do użytku w telefonie.</p></div>
+    <div class="card lic"><b>Wyświetlanie 3D</b><p style="margin-top:6px">three.js © 2010–2026 Three.js Authors, licencja MIT.</p></div>`;
 }
 function setCopyHtml(){
   const n=S.workouts.filter(hasSets).length, b=S.body.length;
@@ -1406,11 +1522,11 @@ function dismissLayer(){
   if(ui.dp){const s=document.querySelector('.sheet.dp');return leave(()=>{ui.dp=null;render()},[s&&anim(s,[{transform:getComputedStyle(s).transform},{transform:'translateY(100%)'}],OUT),
     anim(document.querySelector('.overlay.dp'),[{opacity:1},{opacity:0}],OUT)])}
   if(ui.menu){return leave(()=>{ui.menu=null;render()},[anim(document.querySelector('.menu'),[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.92)'}],{duration:160,easing:'ease-in',fill:'forwards'})])}
-  const commit=()=>{if(ui.chart)ui.chart=null;else if(ui.rep){ui.rep=null;ui.undo={}}else if(ui.addAct){ui.addAct=false;ui.newAct=''}else if(ui.body.form)ui.body.form=false;else if(ui.tab==='wiecej'){if(ui.set.sec==='setup'){ui.set.sec='sync';ui.set.back=true}else if(ui.set.sec){ui.set.sec=null;ui.set.back=true;ui.set.syncUrl=null;ui.newAct=''}else ui.tab=ui.prevTab||'trening';window.scrollTo(0,0)}render()};
+  const commit=()=>{let y=null;if(ui.chart)ui.chart=null;else if(ui.info)ui.info=null;else if(ui.rep){ui.rep=null;ui.undo={}}else if(ui.addAct){ui.addAct=false;ui.newAct=''}else if(ui.body.form)ui.body.form=false;else if(ui.tab==='biblioteka'){y=ui.lib.ys.pop()||0;if(ui.lib.part){ui.lib.part=null;ui.lib.eq=null;ui.lib.back=true}else ui.tab='trening'}else if(ui.tab==='wiecej'){if(ui.set.sec==='setup'){ui.set.sec='sync';ui.set.back=true}else if(ui.set.sec){ui.set.sec=null;ui.set.back=true;ui.set.syncUrl=null;ui.newAct=''}else ui.tab=ui.prevTab||'trening';window.scrollTo(0,0)}render();if(y!==null)window.scrollTo(0,y)};
   const sh=document.querySelector('.sheet:not(.dp)');
-  if((ui.chart||ui.rep||ui.addAct||ui.body.form)&&sh)return leave(commit,[anim(sh,[{transform:getComputedStyle(sh).transform==='none'?'none':getComputedStyle(sh).transform},{transform:'translateY(100%)'}],OUT),
+  if((ui.chart||ui.info||ui.rep||ui.addAct||ui.body.form)&&sh)return leave(commit,[anim(sh,[{transform:getComputedStyle(sh).transform==='none'?'none':getComputedStyle(sh).transform},{transform:'translateY(100%)'}],OUT),
     anim(document.querySelector('.overlay'),[{opacity:1},{opacity:0}],OUT)]);
-  if(ui.tab==='wiecej')return leave(commit,[anim(document.querySelector('[data-at="push"]'),[{opacity:1,transform:'none'},{opacity:0,transform:'translateX(28px)'}],{...OUT,duration:200})]);
+  if(ui.tab==='wiecej'||ui.tab==='biblioteka')return leave(commit,[anim(document.querySelector('[data-at="push"]'),[{opacity:1,transform:'none'},{opacity:0,transform:'translateX(28px)'}],{...OUT,duration:200})]);
   commit();
 }
 window.addEventListener('popstate',dismissLayer);
@@ -1535,6 +1651,13 @@ function act(a){
       d.w=Math.max(0,r2((num(d.w)||0)+dl)); if(d.ws)d.ws=d.ws.map(x=>Math.max(0,r2(x+dl))); touched(d); return render()}
     case 'r': {const sl=findSlot(cx().open); if(!sl)return; const d=draft(sl), i=Number(v);
       d.reps[i]=Math.max(0,d.reps[i]+(p[2]==='+'?1:-1)); touched(d); return render()}
+    case 'm3play': m3.on=!m3.on; if(m3.mod)m3.mod.graj(m3.on); return m3Btn(document.querySelector('.m3d'));
+    case 'm3retry': m3.err=false; return render();
+    case 'info': return libEx(v)&&openLayer(()=>{ui.info=v});
+    case 'libopen': return openLayer(()=>{ui.lib={part:null,eq:null,q:'',back:false,ys:[window.scrollY]};ui.tab='biblioteka';window.scrollTo(0,0)});
+    case 'libpart': return openLayer(()=>{ui.lib.ys.push(window.scrollY);ui.lib.part=v;ui.lib.eq=null;ui.lib.back=false;window.scrollTo(0,0)});
+    case 'libeq': ui.lib.eq=v||null; return render();
+    case 'libclear': {ui.lib.q=''; render(); const i=document.querySelector('[data-lib]'); if(i)i.focus(); return}
     case 'chart': return openLayer(()=>{ui.chart=v;ui.pt=null;ui.exset=false});
     case 'chartclose': return closeLayer();
     case 'metric': ui.metric=v; return render();
@@ -1574,6 +1697,7 @@ root.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.w!==undefined){const sl=findSlot(cx().open);if(sl){const d=draft(sl);d.w=t.value;touched(d)}}
   else if(t.dataset.b){bodyForm()[t.dataset.b]=t.value;if(t.dataset.b==='weight'&&ui.body.carried){ui.body.carried=false;t.classList.remove('carried')}}
   else if(t.dataset.nact)ui.newAct=t.value;
+  else if(t.dataset.lib){ui.lib.q=t.value;document.getElementById('libres').innerHTML=libHome();t.parentNode.querySelector('.x').hidden=!t.value} /* bez pełnego przerysowania, żeby pole nie traciło fokusu */
   else if(t.dataset.set)ui.set[t.dataset.set]=t.value});
 root.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.field==='bdate'&&t.value){ui.body.date=t.value;ui.body.loaded=ui.body.orig?t.value:null;render()}
@@ -1581,9 +1705,9 @@ root.addEventListener('change',e=>{const t=e.target;
 root.addEventListener('keydown',e=>{const t=e.target;
   if((e.key==='Enter'||e.key===' ')&&t.getAttribute&&t.getAttribute('role')==='button'&&t.dataset.act){e.preventDefault();return act(t.dataset.act)}
   if(e.key!=='Enter')return;
-  if(t.dataset.nact)act('addact');else if(t.dataset.w!==undefined||t.dataset.b)t.blur()});
+  if(t.dataset.nact)act('addact');else if(t.dataset.w!==undefined||t.dataset.b||t.dataset.lib)t.blur()});
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(incOpen()||ui.dp||ui.menu||ui.chart||ui.rep||ui.addAct||ui.body.form||ui.tab==='wiecej'))closeLayer()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(incOpen()||ui.dp||ui.menu||ui.chart||ui.info||ui.rep||ui.addAct||ui.body.form||ui.tab==='wiecej'||ui.tab==='biblioteka'))closeLayer()});
 
 async function copyText(t,msg){
   try{await navigator.clipboard.writeText(t);toast(msg,'ok')}
@@ -1617,7 +1741,7 @@ function rollDay(){const t=todayISO(); if(ui.date===t)return; ui.date=t; ui.day=
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return; rollDay(); if(syncUrl())pull()});
 window.addEventListener('online',()=>{if(syncUrl())pull()});
 /* Wykresy zależą tylko od szerokości. Klawiatura w telefonie zmienia wysokość okna — przerysowanie wtedy zabrałoby focus z pola i schowało klawiaturę. */
-let rz,rzW=window.innerWidth;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{
+let rz,rzW=window.innerWidth;window.addEventListener('resize',()=>{if(m3.mod)m3.mod.rozmiarZmieniony();clearTimeout(rz);rz=setTimeout(()=>{
   if(window.innerWidth===rzW)return; rzW=window.innerWidth;
   const a=document.activeElement; if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'))return;
   if(ui.chart||ui.tab==='cialo')render()},200)});
