@@ -344,10 +344,15 @@ body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(110px 
 .hrow .t2{margin-top:2px}
 .ddot{width:9px;height:9px;border-radius:999px;flex:none}
 .arrow{color:var(--dim2);font-size:18px}
-pre.code{background:var(--panel2);border-radius:12px;padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:11px;overflow-x:auto;
-  white-space:pre;line-height:1.5;margin-top:8px;color:var(--text)}
-ol.steps{margin:8px 0 0 18px;font-size:13px;line-height:1.7;color:var(--dim)}
-ol.steps b{color:var(--text);font-weight:700}
+ol.steps{list-style:none}
+.steps li{padding:26px 0} .steps li+li{border-top:1px solid var(--line)}
+.steps h3{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:700;letter-spacing:-.02em;line-height:1.25}
+.steps h3 span{width:34px;height:34px;flex:none;border-radius:50%;background:var(--text);color:#000;font-size:17px;font-weight:800;display:grid;place-items:center}
+.steps p{font-size:17px;line-height:1.5;color:#D1D1D6;margin-top:12px} .steps p b{color:#fff;font-weight:700}
+.steps img{display:block;width:100%;height:auto;margin-top:16px;border-radius:16px;background:var(--panel2);box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.steps .btn{margin-top:14px}
+.setupnote{background:var(--card);box-shadow:var(--edge);border-radius:20px;padding:16px;font-size:16px;line-height:1.5;color:#D1D1D6}
+.setupnote>b{display:block;font-size:18px;color:var(--text);margin-bottom:4px} .setupnote .btn{margin-top:14px}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -449,7 +454,7 @@ function copyWorkout(list,date,day){
 let S;
 const ui={tab:'trening',prevTab:'trening',cal:todayISO().slice(0,7),calSel:todayISO(),newAct:'',
   body:{date:todayISO(),loaded:null,orig:null,carried:false,f:{},more:false,metric:'weight',range:'3m',form:false,pt:null},date:todayISO(),day:null,open:null,drafts:{},undo:{},chart:null,metric:'top',pt:null,exset:false,addAct:false,saveErr:false,
-  syncState:'off',set:{syncUrl:null,showSetup:false,sec:null,back:false}};
+  syncState:'off',set:{syncUrl:null,sec:null,back:false}};
 
 function loadLocal(){try{const r=localStorage.getItem(KEY);return normalize(r?JSON.parse(r):null)}catch(e){return normalize(seed())}}
 /* Nieudany zapis w telefonie to najgorszy błąd: zostaje stały baner z kopią, aż zapis znów się uda. */
@@ -657,7 +662,7 @@ function render(){
   /* Okienko przerysowuje się przy każdym dotknięciu — przewinięcie zostaje tam, gdzie było. */
   const keep={}; rt.querySelectorAll('.sheet').forEach(el=>{keep[el.dataset.anim]=el.scrollTop});
   rt.innerHTML=`<div class="top"><div class="wrap"><div class="toprow">
-      ${set?'<button class="back" data-act="back">'+ic('left',18)+(ui.set.sec?'Ustawienia':'Wróć')+'</button>':syncEl()}
+      ${set?'<button class="back" data-act="back">'+ic('left',18)+(ui.set.sec==='setup'?'Synchronizacja':ui.set.sec?'Ustawienia':'Wróć')+'</button>':syncEl()}
       ${t==='trening'?todayLbl():''}
       ${set?syncEl():`<button class="iconbtn" data-act="settings" aria-label="Ustawienia">${svgGear('var(--dim)')}</button>`}
     </div>${t==='trening'?treningTop():''}</div></div>
@@ -1099,10 +1104,10 @@ function saveBody(){
 
 /* ---------- Ustawienia ---------- */
 /* Lista kategorii; każda otwiera własny ekran (ui.set.sec) z osobnym wpisem w historii, więc Wstecz wraca do listy. */
-const SETSECS={sync:['Synchronizacja danych','cloud'],acts:['Inne aktywności','bolt'],copy:['Kopia danych','copy'],reset:['Ustawienia fabryczne','trash']};
+const SETSECS={sync:['Synchronizacja danych','cloud'],acts:['Inne aktywności','bolt'],copy:['Kopia danych','copy'],setup:['Jak połączyć z chmurą','cloud'],reset:['Ustawienia fabryczne','trash']};
 function viewSettings(){
   const sec=ui.set.sec;
-  if(sec)return `<div class="sec setpage"><h2>${SETSECS[sec][0]}</h2>${{sync:setSyncHtml,acts:setActsHtml,copy:setCopyHtml,reset:setResetHtml}[sec]()}</div>`;
+  if(sec)return `<div class="sec setpage"><h2>${SETSECS[sec][0]}</h2>${{setup:setupHtml,sync:setSyncHtml,acts:setActsHtml,copy:setCopyHtml,reset:setResetHtml}[sec]()}</div>`;
   const row=(id,val)=>`<button class="setrow" data-act="setsec:${id}"><span class="seticon">${ic(SETSECS[id][1],18)}</span>
     <span class="setname">${SETSECS[id][0]}</span><span class="setval">${val}</span>${ic('right',16)}</button>`;
   return `<div class="sec setpage"><h2>Ustawienia</h2>
@@ -1115,8 +1120,7 @@ function setSyncHtml(){
       <input data-set="syncUrl" value="${esc(st.syncUrl??u)}" placeholder="https://script.google.com/macros/s/…/exec"></label>
     <button class="btn" data-act="syncsave">Zapisz i połącz</button>
     ${u?'<button class="btn ghost" data-act="syncnow">Pobierz teraz</button>':''}
-    <button class="btn ghost" data-act="setup">${st.showSetup?'Ukryj instrukcję':'Jak to ustawić (5 minut)'}</button>
-    ${st.showSetup?'<div data-anim="setup" data-at="grow">'+setupHtml()+'</div>':''}
+    <button class="btn ghost" data-act="setsec:setup">Jak to ustawić (krok po kroku)</button>
     ${u?'<button class="btn danger" data-act="syncoff">Rozłącz z chmurą</button>':'<div class="s">Bez połączenia aplikacja działa normalnie, ale dane zostają tylko w tym telefonie.</div>'}`;
 }
 const ACT_IDEAS=['Bieganie','Rower','Basen','Spacer','Cardio','Rozciąganie','Joga','Mobilność','Piłka nożna','WF','Sauna'];
@@ -1158,17 +1162,31 @@ function setCopyHtml(){
 const setResetHtml=()=>`<div class="s">Usuwa z telefonu wszystkie treningi, pomiary i aktywności${syncUrl()?' oraz rozłącza z chmurą. Dane na Dysku Google zostają':''}. Plan ćwiczeń wraca do początkowego.</div>
     <button class="btn danger" data-act="reset">Wyczyść wszystko</button>`;
 
+/* Kroki instrukcji: [tytuł, opis (HTML), opis obrazka, wysokość obrazka przy szerokości 400, dodatek]. Obrazki: instrukcja/NN.webp,
+   odtworzone ekrany Google (źródło: instrukcja/zrodlo.html, render: instrukcja/render.sh). Nowy obrazek dopisz też w sw.js. */
+const SETUP=[
+  ['Otwórz nowy arkusz','W pasku adresu przeglądarki wpisz <b>sheets.new</b> i naciśnij Enter. Zaloguj się na swoje konto Google, jeśli o to poprosi.','Pasek adresu z wpisanym sheets.new',214],
+  ['Nazwij arkusz','Kliknij nazwę w lewym górnym rogu i wpisz <b>Siłka</b>.','Nazwa arkusza w lewym górnym rogu',250],
+  ['Otwórz Apps Script','W menu u góry kliknij <b>Rozszerzenia</b>, a potem <b>Apps Script</b>. Otworzy się nowa karta.','Menu Rozszerzenia z pozycją Apps Script',292],
+  ['Wklej kod i zapisz','Skopiuj kod przyciskiem poniżej. W nowej karcie usuń wszystko z dużego pola (Ctrl+A, potem Delete) i wklej kod (Ctrl+V). Na koniec kliknij <b>dyskietkę</b>.','Edytor z wklejonym kodem i przyciskiem zapisu',368,
+    ()=>`<button class="btn ghost" data-act="gascopy">${ic('copy',18)}Kopiuj kod</button>`],
+  ['Zacznij wdrożenie','W prawym górnym rogu kliknij niebieski przycisk <b>Wdróż</b>, a potem <b>Nowe wdrożenie</b>.','Przycisk Wdróż z menu',262],
+  ['Wybierz typ','Kliknij <b>koło zębate</b> obok „Wybierz typ” i wybierz <b>Aplikacja internetowa</b>.','Lista typów wdrożenia',306],
+  ['Ustaw dostęp','„Wykonaj jako” zostaw na <b>Ja</b>. W „Kto ma dostęp” wybierz <b>Wszyscy</b>. Kliknij <b>Wdróż</b>.','Ustawienia wdrożenia: Ja i Wszyscy',462],
+  ['Daj zgodę','Kliknij <b>Autoryzuj dostęp</b>. W nowym okienku wybierz swoje konto Google.','Przycisk Autoryzuj dostęp i wybór konta',404],
+  ['Przejdź przez ostrzeżenie','To normalne: Google ostrzega, bo nie zna tego skryptu, a działa on tylko na Twoim koncie. Kliknij <b>Zaawansowane</b>, a potem link <b>Otwórz</b> na samym dole.','Ostrzeżenie Google z linkiem Zaawansowane',436],
+  ['Zaznacz zgody','Zaznacz <b>wszystkie</b> kwadraciki i kliknij <b>Dalej</b> (czasem przycisk nazywa się Zezwól).','Lista zgód i przycisk Dalej',440],
+  ['Skopiuj adres','Pod napisem „Aplikacja internetowa” kliknij <b>Kopiuj</b>. Dobry adres kończy się na <b>/exec</b>. Prześlij go sobie na telefon, np. mailem.','Adres aplikacji internetowej z przyciskiem Kopiuj',342],
+  ['Wklej adres w aplikacji','Na telefonie otwórz <b>Ustawienia → Synchronizacja danych</b>, wklej adres i kliknij <b>Zapisz i połącz</b>. U góry pojawi się „w chmurze”.','Ekran Synchronizacja danych z wklejonym adresem',286]
+];
 function setupHtml(){
-  return `<ol class="steps">
-  <li>Wejdź na <b>sheets.new</b> — powstanie pusty arkusz. Nazwij go np. Siłka.</li>
-  <li>Menu <b>Rozszerzenia → Apps Script</b>.</li>
-  <li>Skasuj to, co tam jest, i wklej kod poniżej. Zapisz (Ctrl+S).</li>
-  <li><b>Wdróż → Nowe wdrożenie</b> → typ <b>Aplikacja internetowa</b>. Wykonaj jako: <b>Ja</b>. Kto ma dostęp: <b>Wszyscy</b>.</li>
-  <li>Zatwierdź uprawnienia (Google pokaże „aplikacja niezweryfikowana” — to Twój własny skrypt: Zaawansowane → Przejdź).</li>
-  <li>Skopiuj <b>adres aplikacji internetowej</b> kończący się na <b>/exec</b> i wklej go w pole wyżej.</li>
-</ol>
-<pre class="code">${esc(GAS)}</pre>
-<div class="s" style="margin-top:8px">Ten adres to klucz do Twoich danych — nie wklejaj go nigdzie publicznie. Po pierwszym zapisie na Dysku pojawi się plik <b>silownia.json</b> (cała baza), a w arkuszu zakładki <b>Serie</b>, <b>Ciało</b> i <b>Aktywności</b>.</div>`;
+  return `<div class="setupnote"><b>Zrób to na komputerze</b>Na telefonie Google nie pokazuje potrzebnych przycisków. Otwórz tam tę samą aplikację i tę instrukcję. Zajmie to około 10 minut.
+      <button class="btn ghost" data-act="linkcopy">${ic('copy',18)}Kopiuj link do aplikacji</button></div>
+    <ol class="steps">${SETUP.map(([t,d,alt,h,x],i)=>`<li><h3><span>${i+1}</span>${t}</h3><p>${d}</p>${x?x():''}
+      <img src="instrukcja/${String(i+1).padStart(2,'0')}.webp" width="400" height="${h}" loading="lazy" alt="${alt}"></li>`).join('')}</ol>
+    <div class="setupnote"><b>Nikomu nie dawaj tego adresu</b>Kto go ma, może czytać i zmieniać Twoje dane. Są zapisane na Twoim Dysku Google w pliku silownia.json.</div>
+    <button class="btn" data-act="back">Mam adres, wklejam</button>
+    <div class="s">Obrazki są odtworzone, więc u Ciebie drobne szczegóły mogą wyglądać trochę inaczej.</div>`;
 }
 
 const GAS=`// Synchronizacja aplikacji Siłka — wklej całość w Rozszerzenia → Apps Script.
@@ -1388,7 +1406,7 @@ function dismissLayer(){
   if(ui.dp){const s=document.querySelector('.sheet.dp');return leave(()=>{ui.dp=null;render()},[s&&anim(s,[{transform:getComputedStyle(s).transform},{transform:'translateY(100%)'}],OUT),
     anim(document.querySelector('.overlay.dp'),[{opacity:1},{opacity:0}],OUT)])}
   if(ui.menu){return leave(()=>{ui.menu=null;render()},[anim(document.querySelector('.menu'),[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.92)'}],{duration:160,easing:'ease-in',fill:'forwards'})])}
-  const commit=()=>{if(ui.chart)ui.chart=null;else if(ui.rep){ui.rep=null;ui.undo={}}else if(ui.addAct){ui.addAct=false;ui.newAct=''}else if(ui.body.form)ui.body.form=false;else if(ui.tab==='wiecej'){if(ui.set.sec){ui.set.sec=null;ui.set.back=true;ui.set.syncUrl=null;ui.set.showSetup=false;ui.newAct=''}else ui.tab=ui.prevTab||'trening';window.scrollTo(0,0)}render()};
+  const commit=()=>{if(ui.chart)ui.chart=null;else if(ui.rep){ui.rep=null;ui.undo={}}else if(ui.addAct){ui.addAct=false;ui.newAct=''}else if(ui.body.form)ui.body.form=false;else if(ui.tab==='wiecej'){if(ui.set.sec==='setup'){ui.set.sec='sync';ui.set.back=true}else if(ui.set.sec){ui.set.sec=null;ui.set.back=true;ui.set.syncUrl=null;ui.newAct=''}else ui.tab=ui.prevTab||'trening';window.scrollTo(0,0)}render()};
   const sh=document.querySelector('.sheet:not(.dp)');
   if((ui.chart||ui.rep||ui.addAct||ui.body.form)&&sh)return leave(commit,[anim(sh,[{transform:getComputedStyle(sh).transform==='none'?'none':getComputedStyle(sh).transform},{transform:'translateY(100%)'}],OUT),
     anim(document.querySelector('.overlay'),[{opacity:1},{opacity:0}],OUT)]);
@@ -1531,7 +1549,8 @@ function act(a){
       if(!confirm('Liczyć „'+ex.name+'” w '+(v==='kaf'?'kafelkach':'kilogramach')+'? Zapisane liczby zostaną bez przeliczania.'))return;
       ex.unit=v; persist(); return render()}
     case 'exstep': S.ex[ui.chart].step=Number(v); persist(); return render();
-    case 'setup': ui.set.showSetup=!ui.set.showSetup; return render();
+    case 'gascopy': return copyText(GAS,'Skopiowano kod');
+    case 'linkcopy': return copyText(location.origin+location.pathname,'Skopiowano link');
     case 'syncsave': {const u=String(ui.set.syncUrl??syncUrl()).trim();
       if(!u)return syncUrl()?disconnect():toast('Wklej adres skryptu','err');
       if(u&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){toast('Adres musi kończyć się na /exec','err');return}
@@ -1566,6 +1585,10 @@ root.addEventListener('keydown',e=>{const t=e.target;
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(incOpen()||ui.dp||ui.menu||ui.chart||ui.rep||ui.addAct||ui.body.form||ui.tab==='wiecej'))closeLayer()});
 
+async function copyText(t,msg){
+  try{await navigator.clipboard.writeText(t);toast(msg,'ok')}
+  catch(e){toast('Nie udało się skopiować','err')}
+}
 function exportJson(){
   const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='silka-'+todayISO()+'.json';

@@ -1,7 +1,8 @@
 // Tryb offline: najpierw sieć (żeby zawsze była najnowsza wersja), a bez zasięgu — kopia z pamięci.
 // Zapytania do Google (synchronizacja, fonty) idą zawsze prosto do sieci.
-const CACHE = 'silka-v4';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
+const CACHE = 'silka-v5';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
+  ...Array.from({ length: 12 }, (_, i) => './instrukcja/' + String(i + 1).padStart(2, '0') + '.webp')];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

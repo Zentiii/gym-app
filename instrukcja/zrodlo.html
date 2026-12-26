@@ -1,0 +1,118 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><title>Obrazki do instrukcji</title>
+<!-- Źródło obrazków z Ustawienia → Synchronizacja danych → Jak to ustawić. Odtworzone ekrany Google na wymyślonym koncie
+     (repo jest publiczne: żadnych prawdziwych zrzutów z adresem e-mail). Po zmianie uruchom instrukcja/render.sh. ?s=1…12 = jeden obrazek. -->
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500;700&family=Roboto+Mono&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;font-family:Roboto,Arial,sans-serif;color:#1f1f1f;font-size:14px;-webkit-font-smoothing:antialiased}
+.shot{width:400px;position:relative;overflow:hidden;background:#fff;display:none}
+.g{font-family:'Google Sans',Roboto,sans-serif}
+.i{font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#444746;font-weight:400;font-style:normal;display:inline-block;font-variation-settings:'FILL' 0;white-space:nowrap;-webkit-font-feature-settings:'liga'}
+.i.f{font-variation-settings:'FILL' 1}
+.row{display:flex;align-items:center}
+/* znaczniki: gdzie kliknąć */
+.hit{position:relative;z-index:5}
+.hit::after{content:'';position:absolute;inset:var(--o,-5px);border:3px solid #F0282D;border-radius:var(--r,10px);box-shadow:0 0 0 4px rgba(240,40,45,.18);pointer-events:none}
+.n{position:absolute;z-index:9;width:26px;height:26px;border-radius:50%;background:#F0282D;color:#fff;font:700 15px/26px 'Google Sans',Roboto;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.cur{position:absolute;z-index:10;width:24px;height:30px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+/* przyciski i okna */
+.b{border-radius:20px;height:38px;padding:0 20px;font:500 14px/38px 'Google Sans',Roboto;display:inline-block;color:#0b57d0;white-space:nowrap}
+.b.p{background:#0b57d0;color:#fff}
+.menu{position:absolute;background:#fff;border-radius:6px;box-shadow:0 2px 6px 2px rgba(60,64,67,.18),0 1px 2px rgba(60,64,67,.3);padding:8px 0;z-index:4}
+.menu>div{height:38px;display:flex;align-items:center;gap:14px;padding:0 18px;font-size:14px;white-space:nowrap}
+.menu .hit{background:#eceff1}
+.dlg{position:absolute;background:#fff;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.35);z-index:3}
+.dim{position:absolute;inset:0;background:rgba(32,33,36,.58);z-index:2}
+/* Chrome */
+.tabs{background:#d3e3fd;height:42px;padding:8px 10px 0;display:flex;gap:10px;align-items:flex-end}
+.tab{background:#fff;border-radius:10px 10px 0 0;height:34px;padding:0 12px;display:flex;align-items:center;gap:8px;font-size:12.5px;width:190px}
+.tab .i:last-child{margin-left:auto;font-size:16px}
+.bar{display:flex;align-items:center;gap:10px;padding:7px 12px;height:50px;border-bottom:1px solid #e3e3e3}
+.omni{flex:1;height:36px;border-radius:18px;background:#edf2fa;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:15px}
+/* Arkusze */
+.sheet{position:absolute;left:0;top:0;width:760px;background:#f9fbfd}
+.shead{display:flex;align-items:center;height:62px;padding:0 14px;gap:10px}
+.sm{display:flex;gap:0;font-size:14px;margin-top:3px}.sm span{padding:3px 7px;border-radius:4px}
+.tool{margin:0 12px;height:38px;border-radius:19px;background:#edf2fa;display:flex;align-items:center;gap:13px;padding:0 16px}
+.tool .i{font-size:19px}
+.fx{height:32px;display:flex;align-items:center;gap:14px;padding:0 14px;font-size:13px;color:#444746;background:#fff;margin-top:8px;border-top:1px solid #e1e3e1;border-bottom:1px solid #c7c7c7}
+.grid{display:grid;grid-template-columns:40px repeat(7,103px);background:#fff;font-size:12px;color:#575a5a}
+.grid>div{height:23px;border-right:1px solid #e1e3e1;border-bottom:1px solid #e1e3e1;text-align:center;line-height:23px}
+.grid .h{background:#fff}.grid .sel{background:#d3e3fd;color:#041e49}.grid .cell{box-shadow:inset 0 0 0 2px #0b57d0}
+/* Apps Script */
+.gs{position:absolute;left:0;top:0;width:760px}
+.gsh{height:60px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid #dadce0;background:#fff}
+.gst{height:44px;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid #dadce0;font:500 13px 'Google Sans'}
+.rail{width:46px;border-right:1px solid #dadce0;display:flex;flex-direction:column;align-items:center;gap:20px;padding-top:14px}
+.files{width:104px;border-right:1px solid #dadce0;font-size:13px}
+.code{font:12px/19px 'Roboto Mono',monospace;white-space:pre;color:#202124;padding-top:6px}
+.code i{font-style:normal;color:#80868b;display:inline-block;width:26px;text-align:right;margin-right:10px}
+.code .c{color:#188038}.code .k{color:#8430ce}.code .s{color:#b31412}.code .f{color:#1967d2}
+.fld{border:1px solid #80868b;border-radius:5px;height:46px;display:flex;align-items:center;padding:0 12px;font-size:14.5px;justify-content:space-between;position:relative}
+.fld label{position:absolute;top:-7px;left:9px;background:#fff;padding:0 4px;font-size:11.5px;color:#5f6368}
+.lab{font:500 14px 'Google Sans';color:#202124}
+.pop{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 10px 34px rgba(0,0,0,.4);position:absolute;z-index:4}
+.poph{height:30px;background:#dfe1e5;display:flex;align-items:center;gap:7px;padding:0 11px;font-size:11.5px;color:#3c4043}
+.poph u{width:10px;height:10px;border-radius:50%;text-decoration:none}
+.url{height:28px;border-bottom:1px solid #e3e3e3;display:flex;align-items:center;gap:6px;padding:0 11px;font-size:12px;color:#5f6368}.url .i{font-size:14px}
+.av{width:32px;height:32px;border-radius:50%;background:#7b5cd6;color:#fff;font:500 16px/32px 'Google Sans';text-align:center;flex:none}
+.chk{width:18px;height:18px;border-radius:3px;background:#0b57d0;flex:none;display:grid;place-items:center}.chk .i{color:#fff;font-size:16px}
+</style>
+<script>
+const CUR=(x,y)=>`<svg class="cur" style="left:${x}px;top:${y}px" viewBox="0 0 24 30"><path d="M3 2v21l5.2-4.8 3.6 8.4 4-1.7-3.6-8.2H20z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>`;
+const I=(n,s='',c='')=>`<span class="i ${c}" style="${s}">${n}</span>`;
+const G=s=>`<svg width="${s}" height="${s}" viewBox="0 0 48 48" style="flex:none"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6C44.4 38 47 32 47 24.6z"/><path fill="#FBBC05" d="M10.5 28.6a14.500 14.500 0 0 1 0-9.200l-8-6.200a24 24 0 0 0 0 21.600z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.500-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-8 6.200C6.500 42.600 14.600 48 24 48z"/></svg>`;
+const SHEET=`<svg width="28" height="38" viewBox="0 0 28 38" style="flex:none"><path d="M3 0h15l10 10v25a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z" fill="#0F9D58"/><path d="M18 0l10 10H18z" fill="#87CEAC"/><path d="M6 17h16v14H6zm2 2v2.700h5V19zm7 0v2.700h5V19zm-7 4.700v2.600h5v-2.600zm7 0v2.600h5v-2.600zM8 28.300V29h5v-.700zm7 0V29h5v-.700z" fill="#fff" fill-rule="evenodd"/></svg>`;
+const GSL=`<svg width="30" height="30" viewBox="0 0 32 32" style="flex:none"><g stroke-width="7" stroke-linecap="round"><path d="M7 10l9 15" stroke="#EA4335"/><path d="M16 25l9-15" stroke="#4285F4"/><path d="M6 21h11" stroke="#FBBC04"/><path d="M15 9h11" stroke="#34A853"/></g><circle cx="7" cy="10" r="1.700" fill="#fff"/><circle cx="25" cy="10" r="1.700" fill="#fff"/><circle cx="16" cy="25" r="1.700" fill="#fff"/></svg>`;
+const grid=()=>{let h='<div></div>'+'ABCDEFG'.split('').map((c,i)=>`<div class="h${i?'':' sel'}">${c}</div>`).join('');for(let r=1;r<12;r++)h+=`<div class="h${r==1?' sel':''}">${r}</div>`+'ABCDEFG'.split('').map((c,i)=>`<div class="${r==1&&!i?'cell':''}"></div>`).join('');return `<div class="grid">${h}</div>`};
+const sheets=(x,title,ext)=>`<div class="sheet" style="left:${x}px"><div class="shead">${SHEET}<div><div class="row g" style="font-size:18px;gap:12px;height:26px">${title}${I('star','font-size:18px')}${I('drive_file_move','font-size:18px')}${I('cloud_done','font-size:18px')}</div>
+  <div class="sm"><span>Plik</span><span>Edytuj</span><span>Widok</span><span>Wstaw</span><span>Formatuj</span><span>Dane</span><span>Narzędzia</span><span class="${ext?'hit':''}" style="${ext?'background:#dfe4ea;--o:-4px;--r:8px':''}">Rozszerzenia</span><span>Pomoc</span></div></div></div>
+  <div class="tool">${['search','undo','redo','print','format_paint'].map(n=>I(n)).join('')}<span style="color:#c4c7c5">|</span><span>100%</span>${I('arrow_drop_down','margin-left:-10px')}<span style="color:#c4c7c5">|</span><span>zł</span><span>%</span><span>123</span><span style="color:#c4c7c5">|</span><span>Domyś…</span>${I('arrow_drop_down','margin-left:-10px')}${I('format_bold')}${I('format_italic')}${I('format_color_text')}</div>
+  <div class="fx"><span>A1</span>${I('arrow_drop_down')}<span style="color:#c4c7c5">|</span><i style="font-family:serif;font-size:15px">fx</i></div>${grid()}</div>`;
+const gsHead=(o={})=>`<div class="gsh">${GSL}<span class="g" style="font-size:18px;color:#5f6368">Apps Script</span><span class="g" style="font-size:16px;margin-left:12px;white-space:nowrap">Projekt bez nazwy</span><span style="flex:1"></span>
+  <span class="b p ${o.dep?'hit':''}" style="border-radius:5px;padding:0 10px 0 18px;height:36px;line-height:36px;--r:9px"><span class="row" style="gap:6px">Wdróż ${I('arrow_drop_down','color:#fff')}</span></span>${I('person_add','margin:0 6px 0 10px')}${I('help','margin-right:6px')}<span class="av">T</span></div>`;
+const L=(n,h)=>`<i>${n}</i>${h}\n`;
+const code=()=>`<div class="code">${L(1,'<span class="c">// Synchronizacja aplikacji Siłka — wklej</span>')}${L(2,'<span class="c">// Ten sam kod pokazuje aplikacja w Ust</span>')}${L(3,'<span class="k">var</span> PLIK = <span class="s">\'silownia.json\'</span>;')}${L(4,'')}${L(5,'<span class="k">function</span> <span class="f">doGet</span>(e){')}${L(6,'  <span class="k">var</span> f = <span class="f">znajdz</span>();')}${L(7,'  <span class="k">if</span> (!f) <span class="k">return</span> <span class="f">out</span>({ok:<span class="k">true</span>, da')}${L(8,'  <span class="k">try</span> { <span class="k">return</span> <span class="f">out</span>({ok:<span class="k">true</span>, d')}${L(9,'  <span class="k">catch</span> (err) { <span class="k">return</span> <span class="f">out</span>({o')}${L(10,'}')}${L(11,'')}${L(12,'<span class="k">function</span> <span class="f">doPost</span>(e){')}</div>`;
+const gsTool=(sv)=>`<div class="gst">${I('undo')}${I('redo')}<span style="color:#dadce0">|</span><span class="${sv?'hit':''}" style="display:inline-flex;--o:-7px">${I('save')}</span><span style="color:#dadce0">|</span><span class="row" style="gap:3px">${I('play_arrow')}Uruchom</span><span class="row" style="gap:3px">${I('bug_report')}Debuguj</span><span class="row">doGet${I('arrow_drop_down')}</span><span style="white-space:nowrap">Dziennik wykonywania</span></div>`;
+const gs=(x,o)=>`<div class="gs" style="left:${x}px">${gsHead(o)}<div class="row" style="align-items:stretch;height:330px"><div class="rail">${I('info')}${I('code','color:#0b57d0')}${I('history')}${I('alarm')}${I('playlist_play')}${I('settings')}</div>
+  <div class="files"><div class="row" style="height:44px;padding:0 8px 0 12px;border-bottom:1px solid #dadce0;font:500 13px 'Google Sans'">Pliki<span style="flex:1"></span>${I('add')}</div><div style="background:#e8f0fe;color:#1967d2;padding:9px 12px;font-weight:500">Kod.gs</div><div style="padding:12px;color:#5f6368">Biblioteki</div><div style="padding:4px 12px;color:#5f6368">Usługi</div></div>
+  <div style="flex:1;min-width:0">${gsTool(o.save)}<div class="${o.code?'hit':''}" style="${o.code?'width:246px;height:244px;overflow:visible;--o:2px;--r:8px;background:#e8f0fe66':''}"><div style="overflow:hidden;height:244px">${code()}</div></div></div></div></div>`;
+const dlgH=t=>`<div class="g" style="font-size:20px;padding:18px 20px 14px;border-bottom:1px solid #dadce0">${t}</div>`;
+const pop=(x,y,w,h,body)=>`<div class="pop" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="poph"><u style="background:#ff5f57"></u><u style="background:#febc2e"></u><u style="background:#28c840"></u><span style="margin-left:6px">Zaloguj się – Konta Google</span></div><div class="url">${I('lock')}accounts.google.com</div>${body}</div>`;
+const chk=(t,b)=>`<div class="row" style="gap:12px;padding:10px 0;border-top:1px solid #e3e3e3;font-size:13px;line-height:1.35;align-items:flex-start"><span style="flex:1;${b?'font-weight:500':''}">${t}</span><span class="chk">${I('check')}</span></div>`;
+const app=(h,setup)=>`<iframe src="../index.html" style="width:400px;height:${h}px;border:0;display:block" data-app></iframe>`;
+const S=[
+ [214,`<div class="tabs"><div class="tab">${I('language','font-size:16px')}Nowa karta${I('close')}</div>${I('add','margin-bottom:7px')}</div>
+  <div class="bar">${I('arrow_back')}${I('arrow_forward','color:#b9bcbc')}${I('refresh')}<div class="omni hit" style="background:#fff;box-shadow:inset 0 0 0 2px #0b57d0;--r:23px">${G(16)}<span>sheets.new<span style="border-left:1.500px solid #111;margin-left:1px"></span></span></div></div>
+  <div class="row" style="height:42px;padding:0 14px 0 128px;gap:12px;background:#f1f3f4;font-size:14px">${I('language','font-size:18px')}<b style="font-weight:500">sheets.new</b></div>
+  <div style="display:flex;justify-content:center;gap:34px;padding-top:22px">${['#e8eaed','#e8eaed','#e8eaed','#e8eaed'].map(c=>`<span style="width:44px;height:44px;border-radius:50%;background:${c}"></span>`).join('')}</div>${CUR(262,76)}`],
+ [250,sheets(0,`<span class="hit" style="border:2px solid #0b57d0;border-radius:4px;padding:0 9px;line-height:24px;background:#fff;min-width:92px;--o:-7px">Siłka<span style="border-left:1.500px solid #111;margin-left:1px"></span></span>`)+CUR(136,34)],
+ [292,sheets(-240,'Siłka',1)+`<div class="menu" style="left:166px;top:58px;width:216px"><div>${I('extension')}Dodatki${I('arrow_right','margin-left:auto')}</div><div>${I('radio_button_checked')}Makra${I('arrow_right','margin-left:auto')}</div><div class="hit" style="--o:-1px">${GSL.replace(/width="30" height="30"/,'width="20" height="20"')}Apps Script</div><div>${I('apps')}AppSheet${I('arrow_right','margin-left:auto')}</div></div><span class="n" style="left:294px;top:12px">1</span><span class="n" style="left:152px;top:134px">2</span>${CUR(300,158)}`],
+ [368,gs(0,{code:1,save:1})+`<span class="n" style="left:366px;top:88px">1</span><span class="n" style="left:262px;top:52px">2</span>`],
+ [262,gs(-360,{dep:1})+`<div class="menu" style="left:142px;top:52px;width:222px"><div class="hit" style="--o:-1px">Nowe wdrożenie</div><div>Zarządzaj wdrożeniami</div><div>Testuj wdrożenia</div></div><span class="n" style="left:144px;top:-1px;margin-top:4px">1</span><span class="n" style="left:128px;top:66px">2</span>${CUR(292,80)}`],
+ [306,gs(-100,{})+`<div class="dim"></div><div class="dlg" style="left:14px;top:16px;width:520px;height:330px">${dlgH('Nowe wdrożenie')}<div class="row" style="padding:14px 16px 14px 20px;width:226px;justify-content:space-between;border-right:1px solid #dadce0;height:270px;align-items:flex-start"><span class="lab" style="padding-top:3px">Wybierz typ</span><span class="hit" style="display:inline-flex;--o:-7px;--r:50%">${I('settings','font-size:24px')}</span></div>
+  <div class="lab" style="position:absolute;left:246px;top:75px">Konfiguracja</div></div><div class="menu" style="left:96px;top:128px;width:268px"><div class="hit" style="--o:-1px">Aplikacja internetowa</div><div>Plik wykonywalny interfejsu API</div><div>Dodatek</div><div>Biblioteka</div></div><span class="n" style="left:170px;top:68px">1</span><span class="n" style="left:82px;top:142px">2</span>${CUR(282,156)}`],
+ [462,`<div class="gs">${gsHead()}</div><div class="dim"></div><div class="dlg" style="left:14px;top:14px;width:372px;height:434px">${dlgH('Nowe wdrożenie')}<div style="padding:16px 20px"><div class="lab" style="margin-bottom:16px">Konfiguracja</div>
+  <div class="fld" style="color:#5f6368">Nowy opis<label>Opis</label></div><div class="lab" style="margin:16px 0 24px">Aplikacja internetowa</div>
+  <div class="fld hit" style="--o:-12px -9px -9px">Ja (twoj.adres@gmail.com)${I('arrow_drop_down')}<label>Wykonaj jako</label></div><div class="fld hit" style="margin-top:36px;--o:-12px -9px -9px">Wszyscy${I('arrow_drop_down')}<label>Kto ma dostęp</label></div></div>
+  <div style="position:absolute;right:20px;bottom:16px"><span class="b">Anuluj</span><span class="b p hit" style="--r:24px">Wdróż</span></div></div><span class="n" style="left:366px;top:204px">1</span><span class="n" style="left:366px;top:287px">2</span><span class="n" style="left:270px;top:378px">3</span>${CUR(352,414)}`],
+ [404,`<div class="gs">${gsHead()}</div><div class="dim"></div><div class="dlg" style="left:14px;top:14px;width:372px;height:196px">${dlgH('Nowe wdrożenie')}<div style="padding:16px 20px;line-height:1.45">Aplikacja internetowa wymaga autoryzacji dostępu do Twoich danych.<div style="margin-top:16px"><span class="b p hit" style="--r:24px">Autoryzuj dostęp</span></div></div></div>
+  ${pop(60,196,326,250,`<div style="padding:16px 22px"><div class="g" style="font-size:21px">Wybierz konto</div><div style="font-size:13px;color:#444746;margin:5px 0 16px">aby przejść do aplikacji <span style="color:#0b57d0">Projekt bez nazwy</span></div><div class="row hit" style="gap:12px;padding:6px 6px;--o:-4px"><span class="av">T</span><div style="line-height:1.35"><b style="font-weight:500">Twoje imię</b><div style="font-size:12.500px;color:#444746">twoj.adres@gmail.com</div></div></div></div>`)}<span class="n" style="left:180px;top:118px">1</span><span class="n" style="left:356px;top:316px">2</span>${CUR(306,350)}`],
+ [436,`<div style="position:absolute;inset:0;background:#e9eaed"></div>${pop(14,14,372,408,`<div style="padding:20px 24px"><div>${I('warning','font-size:40px;color:#d93025','f')}</div><div class="g" style="font-size:20px;line-height:1.25;margin:8px 0 10px">Ta aplikacja nie została zweryfikowana przez Google</div>
+  <div style="font-size:13.500px;line-height:1.45;color:#444746">Aplikacja prosi o dostęp do poufnych informacji na Twoim koncie Google.</div>
+  <div class="row" style="justify-content:space-between;margin:20px 0 16px"><span class="hit" style="color:#0b57d0;font:500 14px 'Google Sans'">Zaawansowane</span><span class="b p" style="padding:0 14px;font-size:13px">Wróć do bezpieczeństwa</span></div>
+  <div style="border-top:1px solid #dadce0;padding-top:14px;font-size:13px;line-height:1.45;color:#444746">Przejdź dalej, tylko jeśli rozumiesz ryzyko i ufasz deweloperowi.<div style="margin-top:14px"><span class="hit" style="color:#0b57d0;font-size:14px;text-decoration:underline">Otwórz: Projekt bez nazwy (niebezpieczne)</span></div></div></div>`)}<span class="n" style="left:139px;top:240px">1</span><span class="n" style="left:316px;top:350px">2</span>${CUR(300,398)}`],
+ [440,`<div style="position:absolute;inset:0;background:#e9eaed"></div>${pop(14,14,372,412,`<div style="padding:16px 24px"><div class="row" style="gap:8px;font-size:13px;color:#444746">${G(18)}Zaloguj się przez Google</div><div class="g" style="font-size:19px;line-height:1.28;margin:14px 0 12px">Projekt bez nazwy chce uzyskać dostęp do Twojego konta Google</div>
+  <div class="hit" style="--o:-7px">${chk('Zaznacz wszystko',1).replace('border-top:1px solid #e3e3e3;','')}${chk('Wyświetlanie, edytowanie, tworzenie i usuwanie wszystkich plików na Dysku Google')}${chk('Wyświetlanie, edytowanie, tworzenie i usuwanie wszystkich arkuszy kalkulacyjnych')}</div>
+  <div class="row" style="justify-content:space-between;margin-top:30px"><span class="b" style="border:1px solid #747775;line-height:36px;width:140px;text-align:center">Anuluj</span><span class="b p hit" style="width:140px;text-align:center;--r:24px">Dalej</span></div></div>`)}<span class="n" style="left:362px;top:154px">1</span><span class="n" style="left:208px;top:354px">2</span>${CUR(338,388)}`],
+ [342,`<div class="gs">${gsHead()}</div><div class="dim"></div><div class="dlg" style="left:14px;top:14px;width:372px;height:314px">${dlgH('Nowe wdrożenie')}<div style="padding:14px 20px"><div class="lab" style="margin-bottom:6px">Identyfikator wdrożenia</div><div style="font-size:12.500px;color:#5f6368">AKfycbx7Qm2…Rk9</div><div class="row" style="gap:6px;color:#0b57d0;font:500 13px 'Google Sans';margin-top:8px">${I('content_copy','font-size:17px;color:#0b57d0')}Kopiuj</div>
+  <div style="border-top:1px solid #dadce0;margin:14px 0 12px"></div><div class="lab" style="margin-bottom:6px">Aplikacja internetowa</div><div style="font-size:12px;color:#5f6368">URL</div><div style="font-size:12.500px;color:#0b57d0;white-space:nowrap">https://script.google.com/macros/s/AKfycbx7…/exec</div><div style="margin-top:12px"><span class="row hit" style="display:inline-flex;gap:6px;color:#0b57d0;font:500 13px 'Google Sans';--o:-7px">${I('content_copy','font-size:17px;color:#0b57d0')}Kopiuj</span></div></div>
+  <div style="position:absolute;right:20px;bottom:12px"><span class="b p">Gotowe</span></div></div><span class="n" style="left:112px;top:226px">1</span>${CUR(92,254)}`],
+ [286,`${app(700)}<div class="hit" style="position:absolute;left:16px;top:146px;width:368px;height:48px;--o:-3px;--r:18px"></div><div class="hit" style="position:absolute;left:16px;top:217px;width:368px;height:50px;--o:-3px;--r:28px"></div><span class="n" style="left:362px;top:130px">1</span><span class="n" style="left:362px;top:201px">2</span>${CUR(322,240)}`]
+];
+const q=+new URLSearchParams(location.search).get('s');
+document.write(S.map(([h,b],i)=>`<div class="shot" id="s${i+1}" data-h="${h}" style="height:${h}px;${!q?'display:block;margin:0 0 24px':q===i+1?'display:block':''}">${!q||q===i+1?b:''}</div>`).join(''));
+/* Ostatni obrazek to prawdziwa aplikacja: otwiera Synchronizację danych z wklejonym przykładowym adresem. */
+const fr=document.querySelector('[data-app]');
+if(fr)fr.onload=()=>{const w=fr.contentWindow;w.act('settings');w.act('setsec:sync');const i=w.document.querySelector('[data-set=syncUrl]');i.value='https://script.google.com/macros/s/AKfycbx7…/exec';w.document.getAnimations().forEach(a=>a.finish())};
+</script></html>
