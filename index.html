@@ -59,6 +59,7 @@ button{font-family:inherit;color:inherit}
 button.sync{cursor:pointer}
 .sync[data-st="err"]{color:var(--t-bad)}
 .sync i{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.sync[data-st="ask"]{color:var(--t-info)} .sync[data-st="ask"] i{background:var(--c-info)}
 .sync[data-st="ok"] i{background:var(--c-ok)} .sync[data-st="busy"] i{background:var(--text)}
 .sync[data-st="err"] i{background:var(--bad)} .sync[data-st="offline"] i{background:none;box-shadow:inset 0 0 0 1.5px var(--dim)}
 .card{background:var(--card);box-shadow:var(--edge);border-radius:24px;padding:16px}
@@ -283,6 +284,20 @@ body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(110px 
   background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 /* --- własny wybór daty --- */
 .overlay.dp{z-index:60} .sheet.dp{z-index:61}
+.overlay.inc{z-index:62} .sheet.inc{z-index:63;padding-bottom:0}
+.inctiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.inctiles>div{background:rgba(255,255,255,.05);border-radius:18px;padding:12px 14px;color:var(--dim2)}
+.inctiles b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
+.inctiles span{font-size:13px;font-weight:600}
+.inctiles .add{color:var(--t-ok);background:var(--f-ok)} .inctiles .mod{color:var(--text)} .inctiles .del{color:var(--t-bad);background:var(--f-bad)}
+.incgroup{margin-top:20px} .incgroup h4{font-size:15px;font-weight:700;margin-bottom:8px}
+.incgroup .card{padding:2px 14px}
+.incrow{padding:11px 0;font-size:15px;line-height:1.4} .incrow+.incrow{border-top:1px solid var(--line)}
+.incrow .h{display:flex;justify-content:space-between;gap:12px;font-weight:600} .incrow .h i{font-style:normal;font-size:13px;flex:none;color:var(--dim)}
+.incrow .h i.add{color:var(--t-ok)} .incrow .h i.del{color:var(--t-bad)}
+.incrow .n{font-size:13px;color:var(--dim);margin-top:2px} .incrow .n b{color:var(--text);font-weight:600}
+.incbar{position:sticky;bottom:0;margin:20px -16px 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:#111113;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.incbar .wide{grid-column:1/-1}
 .datepill{border:0;color:var(--text);font-family:inherit}
 .dpnav{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
 .dpnav b{font-size:18px;font-weight:700;letter-spacing:-.02em}
@@ -343,7 +358,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 <script>
 /* ================= stałe i helpery ================= */
-const KEY='silka:v1', SYNCKEY='silka:sync', DRAFTKEY='silka:drafts';
+const KEY='silka:v1', SYNCKEY='silka:sync', DRAFTKEY='silka:drafts', SEENKEY='silka:seen';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>Number(String(v==null?'':v).replace(/\s/g,'').replace(',','.'));
 const r2=n=>Math.round(n*100)/100;
@@ -438,7 +453,7 @@ const ui={tab:'trening',prevTab:'trening',cal:todayISO().slice(0,7),calSel:today
 
 function loadLocal(){try{const r=localStorage.getItem(KEY);return normalize(r?JSON.parse(r):null)}catch(e){return normalize(seed())}}
 /* Nieudany zapis w telefonie to najgorszy błąd: zostaje stały baner z kopią, aż zapis znów się uda. */
-function persist(){S.updatedAt=Date.now();
+function persist(){S.updatedAt=Math.max(Date.now(),(S.updatedAt||0)+1);
   try{localStorage.setItem(KEY,JSON.stringify(S));if(ui.saveErr){ui.saveErr=false;render()}}
   catch(e){if(!ui.saveErr){ui.saveErr=true;render()}toast('Przeglądarka nie pozwala zapisać danych','err')}
   queuePush()}
@@ -540,7 +555,7 @@ function toast(m,tone){const el=document.getElementById('toast'), shown=el.style
   if(!shown&&!RM.matches)anim(el,[{opacity:0,transform:'translate(-50%,16px) scale(.94)'},{opacity:1,transform:'translate(-50%,0) scale(1)'}],SP.toast);
   toast._t=setTimeout(()=>{const a=RM.matches?null:anim(el,[{opacity:1,transform:'translate(-50%,0)'},{opacity:0,transform:'translate(-50%,8px) scale(.97)'}],{duration:200,easing:'ease-in',fill:'forwards'});
     toast._a=a; const hide=()=>{el.style.display='none';if(a)a.cancel();toast._a=null}; if(a)a.finished.then(hide,()=>{});else hide()},tone==='err'?3500:2200)}
-const syncLabel=st=>({off:'lokalnie',busy:'zapisuję',ok:'w chmurze',offline:'bez sieci',err:'nie wysłano'})[st];
+const syncLabel=st=>({off:'lokalnie',busy:'zapisuję',ok:'w chmurze',offline:'bez sieci',err:'nie wysłano',ask:'nowe zmiany'})[st];
 const syncEl=()=>`<button class="sync" data-st="${ui.syncState}" data-act="syncretry" aria-label="Synchronizacja"><i></i><span>${syncLabel(ui.syncState)}</span></button>`;
 
 /* Ikony pełne (wypełnione kształty) jak w zestawie inspiracji; proste znaki (strzałki, plus, krzyżyk, ptaszek) grubą zaokrągloną kreską.
@@ -648,11 +663,11 @@ function render(){
     </div>${t==='trening'?treningTop():''}</div></div>
   <div class="wrap">${ui.saveErr?'<div class="warn savewarn"><span>Dane nie zapisują się w telefonie. Zrób kopię, zanim zamkniesz aplikację.</span><button class="btn" data-act="jsonout">Zapisz kopię</button></div>':''}
   <div data-anim="v:${t==='trening'?'trening|'+ui.date+'|'+ui.day:set?'wiecej|'+(ui.set.sec||''):t}" data-at="${set?'push':'view'}" data-dir="${set&&ui.set.back?-1:1}">${t==='trening'?viewTrening():t==='kalendarz'?viewCalendar():t==='cialo'?viewBody():viewSettings()}</div></div>
-  ${ui.chart?chartSheet(ui.chart):ui.rep&&t==='kalendarz'?repSheet():ui.addAct&&t==='kalendarz'?actSheet():t==='cialo'&&ui.body.form?bodySheet():''}${ui.dp?dpSheet():''}
+  ${ui.chart?chartSheet(ui.chart):ui.rep&&t==='kalendarz'?repSheet():ui.addAct&&t==='kalendarz'?actSheet():t==='cialo'&&ui.body.form?bodySheet():''}${ui.dp?dpSheet():''}${incOpen()?incSheet():''}
   ${t==='cialo'&&!ui.body.form?`<div class="bodyfab"><div class="wrap"><button class="btn add" data-act="bnew">${ic('plus',18)}Nowy pomiar</button></div></div>`:''}
   ${set?'':bottomNav()}`;
   document.body.dataset.tab=t;
-  document.body.style.overflow=ui.chart||ui.dp||ui.rep||ui.addAct||(t==='cialo'&&ui.body.form)?'hidden':'';
+  document.body.style.overflow=incOpen()||ui.chart||ui.dp||ui.rep||ui.addAct||(t==='cialo'&&ui.body.form)?'hidden':'';
   rt.querySelectorAll('.sheet').forEach(el=>{if(keep[el.dataset.anim])el.scrollTop=keep[el.dataset.anim]});
   if(fk){const el=[...rt.querySelectorAll('[data-act]')].find(x=>x.dataset.act===fk);if(el)el.focus({preventScroll:true})}
   afterRender();
@@ -1240,14 +1255,14 @@ let pushTimer=null, retryTimer=null;
 /* Brak sieci to nie błąd: dane są w telefonie, a wysyłka ponawia się sama. */
 function syncFail(){setSync(navigator.onLine===false?'offline':'err');clearTimeout(retryTimer);
   retryTimer=setTimeout(()=>{if(!document.hidden&&syncUrl())pull()},30000)}
-function queuePush(){if(!syncUrl())return;clearTimeout(pushTimer);pushTimer=setTimeout(push,1500)}
+function queuePush(){if(!syncUrl())return;clearTimeout(pushTimer);pushTimer=setTimeout(pull,1500)}
 function setSync(st){ui.syncState=st;
   document.querySelectorAll('.sync').forEach(el=>{el.dataset.st=st;el.lastChild.textContent=syncLabel(st)})}
 /* Dane zostają w telefonie i na Dysku — znika tylko adres. Odpowiedzi, które przyjdą po rozłączeniu, są pomijane (syncUrl()!==u). */
 function disconnect(){
   if(!confirm('Rozłączyć z chmurą? Dane zostaną w telefonie i na Dysku Google, ale nowe zmiany nie będą już wysyłane.'))return;
   unlink(); toast('Rozłączono z chmurą'); render()}
-function unlink(){localStorage.removeItem(SYNCKEY); clearTimeout(pushTimer); clearTimeout(retryTimer); ui.set.syncUrl=null; setSync('off')}
+function unlink(){localStorage.removeItem(SYNCKEY); localStorage.removeItem(SEENKEY); ui.inc=null; clearTimeout(pushTimer); clearTimeout(retryTimer); ui.set.syncUrl=null; setSync('off')}
 /* Stan jak po pierwszej instalacji. Najpierw rozłączenie, żeby pusty stan nie nadpisał danych na Dysku;
    updatedAt=0 sprawia, że ponowne połączenie pobierze je z powrotem. */
 function factoryReset(){
@@ -1258,8 +1273,14 @@ function factoryReset(){
   ui.drafts={}; ui.undo={}; ui.open=null; ui.day=null; ui.newAct=''; ui.saveErr=false;
   Object.assign(ui.body,{loaded:null,orig:null,carried:false,f:{},pt:null});
   toast('Wyczyszczono'); closeLayer()}
+/* Wersje (updatedAt), które to urządzenie wysłało, przyjęło albo odrzuciło. Każda inna w chmurze pochodzi z innego urządzenia
+   i czeka na zgodę (ui.inc). null = jeszcze nic nie wiadomo (aktualizacja ze starszej wersji aplikacji). */
+function seen(){try{const l=JSON.parse(localStorage.getItem(SEENKEY));return Array.isArray(l)?l:null}catch(e){return null}}
+function markSeen(v){const l=(seen()||[]).filter(x=>x!==v);l.push(v);try{localStorage.setItem(SEENKEY,JSON.stringify(l.slice(-40)))}catch(e){}}
+/* Wysyłka tylko z pull(): najpierw sprawdza, czy w chmurze nie ma cudzych zmian. */
 async function push(){
-  const u=syncUrl();if(!u)return;setSync('busy');
+  const u=syncUrl();if(!u||incWaiting())return;setSync('busy');
+  markSeen(S.updatedAt||0); /* przed wysłaniem: odpowiedź może zginąć, choć zapis się udał */
   try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
     body:JSON.stringify({action:'save',data:S})});
     const j=await r.json();if(syncUrl()!==u)return;if(j&&j.ok)setSync('ok');else syncFail()}
@@ -1273,12 +1294,88 @@ async function pull(){
     if(syncUrl()!==u)return;
     if(j&&j.ok&&!j.data){push();return}
     if(j&&j.ok&&j.data&&typeof j.data==='object'){
-      const remote=normalize(j.data);
-      if((remote.updatedAt||0)>(S.updatedAt||0)){S=remote;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}ui.undo={};ui.body.loaded=null;render();toast('Pobrano nowsze dane')}
-      else if((S.updatedAt||0)>(remote.updatedAt||0)){push();return}
+      const remote=normalize(j.data), rv=remote.updatedAt, lv=S.updatedAt||0, known=seen();
+      const foreign=rv!==lv&&(known?!known.includes(rv):rv>lv);
+      if(foreign&&lv&&diffData(S,remote).length){offerInc(remote);return}
+      if(ui.inc){const o=incOpen();if(o){ui.inc.done=true;closeLayer()}else ui.inc=null}
+      if(foreign||rv>lv){takeRemote(remote);render();if(!lv)toast('Pobrano dane z chmury')}
+      else if(lv>rv){push();return}
+      markSeen(rv);
     }
     if(j&&j.ok)setSync('ok');else syncFail();
   }catch(e){if(syncUrl()===u)syncFail()}
+}
+
+/* ---------- zmiany z innego urządzenia: przyjmij / odrzuć ----------
+   ui.inc = {data, open, all, done}. Dopóki czeka, nic nie jest wysyłane. Zamknięcie okienka odkłada decyzję („nowe zmiany” u góry). */
+const incWaiting=()=>!!ui.inc&&!ui.inc.done, incOpen=()=>incWaiting()&&ui.inc.open;
+function offerInc(data){
+  const same=ui.inc&&ui.inc.data.updatedAt===data.updatedAt, open=incOpen();
+  if(!same)ui.inc={data,open,all:false};
+  setSync('ask');
+  if(!same){if(open)render();else showInc()}
+}
+function showInc(){if(incWaiting()&&!ui.inc.open)openLayer(()=>{ui.inc.open=true;ui.inc.all=false})}
+function takeRemote(data){
+  S=data; try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){ui.saveErr=true}
+  markSeen(S.updatedAt); ui.undo={}; ui.body.loaded=null; ui.day=null;
+}
+function acceptInc(){
+  if(!incWaiting())return; const day=ui.day;
+  takeRemote(ui.inc.data); ui.day=day; ui.inc.done=true; setSync('ok'); toast('Przyjęto zmiany','ok'); closeLayer();
+}
+/* Odrzucenie: dane z tego urządzenia dostają nowszą datę i wracają do chmury. */
+function rejectInc(){
+  if(!incWaiting())return; const v=ui.inc.data.updatedAt;
+  markSeen(v); S.updatedAt=Math.max(S.updatedAt||0,v); ui.inc.done=true; setSync('busy'); persist(); toast('Zostają dane z tego urządzenia'); closeLayer();
+}
+/* Co się zmieni, gdy b zastąpi a: [{t, items:[{k:'add'|'mod'|'del', name, note(HTML)}]}]. */
+function diffData(a,b){
+  const out=[], js=JSON.stringify, ex=id=>b.ex[id]||a.ex[id]||{name:'(usunięte ćwiczenie)',unit:'kg'};
+  const cmp=(t,la,lb,key,eq,name,note)=>{
+    const A=new Map(la.map(x=>[key(x),x])), B=new Map(lb.map(x=>[key(x),x])), items=[];
+    [...new Set([...A.keys(),...B.keys()])].sort().reverse().forEach(k=>{const x=A.get(k), y=B.get(k);
+      if(x&&y&&eq(x)===eq(y))return;
+      items.push({k:!x?'add':!y?'del':'mod',name:name(y||x),note:note(x,y)})});
+    if(items.length)out.push({t,items})};
+  const sets=w=>(w?w.entries:[]).filter(e=>e.sets.length), un=(e,id)=>e?setsSummary(e.sets,ex(id)):'—';
+  const dn=id=>((b.days.find(d=>d.id===id)||a.days.find(d=>d.id===id)||{}).name)||id;
+  cmp('Treningi',a.workouts,b.workouts,w=>w.date+'|'+w.day,w=>js(sets(w).map(e=>[e.ex,e.sets.map(z=>[z.w,z.r])]).sort()),w=>dn(w.day)+' · '+dayLabel(w.date),(x,y)=>{
+    if(!x||!y){const l=sets(x||y), n=l.reduce((t,e)=>t+e.sets.length,0);
+      return n?l.length+' '+plural(l.length,'ćwiczenie','ćwiczenia','ćwiczeń')+' · '+n+' '+plural(n,'seria','serie','serii'):'bez zapisanych serii'}
+    const X=sets(x), Y=sets(y);
+    return [...new Set([...X,...Y].map(e=>e.ex))].map(id=>{const p=X.find(e=>e.ex===id), q=Y.find(e=>e.ex===id);
+      return p&&q&&js(p.sets)===js(q.sets)?'':`<div>${esc(ex(id).name)}: ${un(p,id)} → ${un(q,id)}</div>`}).join('')});
+  cmp('Pomiary ciała',a.body,b.body,x=>x.date,x=>js(METRICS.map(m=>x[m.k]??null)),x=>dayLabel(x.date),(x,y)=>
+    METRICS.map(m=>{const p=x?x[m.k]:null, q=y?y[m.k]:null;
+      if(!x||!y){const v=x?p:q;return v==null?'':m.label+' <b>'+fmt(v)+' '+m.unit+'</b>'}
+      return (p??null)===(q??null)?'':m.label+' <b>'+fmt(p)+'</b> → <b>'+fmt(q)+' '+m.unit+'</b>'}).filter(Boolean).join(' · '));
+  cmp('Inne aktywności',a.marks,b.marks,m=>m.date+'|'+m.type,()=>'',m=>m.type+' · '+dayLabel(m.date),()=>'');
+  cmp('Lista aktywności',a.acts,b.acts,x=>x,()=>'',x=>x,()=>'');
+  const E=o=>Object.keys(o).map(id=>({id,...o[id]}));
+  cmp('Ćwiczenia',E(a.ex),E(b.ex),x=>x.id,x=>js([x.name,x.unit,x.step,!!x.assist]),x=>x.name,(x,y)=>x&&y?[
+    x.name!==y.name?esc(x.name)+' → '+esc(y.name):'', x.unit!==y.unit?'jednostka '+unitLbl(x.unit)+' → '+unitLbl(y.unit):'',
+    x.step!==y.step?'krok '+fmt(x.step)+' → '+fmt(y.step):''].filter(Boolean).join(' · '):'');
+  if(js(a.days)!==js(b.days))out.push({t:'Plan',items:[{k:'mod',name:'Plan ćwiczeń',note:''}]});
+  return out;
+}
+function incSheet(){
+  const inc=ui.inc, g=diffData(S,inc.data), n=k=>g.reduce((t,x)=>t+x.items.filter(i=>i.k===k).length,0), at=new Date(inc.data.updatedAt), CAP=4;
+  const when=isoOf(at)===todayISO()?'dziś':dayLabel(isoOf(at)), hm=at.getHours()+':'+String(at.getMinutes()).padStart(2,'0');
+  const tile=(k,l)=>`<div class="${n(k)?k:''}"><b class="mono">${n(k)}</b><span>${l}</span></div>`, lab={add:'nowe',mod:'zmienione',del:'znika'};
+  const hidden=inc.all?0:g.reduce((t,x)=>t+Math.max(0,x.items.length-CAP),0);
+  return `<div class="overlay inc" data-act="back" data-anim="ov:inc" data-at="fade"></div>
+  <div class="sheet inc" role="dialog" aria-label="Zmiany z innego urządzenia" data-anim="sheet:inc" data-at="sheet">
+    <div class="sheethead"><h3>Zmiany z innego urządzenia</h3><button class="x" data-act="back" aria-label="Zdecyduj później">${ic('x',18)}</button></div>
+    <div class="s" style="font-size:14px;margin-top:2px">Zapisane ${when} o ${hm}</div>
+    <div class="inctiles">${tile('add','dojdzie')}${tile('mod','zmieni się')}${tile('del','zniknie')}</div>
+    ${g.map(x=>`<div class="incgroup"><h4>${x.t}</h4><div class="card">${(inc.all?x.items:x.items.slice(0,CAP)).map(i=>
+      `<div class="incrow"><div class="h"><span>${esc(i.name)}</span><i class="${i.k}">${lab[i.k]}</i></div>${i.note?`<div class="n">${i.note}</div>`:''}</div>`).join('')}</div></div>`).join('')}
+    ${hidden?`<button class="btn ghost" style="margin-top:12px" data-act="incall">Pokaż jeszcze ${hidden}</button>`:''}
+    <div class="incbar"><div class="s wide">Po odrzuceniu dane z tego urządzenia zostają i zastępują wersję w chmurze.</div>
+      <button class="btn ghost wide" data-act="jsonout">Zapisz kopię obecnych danych</button>
+      <button class="btn danger" data-act="incno">Odrzuć</button><button class="btn" data-act="incok">Przyjmij</button></div>
+  </div>`;
 }
 
 /* ================= nawigacja (przycisk Wstecz na Androidzie zamyka okienko / ustawienia) ================= */
@@ -1286,6 +1383,8 @@ function openLayer(fn){fn();history.pushState({layer:1},'');render()}
 function closeLayer(){if(history.state&&history.state.layer)history.back();else dismissLayer()}
 function dismissLayer(){
   if(leaving)leaving.flush();
+  if(ui.inc&&ui.inc.open){const s=document.querySelector('.sheet.inc');return leave(()=>{if(ui.inc){if(ui.inc.done)ui.inc=null;else ui.inc.open=false}render()},
+    [s&&anim(s,[{transform:'none'},{transform:'translateY(100%)'}],OUT),s&&anim(document.querySelector('.overlay.inc'),[{opacity:1},{opacity:0}],OUT)])}
   if(ui.dp){const s=document.querySelector('.sheet.dp');return leave(()=>{ui.dp=null;render()},[s&&anim(s,[{transform:getComputedStyle(s).transform},{transform:'translateY(100%)'}],OUT),
     anim(document.querySelector('.overlay.dp'),[{opacity:1},{opacity:0}],OUT)])}
   if(ui.menu){return leave(()=>{ui.menu=null;render()},[anim(document.querySelector('.menu'),[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.92)'}],{duration:160,easing:'ease-in',fill:'forwards'})])}
@@ -1362,7 +1461,10 @@ function act(a){
     case 'settings': return openLayer(()=>{ui.prevTab=ui.tab;ui.tab='wiecej';ui.set.sec=null;ui.set.back=false;ui.newAct='';ui.addAct=false;window.scrollTo(0,0)});
     case 'setsec': return openLayer(()=>{ui.set.sec=v;ui.set.back=false;window.scrollTo(0,0)});
     case 'tab': ui.tab=v; render(); return window.scrollTo(0,0);
-    case 'syncretry': if(ui.syncState==='err'||ui.syncState==='offline'){if(navigator.onLine===false)return toast('Bez sieci · dane są w telefonie');pull()} return;
+    case 'incok': return acceptInc();
+    case 'incno': return rejectInc();
+    case 'incall': ui.inc.all=true; return render();
+    case 'syncretry': if(incWaiting())return showInc(); if(ui.syncState==='err'||ui.syncState==='offline'){if(navigator.onLine===false)return toast('Bez sieci · dane są w telefonie');pull()} return;
     case 'addopen': return openLayer(()=>{ui.addAct=true;ui.newAct=''});
     case 'actdel': {const a=S.acts[Number(v)]; if(a==null)return; const n=S.marks.filter(m=>m.type===a).length;
       if(!confirm(n?'Usunąć „'+a+'”? Zniknie też z '+n+' '+plural(n,'dnia','dni','dni')+' w kalendarzu.':'Usunąć „'+a+'”?'))return;
@@ -1433,10 +1535,12 @@ function act(a){
     case 'syncsave': {const u=String(ui.set.syncUrl??syncUrl()).trim();
       if(!u)return syncUrl()?disconnect():toast('Wklej adres skryptu','err');
       if(u&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){toast('Adres musi kończyć się na /exec','err');return}
+      /* Nowe połączenie: nic z tej chmury nie jest jeszcze znane, więc różnice zawsze czekają na zgodę. */
+      if(u!==syncUrl()){localStorage.setItem(SEENKEY,'[]');ui.inc=null}
       localStorage.setItem(SYNCKEY,u); ui.set.syncUrl=null; toast('Połączono — sprawdzam dane');
       pull(); return render()}
     case 'syncoff': return disconnect();
-    case 'syncnow': return pull();
+    case 'syncnow': return incWaiting()?showInc():pull();
     case 'jsonout': return exportJson();
     case 'jsonin': return importJson();
     case 'reset': return factoryReset();
@@ -1460,7 +1564,7 @@ root.addEventListener('keydown',e=>{const t=e.target;
   if(e.key!=='Enter')return;
   if(t.dataset.nact)act('addact');else if(t.dataset.w!==undefined||t.dataset.b)t.blur()});
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(ui.dp||ui.menu||ui.chart||ui.rep||ui.addAct||ui.body.form||ui.tab==='wiecej'))closeLayer()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(incOpen()||ui.dp||ui.menu||ui.chart||ui.rep||ui.addAct||ui.body.form||ui.tab==='wiecej'))closeLayer()});
 
 function exportJson(){
   const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
