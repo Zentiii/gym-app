@@ -147,8 +147,8 @@ const CW={
   bich:{czas:[1.2,.35,1.8,.35],kamera:[32,8,3.85,.90,.06],
     klatka(u,prev){
       const s=clamp(u/.6,0,1), obrot=s*s*(3-2*s); /* dłoń obraca się w pierwszej części ruchu */
-      return trzymaj(both({...GRIP,upper_arm:{horizontal:0,abduction:mix(9,7,u),flexion:mix(-2,16,u),rotation:mix(0,-4,u)},scapula:{elevation:mix(0,1,u)},
-        forearm:{flexion:mix(12,132,u)},radius:{supination:mix(-78,-6,obrot)},hand:{flexion:mix(0,6,u),deviation:0}}),[-1,.12,.1],obrot,prev)},
+      return trzymaj(both({...GRIP,upper_arm:{horizontal:0,abduction:mix(9,7,u),flexion:mix(-2,24,u),rotation:mix(0,-4,u)},scapula:{elevation:mix(0,1,u)},
+        forearm:{flexion:mix(12,119,u)},radius:{supination:mix(-78,-6,obrot)},hand:{flexion:mix(0,6,u),deviation:0}}),[-1,.12,.1],obrot,prev)},
     sprzet:HANTEL()},
 
   wznosyp:{czas:[1.3,.35,1.9,.35],kamera:[30,8,3.85,.90,.12],
@@ -307,11 +307,11 @@ function sztanga(c,u,prev,st,root,nogi,dot,x=.385,tor=1.7,pion=0){
   return {...chwyt(base,root,new V(-x,bar.y,bar.z),new V(-1,0,0),e,prev||[10,60,0,100,-150,0,0],[mix(5,88,u),mix(55,10,u),0,mix(100,12,u),-150,0,0]),bar:bar.toArray()}}
 const NOGI_P=(w0,c)=>{const L=noga(w0,[0,.583,1.1],[-.25,.085,.66],15,c.n); c.n=L.x; return L.ang}, RS=()=>biodro({root:{flexion:-60}},[0,.55,.19]), NOGI_S=(w0,c)=>{const L=noga(w0,RS(),[-.24,.085,.66],15,c.n); c.n=L.x; return L.ang};
 /* rozpiętki: dłoń po łuku wokół barku z kierunku d0 do d1; zg = stałe zgięcie łokcia, kciuk = dokąd wskazuje */
-function luk(base,root,u,d0,d1,kciuk,prev,wol,ro=.562,stoi,zg=20){
+function luk(base,root,u,d0,d1,kciuk,prev,wol,ro=.562,stoi,zg=20,wn){ /* wn: jak mocno trzymać nadgarstek w położeniu z wol */
   let w, sh=staw(base,root,'upper_arm_r',stoi); const a=v3(d0).normalize(), b=v3(d1).normalize(), q=new Q().slerp(new Q().setFromUnitVectors(a,b),u), d=a.clone().applyQuaternion(q), os_=new V().crossVectors(a,b).normalize(), tyl=d.clone().applyAxisAngle(os_,-90*rad);
   const k=v3(kciuk(u)), al=k.addScaledVector(d,-k.dot(d)).normalize().negate();
   for(let n=0;n<3;n++){ /* bark jedzie za ręką, więc środek łuku ustala się w kilku krokach */
-  const e=sh.clone().addScaledVector(d,.272*Math.cos(zg*.52*rad)).addScaledVector(tyl,.272*Math.sin(zg*.52*rad)); e.wy=12; e.reg=.02;
+  const e=sh.clone().addScaledVector(d,.272*Math.cos(zg*.52*rad)).addScaledVector(tyl,.272*Math.sin(zg*.52*rad)); e.wy=12; e.reg=.02; e.wn=wn;
   w=chwyt(base,root,sh.clone().addScaledVector(d,ro),al,e,w?w.x:prev,wol,stoi); sh=staw(w.ang,root,'upper_arm_r',stoi)}
   return w}
 /* postać w wykroku przy bramie: prawa stopa z przodu, lewa z tyłu na palcach */
@@ -364,13 +364,13 @@ Object.assign(CW,{
     klatka(u,prev){const w0=lezy(-60,0,u), root=RS(), base=both({...GRIP,...w0,...NOGI_S(w0,this)}); return luk(base,root,u,[-1,.10,.16],[.20,1,.10],()=>[0,.5,-.866],prev||[0,85,0,18,-80,0,0],[mix(0,105,u),mix(85,0,u),0,18,-80,0,0])},sprzet:()=>[...HANTEL(.05,.07),...LAWKA_SKOS()]},
   brama:{czas:[1.4,.4,2.1,.3],kamera:[22,8,5.75,1.08,.0],
     klatka(u,prev){const w0={pelvis:{flexion:12},spine_03:{flexion:3},neck_01:{flexion:-5},head:{flexion:-6},scapula:{protraction:mix(-10,12,u),elevation:mix(0,-4,u)}}, {root,base}=wykrok(this,w0);
-      return {...luk(base,root,u,[-1,.0,.12],[.13,-.74,.62],t=>[mix(.1,.2,t),mix(.48,.6,t),mix(.86,.78,t)],prev||[55,70,-20,10,-85,-10,-13],[mix(55,45,u),mix(75,0,u),-20,10,-85,-10,-13]),bar:[0,0,0],stos:.30*u}},sprzet:()=>[{r:.0135,a:-.074,b:.074,m:'guma',z:'rece'},...BRAMA(1.98)]},
+      return {...luk(base,root,u,[-1,.0,.12],[.13,-.74,.62],t=>[mix(.1,.2,t),mix(.48,.6,t),mix(.86,.78,t)],prev||[55,70,-20,10,-85,-10,-13],[mix(55,45,u),mix(75,0,u),-20,10,-85,mix(-10,-35,u),-13],.572,undefined,20,.3),bar:[0,0,0],stos:.30*u}},sprzet:()=>[{r:.0135,a:-.074,b:.074,m:'guma',z:'rece'},...BRAMA(1.98)]},
   bramad:{czas:[1.4,.4,2.1,.3],kamera:[22,8,5.75,1.08,.0],
     klatka(u,prev){const w0={pelvis:{flexion:4},scapula:{protraction:mix(-10,12,u),elevation:mix(-3,3,u)}}, {root,base}=wykrok(this,w0);
       return {...luk(base,root,u,[-.62,-.78,.04],[.115,.25,.92],t=>[-.8,mix(.6,.55,t),mix(.3,0,t)],prev||[0,30,0,18,-60,0,0],[mix(0,105,u),mix(30,0,u),0,18,-60,0,0]),bar:[0,0,0],stos:.30*u}},sprzet:()=>[{r:.0135,a:-.074,b:.074,m:'guma',z:'rece'},...BRAMA(.16)]},
   bramas:{czas:[1.4,.4,2.1,.3],kamera:[22,8,5.75,1.08,.0],
     klatka(u,prev){const w0={pelvis:{flexion:4},scapula:{protraction:mix(-12,12,u),elevation:mix(-1,-2,u)}}, {root,base}=wykrok(this,w0);
-      return {...luk(base,root,u,[-1,-.06,.05],[.13,-.14,.95],()=>[-.09,.98,.17],prev||[0,85,0,18,-80,0,0],[mix(0,85,u),mix(85,0,u),0,18,-80,0,0]),bar:[0,0,0],stos:.30*u}},sprzet:()=>[{r:.0135,a:-.074,b:.074,m:'guma',z:'rece'},...BRAMA(1.28)]},
+      return {...luk(base,root,u,[-1,-.06,.05],[.13,-.14,.95],()=>[-.09,.98,.17],prev||[0,85,0,18,-80,0,0],[mix(0,85,u),mix(85,0,u),0,18,-80,mix(0,-20,u),0],.568,undefined,20,.15),bar:[0,0,0],stos:.30*u}},sprzet:()=>[{r:.0135,a:-.074,b:.074,m:'guma',z:'rece'},...BRAMA(1.28)]},
   pompki:{czas:[1.1,.3,1.7,.3],kamera:[48,9,4.1,.24,-.12],klatka(u,prev){return pompka(u,prev,.006,1.6,16.4,.05,-7)},sprzet:[]},
   pompkin:{czas:[1.1,.3,1.7,.3],kamera:[50,10,4.4,.33,-.18],klatka(u,prev){return pompka(u,prev,.444,-15.2,-3.3,-.03,-10)},sprzet:()=>[{size:[1.0,.075,.30],at:[0,.39,-.86],m:'skaj',zaokr:.03},{size:[.9,.06,.07],at:[0,.325,-.86],m:'rama'},...[-.38,.38].flatMap(x=>[{size:[.06,.30,.06],at:[x,.165,-.86],m:'rama'},{size:[.07,.045,.40],at:[x,.0225,-.86],m:'rama'}])]},
   dipkl:{czas:[1.3,.35,2.0,.3],kamera:[38,6,4.75,1.02,-.02],
@@ -410,9 +410,9 @@ const siad=(u,l0,l1)=>{const lean=mix(l0,l1,u), base=both({...GRIP,pelvis:{flexi
 const WYCIAG_G=(zaczep=0)=>spr('drazek').filter(p=>p.z!=='drazek').map(p=>p.z==='linka'?{...p,b:[0,zaczep,0]}:p);
 /* ---- drążek do podciągania ---- */
 const PDR=2.25, ZDR=.10, RAMA_DR=[{r:.016,a:[-.68,PDR,ZDR],b:[.68,PDR,ZDR],m:'stal'},...[-1,1].flatMap(s=>[{size:[.07,PDR+.06,.07],at:[s*.70,(PDR+.06)/2,ZDR],m:'rama'},{size:[.07,.05,1.1],at:[s*.70,.025,ZDR],m:'rama'},{r:.02,a:[s*.70,.05,ZDR-.48],b:[s*.70,.72,ZDR-.02],m:'rama'}]),{size:[1.4,.05,.06],at:[0,.025,ZDR+.5],m:'rama'}];
-function zwis(u,prev,x,al,e1,sup,tyl=.02){
+function zwis(u,prev,x,al,e1,sup,tyl=.02,przed=.165){ /* przed: jak daleko przed barkami jest drążek na górze */
   const w0={root:{flexion:mix(-2,-13,u)},spine_04:{flexion:mix(0,-4,u)},spine_05:{flexion:mix(0,-4,u)},neck_01:{flexion:mix(-6,-3,u)},head:{flexion:mix(-8,-5,u)},scapula:{elevation:mix(9,-7,u),protraction:mix(4,-12,u)},thigh:{flexion:mix(8,6,u),abduction:1},shin:{flexion:mix(14,22,u)},foot:{dorsiflexion:-34}};
-  const b=both({...GRIP,...w0}), s=bark(b,[0,0,0],mix(150,40,u),30), g=zasieg(bark(b,[0,0,0]),x,.02,.566), sh=new V(s.x,PDR-mix(g,.045,u),ZDR-mix(tyl,.165,u));
+  const b=both({...GRIP,...w0}), s=bark(b,[0,0,0],mix(150,40,u),30), g=zasieg(bark(b,[0,0,0]),x,.02,.566), sh=new V(s.x,PDR-mix(g,.045,u),ZDR-mix(tyl,przed,u));
   const e=reg(new V(mix((x+s.x)/2-.01,e1[0],u),mix(PDR-g/2,PDR+e1[1],u),mix(sh.z+.02,ZDR+e1[2],u)),{wy:9,reg:sup?undefined:.08}), w=[mix(130,30,u),mix(45,40,u),sup?0:12,mix(15,130,u),sup||-6,0,0];
   return wBarku(3,[0,sh.y-s.y,sh.z-s.z],sh,(root,x0)=>chwyt(b,root,new V(x,PDR,ZDR),al,e,x0||prev||[130,40,-20,20,sup,0,0],w))}
 /* ---- wiosła w opadzie ---- */
@@ -457,7 +457,7 @@ Object.assign(CW,{
 
   /* ---- podciąganie ---- */
   podcn:{czas:[1.4,.4,2.1,.3],kamera:[150,4,5.6,1.28,.06],klatka(u,prev){return zwis(u,prev,-.37,new V(-1,0,0),[-.43,-.255,-.10],-150)},sprzet:RAMA_DR},
-  podcp:{czas:[1.4,.4,2.1,.3],kamera:[150,4,5.6,1.28,.06],klatka(u,prev){return zwis(u,prev,-.225,new V(1,0,0),[-.265,-.27,-.09],0,.07)},sprzet:RAMA_DR},
+  podcp:{czas:[1.4,.4,2.1,.3],kamera:[150,4,5.6,1.28,.06],klatka(u,prev){return zwis(u,prev,-.225,new V(1,0,0),[-.265,-.27,-.09],0,.07,.183)},sprzet:RAMA_DR},
   wioslon:{czas:[1.2,.4,1.8,.3],kamera:[122,4,4.6,.52,.0],
     klatka(u,prev){const pz=(k,u)=>{const w0={root:{flexion:k-90},scapula:{protraction:mix(12,-16,u)},neck_01:{flexion:mix(2,-2,u)},head:{flexion:mix(4,-2,u)},shin:{flexion:2},foot:{dorsiflexion:-8}}, b=both({...GRIP,...w0}), a=staw(b,[0,0,0],'foot_r'); return [b,[0,.072-a.y,.86-a.z]]};
       const K1=28, [,r1]=pz(K1,1), B=new V(...obroc(K1-90,r1,[0,1.335,.146])); if(!u){let lo=2,hi=K1; for(let i=0;i<40;i++){const m=(lo+hi)/2, [b,r]=pz(m,0), s=staw(b,r,'upper_arm_r'); s.distanceTo(new V(-.325,B.y,B.z))>.551?lo=m:hi=m} this.k0=hi; if(process.env.DBG)console.log('kąt ciała na dole',hi.toFixed(1),'gryf',B.y.toFixed(2),B.z.toFixed(2))}
@@ -468,7 +468,7 @@ Object.assign(CW,{
 });
 
 /* ławka przodem (pozycja jak w vraise, inny kąt): st = pochylenie tułowia od pionu */
-const LAWKA_PRZOD=(st,r,dl=.62)=>{const p=(y,z)=>obroc(st,r,[0,y,z]), a=p(1.26,.25), b=p(.98,.25); return [{size:[.27,dl,.075],at:p(1.15,.172),obrot:[st,0,0],m:'skaj',zaokr:.03},{size:[.07,dl-.1,.05],at:p(1.15,.232),obrot:[st,0,0],m:'rama'},{r:.024,a,b:[0,.05,a[2]+.02],m:'rama'},{r:.024,a:b,b:[0,.05,b[2]-.10],m:'rama'},
+const LAWKA_PRZOD=(st,r,dl=.62,sr=1.15)=>{const p=(y,z)=>obroc(st,r,[0,y,z]), a=p(1.26,.25), b=p(.98,.25); return [{size:[.27,dl,.075],at:p(sr,.172),obrot:[st,0,0],m:'skaj',zaokr:.03},{size:[.07,dl-.1,.05],at:p(sr,.232),obrot:[st,0,0],m:'rama'},{r:.024,a,b:[0,.05,a[2]+.02],m:'rama'},{r:.024,a:b,b:[0,.05,b[2]-.10],m:'rama'},
   {size:[.05,.045,a[2]-b[2]+.36],at:[0,.03,(a[2]+b[2])/2-.04],m:'rama'},{size:[.42,.045,.07],at:[0,.0225,a[2]+.12],m:'rama'},{size:[.36,.045,.07],at:[0,.0225,b[2]-.20],m:'rama'}]};
 const PLYTA=R=>[{r:R,f:.007,a:[0,0,0],b:[0,0,.035],m:'guma'}];
 Object.assign(CW,{
@@ -485,21 +485,21 @@ Object.assign(CW,{
       let base=both({...GRIP,...w0}); for(const [k,a] of Object.entries(P.ang))base[k+'_r']=a; for(const k in OTWARTA)base[k+'_l']=pompka.p[k]||OTWARTA[k];
       Object.assign(base,{thigh_l:{flexion:T+3,abduction:0,rotation:0},shin_l:{flexion:91},foot_l:{dorsiflexion:-42},scapula_r:{protraction:mix(16,-16,u),elevation:mix(4,-3,u)},scapula_l:{protraction:4,elevation:0}});
       const sh=staw(base,root,'upper_arm_r'), sl=staw(base,root,'upper_arm_l'); if(!u)this.y0=sh.y-zasieg(sh,-.375,.01,.572);
-      const el=new V(-.375,sh.y+.045,sh.z-.225), h=new V(-.375,mix(this.y0,el.y-.295,u),mix(sh.z+.005,el.z+.02,Math.pow(u,1.15))), e=reg(new V(mix((sh.x-.375)/2,-.385,u),mix((sh.y+this.y0)/2,el.y,u),mix(sh.z-.01,el.z,u)),{wy:9,reg:.05});
+      const el=new V(-.395,sh.y+.045,sh.z-.225), h=new V(-.40,mix(this.y0,el.y-.295,u),mix(sh.z+.005,el.z+.02,Math.pow(u,1.15))), e=reg(new V(mix((sh.x-.375)/2,-.385,u),mix((sh.y+this.y0)/2,el.y,u),mix(sh.z-.01,el.z,u)),{wy:9,reg:.05});
       let p=chwyt(base,root,h,new V(0,0,-1),e,prev||[75,5,0,12,-80,0,0],[mix(75,-20,u),mix(5,15,u),0,mix(12,85,u),-80,0,0]);
       const B=.4275, le=reg(new V(sl.x+.03,(sl.y+B)/2+.03,sl.z-.03),{wy:9,podloga:[B+.030,B+.042],palce:new V(-.08,0,1)}); p=lewa(p,base,root,new V(sl.x-.03,B+.018,sl.z+.05),new V(1,0,0),le,this.l||[80,5,0,15,-150,-80,0],[80,5,0,15,-150,-80,0]); this.l=p.lx; return p},
-    sprzet:()=>[...HANTEL(.06,.09).map(p=>({...p,strona:'r'})),...LAWKA().map(p=>{const q={...p}; q.at=[p.at[0],p.at[1],p.at[2]-.02]; return q})]},
+    sprzet:()=>[...HANTEL(.06,.08).map(p=>({...p,strona:'r'})),...LAWKA().map(p=>{const q={...p}; q.at=[p.at[0],p.at[1],p.at[2]-.02]; return q})]},
   wioslohl:{czas:[1.2,.4,1.8,.3],kamera:[142,20,4.0,.66,.10],
     klatka(u,prev){
-      const st=52, w0={root:{flexion:st},scapula:{protraction:mix(16,-18,u),elevation:mix(2,-4,u)},neck_01:{flexion:-7},head:{flexion:-8}}, root=biodro({root:{flexion:st}},[0,.78,-.17]), L=noga(w0,root,[-.15,.085,-.47],9,this.n); this.n=L.x; const base=both({...GRIP,...w0,...L.ang}), sh=staw(base,root,'upper_arm_r'); if(!u)this.y0=sh.y-zasieg(sh,-.265,.0,.572);
+      const st=52, w0={root:{flexion:st},scapula:{protraction:mix(16,-18,u),elevation:mix(2,-4,u)},neck_01:{flexion:-7},head:{flexion:-8}}, root=biodro({root:{flexion:st}},[0,.78,-.17]), L=noga(w0,root,[-.15,.136,-.52],9,this.n,-.02,22); this.n=L.x; const base=both({...GRIP,...w0,...L.ang,toes:{extension:22}}), sh=staw(base,root,'upper_arm_r'); if(!u)this.y0=sh.y-zasieg(sh,-.265,.0,.572);
       const el=new V(-.375,sh.y-.035,sh.z-.215), h=new V(mix(-.265,-.335,u),mix(this.y0,el.y-.293,u),mix(sh.z,el.z+.03,Math.pow(u,1.15))), e=reg(new V(mix((sh.x-.27)/2-.01,el.x,u),mix((sh.y+this.y0)/2,el.y,u),mix(sh.z-.005,el.z,u)),{wy:9,reg:.05});
       return chwyt(base,root,h,new V(mix(-.25,-.12,u),0,-1).normalize(),e,prev||[55,5,0,12,-90,0,0],[mix(55,-20,u),mix(5,25,u),0,mix(12,85,u),-85,0,0])},
-    sprzet:()=>[...HANTEL(.05,.075),...LAWKA_PRZOD(52,biodro({root:{flexion:52}},[0,.78,-.17]))]},
+    sprzet:()=>[...HANTEL(.05,.075),...LAWKA_PRZOD(52,biodro({root:{flexion:52}},[0,.78,-.17]),.50,1.18)]},
   wioslog:{czas:[1.2,.35,1.8,.3],kamera:[126,20,4.3,.72,.06],klatka(u,prev){return wioslo_szt(this,u,prev,{th:50,hy:.80,zs:.145,zb:.138,x:.34,ex:.43,ez:-.03,dot:[1.13,.130]})},sprzet:()=>SZTANGA(.19)},
   wiosloi:{czas:[1.2,.35,1.8,.3],kamera:[126,20,4.3,.76,.04],klatka(u,prev){return wioslo_szt(this,u,prev,{th:44,hy:.81,zs:.135,zb:.138,x:.235,ex:.285,ez:-.09,dot:[1.07,.130],pod:1})},sprzet:()=>SZTANGA(.19)},
   wiosloa:{czas:[1.2,.35,1.8,.3],kamera:[126,20,4.95,.62,-.36],
     klatka(u,prev){const {base,root,sh}=opad(this,u,{th:47,hy:.79,zs:.16,st:.215,palce:14}), R=1.50, P=[0,.05,-1.26], X=-.078; if(!u){let y=sh.y-.5; for(let i=0;i<20;i++){const z=P[2]+Math.sqrt(R*R-(y-P[1])**2); y=sh.y-zasieg(sh,X,z-sh.z,.572)} this.y0=y}
-      const D=obroc(47,root,[0,1.12,.128+.068]); if(!u){let b=.7; for(let i=0;i<20;i++){const z=P[2]+Math.sqrt(R*R-(b-P[1])**2), k=staw({root:{flexion:47}},root,'spine_04'); b=D[1]+(z-D[2])*Math.tan(43*rad)} this.y1=b; if(process.env.DBG)console.log('uchwyt od',this.y0.toFixed(2),'do',b.toFixed(2))}
+      const D=obroc(47,root,[0,1.12,.128+.088]); if(!u){let b=.7; for(let i=0;i<20;i++){const z=P[2]+Math.sqrt(R*R-(b-P[1])**2), k=staw({root:{flexion:47}},root,'spine_04'); b=D[1]+(z-D[2])*Math.tan(43*rad)} this.y1=b; if(process.env.DBG)console.log('uchwyt od',this.y0.toFixed(2),'do',b.toFixed(2))}
       const y=mix(this.y0,this.y1,u), a=Math.asin((y-P[1])/R), h=new V(X,y,P[2]+R*Math.cos(a)), e=reg(new V(mix((X+sh.x)/2-.02,-.255,u),mix((sh.y+this.y0)/2,this.y1+.235,u),mix((h.z+sh.z)/2,h.z-.10,u)),{wy:9});
       return {...chwyt(base,root,h,new V(0,-Math.sin(a),-Math.cos(a)),e,prev||[45,-5,0,12,-80,0,0],[mix(45,-30,u),mix(-5,12,u),0,mix(12,90,u),-80,0,0]),bar:[0,0,0],ram:[...P,...os([1,0,0],-a/rad)]}},
     sprzet:()=>[{r:.014,a:[0,0,.05],b:[0,0,1.66],m:'stal'},{r:.0235,a:[0,0,1.64],b:[0,0,1.98],m:'stal'},{r:.125,f:.007,a:[0,0,1.70],b:[0,0,1.735],m:'guma'},{r:.125,f:.007,a:[0,0,1.738],b:[0,0,1.773],m:'guma'},{r:.09,f:.007,a:[0,0,1.776],b:[0,0,1.803],m:'guma'},{r:.03,f:.005,a:[0,0,0],b:[0,0,.14],m:'rama'},
@@ -540,7 +540,7 @@ Object.assign(CW,{
     sprzet:()=>SZTANGA(.225,.60,.80)},
   prostl:{czas:[1.5,.4,2.1,.3],kamera:[112,10,4.6,.78,.02],
     klatka(u){const f=mix(74,0,u), w0={root:{flexion:45+f},spine_03:{flexion:mix(2,0,u)},spine_04:{flexion:mix(2,0,u)},neck_01:{flexion:mix(2,-3,u)},head:{flexion:mix(2,-3,u)},thigh:{flexion:f,abduction:0},shin:{flexion:3},foot:{dorsiflexion:2}}; return {root:biodro({root:{flexion:45+f}},[0,.86,0]),ang:{...both(w0),...KRZYZ()}}},
-    sprzet:()=>{const r=biodro({root:{flexion:45}},[0,.86,0]), p=(y,z,x=0)=>obroc(45,r,[x,y,z]); return [...[-1,1].map(s=>({size:[.17,.25,.085],at:p(.715,.150,s*.105),obrot:[45,0,0],m:'skaj',zaokr:.035})),{size:[.34,.12,.04],at:p(.715,.21),obrot:[45,0,0],m:'rama'},{size:[.06,.89,.06],at:p(.425,.235),obrot:[45,0,0],m:'rama'},{size:[.42,.03,.32],at:p(-.018,.045),obrot:[45,0,0],m:'guma'},
+    sprzet:()=>{const r=biodro({root:{flexion:45}},[0,.86,0]), p=(y,z,x=0)=>obroc(45,r,[x,y,z]); return [...[-1,1].map(s=>({size:[.17,.25,.085],at:p(.715,.150,s*.105),obrot:[45,0,0],m:'skaj',zaokr:.035})),{size:[.34,.12,.04],at:p(.715,.21),obrot:[45,0,0],m:'rama'},{size:[.06,.75,.06],at:p(.355,.235),obrot:[45,0,0],m:'rama'},{size:[.42,.03,.32],at:p(-.018,.045),obrot:[45,0,0],m:'guma'},
       {r:.045,f:.01,a:p(.20,-.150,-.24),b:p(.20,-.150,.24),m:'skaj'},...[-1,1].map(s=>({r:.014,a:p(.20,-.150,s*.235),b:p(.20,.235,s*.235),m:'stal'})),{r:.018,a:p(.20,.235,-.24),b:p(.20,.235,.24),m:'stal'},{size:[.06,.045,1.25],at:[0,.03,-.10],m:'rama'},{size:[.50,.045,.07],at:[0,.0225,.50],m:'rama'},{size:[.50,.045,.07],at:[0,.0225,-.70],m:'rama'},{r:.026,a:p(.60,.24),b:[0,.05,.44],m:'rama'}]}},
   prostm:{czas:[1.5,.4,2.1,.3],kamera:[116,12,4.3,.80,-.18],
     klatka(u){const f=mix(30,-24,u), w0={pelvis:{flexion:f},spine_03:{flexion:mix(3,-2,u)},spine_04:{flexion:mix(3,-2,u)},neck_01:{flexion:mix(-3,3,u)},head:{flexion:mix(-3,3,u)}}, root=biodro(w0,[0,.55,0]), L=noga(w0,root,[-.13,.215,.46],8,this.n||[90,5,5,60,0,0],-.01,-18); this.n=L.x; return {root,ang:{...both({...w0,...L.ang}),...KRZYZ()},bar:[0,0,0],stos:.22*u,ram:[0,.55,0,...os([1,0,0],f)]}},
