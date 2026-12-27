@@ -401,14 +401,29 @@ ol.steps{list-style:none}
 .setupnote{background:var(--card);box-shadow:var(--edge);border-radius:20px;padding:16px;font-size:16px;line-height:1.5;color:#D1D1D6}
 .setupnote>b{display:block;font-size:18px;color:var(--text);margin-bottom:4px} .setupnote .btn{margin-top:14px}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
+/* --- ekran ładowania: pierwszy raz i po większej aktualizacji --- */
+#load{position:fixed;inset:0;z-index:90;background:#000;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 32px calc(20px + env(safe-area-inset-bottom));touch-action:none;user-select:none;-webkit-user-select:none}
+#load[hidden]{display:none}
+#load .logo{flex:1;display:flex;align-items:center} #load .logo svg{width:136px;height:136px;filter:drop-shadow(0 0 44px rgba(255,138,61,.34))}
+#load .ld{width:100%;max-width:340px}
+#load .bar{height:5px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden} #load .bar i{display:block;height:100%;border-radius:99px;background:var(--text);transform:translateX(-100%);transition:transform .25s linear}
+#load .lt{display:flex;justify-content:space-between;gap:12px;margin-top:14px;font-size:13px;font-weight:500;color:var(--dim);font-variant-numeric:tabular-nums}
+#load button{display:block;margin:14px auto 0;min-height:44px;padding:0 24px;background:none;border:0;color:var(--dim);font-size:15px;font-weight:600;cursor:pointer} #load button:active{opacity:.6}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important} .dots i{animation-name:dotsfade}}
 </style>
 </head>
 <body>
 <div id="root"></div>
 <div id="toast" role="status" aria-live="polite" style="display:none"></div>
+<div id="load" hidden>
+  <div class="logo"><svg viewBox="80 120 352 272" aria-hidden="true"><g fill="#FF8A3D"><rect x="96" y="176" width="44" height="160" rx="16"/><rect x="148" y="136" width="52" height="240" rx="18"/><rect x="312" y="136" width="52" height="240" rx="18"/><rect x="372" y="176" width="44" height="160" rx="16"/><rect x="180" y="236" width="152" height="40"/></g></svg></div>
+  <div class="ld"><div class="bar" role="progressbar" aria-label="Pobieranie" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <div class="lt"><span class="t"></span><span class="n"></span></div>
+    <button type="button">Pomiń</button></div>
+</div>
 
 <script src="biblioteka.js"></script>
+<script src="model/pliki.js"></script>
 <script>
 /* ================= stałe i helpery ================= */
 const KEY='silka:v1', SYNCKEY='silka:sync', DRAFTKEY='silka:drafts', SEENKEY='silka:seen', PICKEY='silka:obrazki';
@@ -815,11 +830,12 @@ const m3={mod:null,id:null,on:!RM.matches,err:false,t:0};
 const m3Box=id=>`<div class="m3d" data-m3="${id}"><div class="st" role="status"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>Wczytuję model</div>
   <button class="play" data-act="m3play" aria-label="${m3.on?'Zatrzymaj ruch':'Odtwórz ruch'}" hidden>${ic(m3.on?'pause':'play',20)}</button></div>`;
 /* Ustawienie tego telefonu (nie idzie do chmury): zwykłe obrazki początku i końca ruchu zamiast modelu, wtedy nic z 3D się nie wczytuje. */
-const pics=()=>localStorage.getItem(PICKEY)==='1', picUrl=(id,n)=>`model/obraz_${id}_${n}.webp`;
+const pics=()=>localStorage.getItem(PICKEY)==='1', picUrl=(id,n)=>modelUrl(`obraz_${id}_${n}.webp`);
 const picBox=x=>`<div class="moves pics">${[['start','Start'],['koniec','Koniec']].map(([n,t])=>`<figure><button data-act="zoom:${n}" aria-label="Powiększ: ${t.toLowerCase()} ruchu"><img src="${picUrl(x.id,n)}" alt="" width="600" height="800">${ic('expand',14)}</button><figcaption>${t}</figcaption></figure>`).join('')}</div>`;
 function togglePics(){
   const on=!pics(); try{on?localStorage.setItem(PICKEY,'1'):localStorage.removeItem(PICKEY)}catch(e){return toast('Nie udało się zapisać ustawienia','err')}
   if(on)RUCHY.forEach(id=>['start','koniec'].forEach(n=>fetch(picUrl(id,n)).catch(()=>{}))); /* małe pliki, od razu na zapas bez sieci */
+  else modelLoad(true);
   const b=document.querySelector('[data-act="pics"]'); if(b){b.setAttribute('aria-checked',!on);b.querySelector('.setval').textContent=on?'obrazki':''}
 }
 /* ---------- obrazek na cały ekran ----------
@@ -868,6 +884,71 @@ function zoomClose(){
   leave(done,[anim(z.pic,[{transform:getComputedStyle(z.pic).transform},{transform:zoomFrom(z.n)}],{...OUT,easing:'cubic-bezier(.3,0,.2,1)'}),anim(el.querySelector('.bg'),[{opacity:1},{opacity:0}],OUT)]);
 }
 window.addEventListener('resize',()=>{if(zoom){zoomFit();zoomDraw()}});
+/* ================= pobieranie plików modelu i ekran ładowania =================
+   PLIKI (model/pliki.js) to skrót i rozmiar każdego pliku. Skrót jest w adresie (?h=…), więc zapisany plik nigdy się nie starzeje,
+   a po aktualizacji pobiera się tylko to, co się zmieniło. GOTKEY pamięta, co ten telefon już ma, żeby bez czekania wiedzieć, czy pokazać ekran. */
+const MODELCACHE='silka-model', GOTKEY='silka:pobrane', LOADMIN=1e6;
+const MBASE=['three.min.js','postac.bin','kolor.webp','rzezba.webp','cienie.webp','miesnie.bin','miesnie.json','ruchy.json','kor.json'];
+const modelUrl=f=>'model/'+f+(PLIKI[f]?'?h='+PLIKI[f][0]:'');
+const modelMB=n=>(n/1e6).toLocaleString('pl-PL',{minimumFractionDigits:1,maximumFractionDigits:1});
+const modelCache=()=>window.caches?caches.open(MODELCACHE).catch(()=>null):Promise.resolve(null);
+let got={}; try{got=JSON.parse(localStorage.getItem(GOTKEY))||{}}catch(e){}
+const inflight={};
+/* Plik z pamięci telefonu albo z sieci. Do pamięci trafia tylko wtedy, gdy zgadza się skrót (tuż po publikacji serwer potrafi podać jeszcze stary). */
+function modelBlob(f,step){
+  return inflight[f]=inflight[f]||(async()=>{
+    const u=modelUrl(f), c=await modelCache(), hit=c&&await c.match(u); let ok=!!hit, b;
+    if(hit)b=await hit.blob();
+    else{
+      const r=await fetch(u,{cache:'reload'}); if(!r.ok)throw Error(f+' '+r.status);
+      const rd=r.body.getReader(), parts=[]; let n=0;
+      for(;;){const x=await rd.read(); if(x.done)break; parts.push(x.value); n+=x.value.length; if(step)step(n)}
+      b=new Blob(parts,{type:r.headers.get('content-type')||''});
+      if(c&&PLIKI[f]&&crypto.subtle){
+        const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await b.arrayBuffer())).slice(0,4)].map(x=>x.toString(16).padStart(2,'0')).join('');
+        if(h===PLIKI[f][0])try{await c.put(u,new Response(b,{headers:{'content-type':b.type}}));ok=true}catch(e){} /* brak miejsca: plik działa, tylko się nie zapisze */
+      }
+    }
+    if(ok&&PLIKI[f]&&got[f]!==PLIKI[f][0]){got[f]=PLIKI[f][0]; try{localStorage.setItem(GOTKEY,JSON.stringify(got))}catch(e){}}
+    return b;
+  })().finally(()=>{delete inflight[f]});
+}
+window.modelPlik=f=>modelBlob(f).then(b=>new Response(b));
+/* Co ma być w telefonie od razu: podstawa modelu i ćwiczenia z planu. Reszta biblioteki (ponad 70 MB) pobiera się przy pierwszym otwarciu ćwiczenia. */
+function modelNeed(){
+  const plan=[...new Set(S.days.flatMap(d=>d.slots.map(s=>s.cur)))].filter(id=>RUCHY.has(id));
+  return (pics()?plan.flatMap(id=>[`obraz_${id}_start.webp`,`obraz_${id}_koniec.webp`]):[...MBASE,...plan.map(id=>`zg_${id}.bin`)]).filter(f=>PLIKI[f]);
+}
+/* Wołane przy starcie. Dużo brakuje: ekran z logo i postępem; mało albo quiet: po cichu. Bez internetu nic, aplikacja działa bez modeli. */
+function modelLoad(quiet){
+  const miss=modelNeed().filter(f=>got[f]!==PLIKI[f][0]), size=f=>PLIKI[f][2]||PLIKI[f][1], sum=miss.reduce((s,f)=>s+size(f),0);
+  if(!miss.length||navigator.onLine===false)return;
+  const el=document.getElementById('load'), app=document.getElementById('root'), show=!quiet&&sum>=LOADMIN, t0=Date.now(), done={};
+  let last=t0, watch=null, open=show;
+  const paint=()=>{if(!open)return; const n=Math.min(sum,miss.reduce((s,f)=>s+(done[f]||0),0)), p=Math.floor(n/sum*100);
+    el.querySelector('.bar i').style.transform=`translateX(${n/sum*100-100}%)`; el.querySelector('.bar').setAttribute('aria-valuenow',p);
+    el.querySelector('.n').textContent=`${modelMB(n)} z ${modelMB(sum)} MB`};
+  const close=msg=>{if(!open)return; open=false; clearInterval(watch); app.inert=false;
+    const end=()=>{el.hidden=true; if(msg)toast(msg)};
+    if(RM.matches)return end();
+    anim(el.querySelector('.logo'),[{transform:'none'},{transform:'scale(1.18)'}],{duration:320,easing:'cubic-bezier(.4,0,.7,.2)',fill:'forwards'});
+    const a=anim(el,[{opacity:1},{opacity:0}],{duration:320,easing:'ease-in',fill:'forwards'}); if(a)a.finished.then(end,end);else end()};
+  if(show){
+    el.querySelector('.t').textContent=(Object.keys(got).length?'Aktualizuję':'Pobieram')+(pics()?' obrazki ćwiczeń':' modele 3D');
+    el.querySelector('button').onclick=()=>close(); /* pobieranie leci dalej w tle */
+    el.hidden=false; app.inert=true; paint(); if(!RM.matches)anim(el.querySelector('.logo svg'),[{transform:'scale(.8)',opacity:0},{transform:'none',opacity:1}],SP.toast);
+    watch=setInterval(()=>{if(Date.now()-last>15e3)close('Modele pobiorą się później')},1000);
+  }
+  const one=async f=>{for(let i=0;;i++)try{await modelBlob(f,n=>{last=Date.now(); done[f]=Math.min(1,n/PLIKI[f][1])*size(f); paint()}); done[f]=size(f); last=Date.now(); return paint()}
+    catch(e){done[f]=0; if(i)throw e; await new Promise(r=>setTimeout(r,800))}};
+  const q=[...miss], work=async()=>{while(q.length)await one(q.shift())};
+  Promise.all([work(),work(),work(),work()]).then(async()=>{
+    setTimeout(()=>close(),Math.max(250,700-(Date.now()-t0)));
+    const c=await modelCache(); if(!c)return; /* sprzątanie: poprzednie wersje plików */
+    for(const r of await c.keys()){const u=new URL(r.url), f=u.pathname.split('/').pop(); if(!PLIKI[f]||u.search!=='?h='+PLIKI[f][0])c.delete(r)}
+  }).catch(e=>{console.warn('Pobieranie modelu:',e); close('Modele pobiorą się później')});
+}
+
 /* Po każdym przerysowaniu: włóż model do okienka albo go zatrzymaj, gdy okienka nie ma.
    Pierwsze wczytanie czeka, aż okienko wjedzie, żeby nie szarpało. */
 function m3Sync(){
@@ -1809,6 +1890,7 @@ S=loadLocal();
 loadDrafts();
 ui.syncState=syncUrl()?(navigator.onLine===false?'offline':'busy'):'off';
 render();
+modelLoad();
 if(syncUrl())pull();
 /* Trening jest zawsze na dziś: po powrocie do aplikacji następnego dnia zaczyna się nowy. */
 function rollDay(){const t=todayISO(); if(ui.date===t)return; ui.date=t; ui.day=null; ui.open=null; ui.undo={}; ui.cal=t.slice(0,7); ui.calSel=t; render()}

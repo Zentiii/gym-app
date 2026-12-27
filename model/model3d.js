@@ -3,10 +3,11 @@
    Pliki (.bin = gzip, rozpakowuje przeglądarka): postac.bin (model glb), kolor/rzezba/cienie.webp, miesnie.bin + miesnie.json (pole każdego
    mięśnia: 0 na brzegu, 1 w środku), ruchy.json (kąty stawów), zg_<id>.bin + kor.json (poprawki zginania skóry, osobno na ćwiczenie).
    Wszystkie generowane, źródła w zrodlo/warsztat. */
-import * as T from './three.min.js';
+import * as T from './three.min.js?h=80ebc39c';
 
 const url=f=>new URL(f,import.meta.url), RAD=Math.PI/180, mix=(a,b,t)=>a+(b-a)*t;
-async function pobierz(f){const r=await fetch(url(f)); if(!r.ok)throw Error(f+' '+r.status); return r}
+/* pliki daje aplikacja (modelPlik w index.html: z pamięci telefonu albo z sieci) */
+const pobierz=f=>window.modelPlik?modelPlik(f):fetch(url(f)).then(r=>{if(!r.ok)throw Error(f+' '+r.status); return r});
 const json=f=>pobierz(f).then(r=>r.json()), gz=async f=>new Response((await pobierz(f)).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 
 /* Które pole świeci: środek pleców to jedna plama z dolnym czworobocznym, a boczny i przedni bark razem dają jedną poświatę.
@@ -30,7 +31,7 @@ function scena(){
   return scP;
 }
 async function zbuduj(){
-  const tl=new T.TextureLoader(), tex=(f,kolor)=>tl.loadAsync(url(f).href).then(x=>{x.flipY=false;x.colorSpace=kolor?T.SRGBColorSpace:T.NoColorSpace;x.anisotropy=8;return x});
+  const tl=new T.TextureLoader(), tex=async(f,kolor)=>{const u=URL.createObjectURL(await (await pobierz(f)).blob()); return tl.loadAsync(u).finally(()=>URL.revokeObjectURL(u)).then(x=>{x.flipY=false;x.colorSpace=kolor?T.SRGBColorSpace:T.NoColorSpace;x.anisotropy=8;return x})};
   const [glb,ruchy,MN,mb,LK,tk,tn,ta]=await Promise.all([gz('postac.bin'),json('ruchy.json'),json('miesnie.json'),gz('miesnie.bin'),json('kor.json'),tex('kolor.webp',1),tex('rzezba.webp'),tex('cienie.webp')]);
   const r=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'}); r.setPixelRatio(Math.min(2,devicePixelRatio||1)); r.setClearColor(0,1);
   r.toneMapping=T.AgXToneMapping; r.toneMappingExposure=.74; r.shadowMap.enabled=true; r.shadowMap.type=T.VSMShadowMap; r.autoClear=false;

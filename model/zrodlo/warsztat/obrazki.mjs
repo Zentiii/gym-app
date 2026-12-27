@@ -1,6 +1,6 @@
 /* Zwykłe obrazki zamiast modelu 3D (Ustawienia → Model 3D wyłączony): początek i koniec ruchu, wycięte z tej samej postaci.
    Robi model/obraz_<id>_start.webp i model/obraz_<id>_koniec.webp dla każdego ćwiczenia z ruchy.json.
-   Potrzebny playwright-core, Chrome i działająca aplikacja: node obrazki.mjs [http://localhost:8765/] [id,id,…] (bez listy robi wszystkie). Po podmianie istniejących podbij MODEL w sw.js. */
+   Potrzebny playwright-core, Chrome i działająca aplikacja: node obrazki.mjs [http://localhost:8765/] [id,id,…] (bez listy robi wszystkie). Potem node pliki.mjs. */
 import fs from 'node:fs';
 import {createRequire} from 'node:module';
 const {chromium}=createRequire(process.cwd()+'/')('playwright-core');
