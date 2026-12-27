@@ -7,8 +7,8 @@ Skrypty Blendera uruchamiaj z folderu `bl/`: `./run.sh skrypt.py -- argument`.
 | Co | Jak | Wynik w `nowa/` |
 |---|---|---|
 | Ruchy ćwiczeń | `node nowa/ruchy.mjs rig` (z folderu `warsztat`) | `ruchy.json` |
-| Poprawki zginania skóry (po każdej zmianie ruchów) | `./run.sh kor3.py` | `lkor_<id>.gz`, `lkor.json` |
-| Pola mięśni do świecenia | `./run.sh mies.py` | `lmies.gz`, `lmies.json` |
+| Poprawki zginania skóry (po każdej zmianie ruchów) | `./run.sh kor3.py` | `zg_<id>.gz`, `lkor.json` (tylko wybrane: `-- '{"tylko":["bich"]}'`) |
+| Pola mięśni do świecenia | `./run.sh mies.py`, potem `./run.sh cien.py` (usuwa cień namalowany na rękach, pod pachami, na nogach i spodenkach) | `lmies.gz`, `lmies.json` |
 | Odchudzenie oryginału | `./run.sh od.py -- 100000` | `lekki/lo_100000.npz` |
 | Wagi i zapis modelu | `./run.sh pak.py -- 100000` | `lekki_100000.glb.gz` |
 | Mapa rzeźby i cieni | `./run.sh ao2.py` | webp |

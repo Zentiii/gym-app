@@ -1,7 +1,7 @@
 /* Postać 3D w opisie ćwiczenia: wczytuje się dopiero przy pierwszym otwarciu opisu z animacją.
    Jeden canvas i jeden kontekst WebGL na całą aplikację; index.html po każdym przerysowaniu wkłada go z powrotem do okienka (mount).
    Pliki (.bin = gzip, rozpakowuje przeglądarka): postac.bin (model glb), kolor/rzezba/cienie.webp, miesnie.bin + miesnie.json (pole każdego
-   mięśnia: 0 na brzegu, 1 w środku), ruchy.json (kąty stawów), kor_<id>.bin + kor.json (poprawki zginania skóry, osobno na ćwiczenie).
+   mięśnia: 0 na brzegu, 1 w środku), ruchy.json (kąty stawów), zg_<id>.bin + kor.json (poprawki zginania skóry, osobno na ćwiczenie).
    Wszystkie generowane, źródła w zrodlo/warsztat. */
 import * as T from './three.min.js';
 
@@ -44,16 +44,17 @@ key.castShadow=true; key.shadow.mapSize.set(1024,1024); Object.assign(key.shadow
   const g=(await new T.GLTFLoader().parseAsync(glb,'')).scene, K={}, cialo=[]; g.traverse(o=>{if(o.isSkinnedMesh)cialo.push(o); if(o.isBone)K[o.name]=o}); s.add(g);
   const geo=cialo[0].geometry, nv=geo.attributes.position.count, SX=(m=>-m[12]/m[0])(cialo[0].skeleton.boneInverses[0].elements);
   const MB=new Uint8Array(mb), aM=new T.BufferAttribute(new Uint8Array(nv*4),4,true); geo.setAttribute('aM',aM);
-  const uP={value:0}, uOn={value:1}, uSl={value:.82}, uT={value:0}, uK={value:0}, uKq={value:new T.Vector2(LK.kx,LK.kn)}, uR={value:new T.Vector2()};
-  const T_AO=`vec2 aoT=texture2D(aoMap,vAoMapUv).rg; float ao=mix(aoT.r,aoT.g,vR); reflectedLight.indirectDiffuse*=ao; reflectedLight.indirectSpecular*=ao;`;
+  const uP={value:0}, uOn={value:1}, uSl={value:.82}, uT={value:0}, uK={value:0}, uKq={value:new T.Vector2(LK.kx,LK.kn)}, uR={value:new T.Vector2()}, uNg={value:0};
+  const T_AO=`vec2 aoT=texture2D(aoMap,vAoMapUv).rg; float ao=mix(aoT.r,aoT.g,vR); ao=mix(ao,max(ao,.85),uNg*(1.-smoothstep(.88,1.02,vP.y))); /* cień w kroczu policzony dla stania: przy rozstawionych nogach znika */ reflectedLight.indirectDiffuse*=ao; reflectedLight.indirectSpecular*=ao;`;
   /* 8 kości na punkt i poprawka zginania: shader miesza dwie sąsiednie fazy ruchu */
   const vs=sh=>{sh.uniforms.uK=uK;sh.uniforms.uKq=uKq;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 joints_1,weights_1,kA,kB,nA,nB;uniform float uK;uniform vec2 uKq;')
   .replace('#include <skinnormal_vertex>',`mat4 m8=getBoneMatrix(joints_1.x)*weights_1.x+getBoneMatrix(joints_1.y)*weights_1.y+getBoneMatrix(joints_1.z)*weights_1.z+getBoneMatrix(joints_1.w)*weights_1.w; vec4 w4=skinWeight*(1.-dot(weights_1,vec4(1.))); mat4 mS=w4.x*boneMatX+w4.y*boneMatY+w4.z*boneMatZ+w4.w*boneMatW+m8; objectNormal=normalize((bindMatrixInverse*mS*bindMatrix*vec4(objectNormal,0.)).xyz);objectNormal=normalize(objectNormal+mix(nA,nB,uK).xyz*uKq.y);`)
   .replace('#include <skinning_vertex>',`mat4 n8=getBoneMatrix(joints_1.x)*weights_1.x+getBoneMatrix(joints_1.y)*weights_1.y+getBoneMatrix(joints_1.z)*weights_1.z+getBoneMatrix(joints_1.w)*weights_1.w; vec4 v4=skinWeight*(1.-dot(weights_1,vec4(1.))); transformed=(bindMatrixInverse*((v4.x*boneMatX+v4.y*boneMatY+v4.z*boneMatZ+v4.w*boneMatW+n8)*(bindMatrix*vec4(transformed,1.)))).xyz;transformed+=mix(kA,kB,uK).xyz*uKq.x;`)};
   /* Świecenie nakładane po filtrze AgX, żeby go nie odbarwiał. gM = główny (żar: brzeg czerwonawy, środek bursztynowy), gH = pomocniczy (matowy). */
   const mat=new T.MeshStandardMaterial({map:tk,normalMap:tn,aoMap:ta,roughness:.9,metalness:0});
-  mat.onBeforeCompile=sh=>{vs(sh);sh.uniforms.uR=uR;Object.assign(sh.uniforms,{uOn,uP,uSl,uT});sh.uniforms.uSx={value:SX};sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform vec2 uR;uniform float uSx;varying float vR;attribute vec4 aM;varying vec4 vM;varying vec3 vP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvM=aM;vP=position;vR=mix(uR.y,uR.x,smoothstep(.0,.04,position.x-uSx));');
- sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vR;varying vec4 vM;uniform float uOn,uP,uSl;uniform float uT;varying vec3 vP;const vec3 e0=vec3(.95,.16,.0),e1=vec3(1.,.27,.0),e2=vec3(1.,.45,.04),e3=vec3(1.,.79,.24);').replace('#include <map_fragment>',`#include <map_fragment>
+  mat.onBeforeCompile=sh=>{vs(sh);sh.uniforms.uR=uR;Object.assign(sh.uniforms,{uOn,uP,uSl,uT,uNg});sh.uniforms.uSx={value:SX};sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform vec2 uR;uniform float uSx;varying float vR;attribute vec4 aM;varying vec4 vM;varying vec3 vP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvM=aM;vP=position;vR=mix(uR.y,uR.x,smoothstep(.0,.04,position.x-uSx));');
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vR;varying vec4 vM;uniform float uOn,uP,uSl,uNg;uniform float uT;varying vec3 vP;const vec3 e0=vec3(.95,.16,.0),e1=vec3(1.,.27,.0),e2=vec3(1.,.45,.04),e3=vec3(1.,.79,.24);').replace('#include <map_fragment>',`#include <map_fragment>
+diffuseColor.rgb=mix(diffuseColor.rgb*(1.+4.*vM.w),mix(mix(vec3(.39,.39,.38),vec3(.43,.43,.42),smoothstep(.8,1.,vP.y)),vec3(.06),step(.5,vM.z)),smoothstep(.25,.75,vM.w)*.9); /* cień namalowany na postaci (cien.py): rozjaśniony, a w najciemniejszych miejscach zastąpiony równym kolorem skóry */
 float sk=1.-step(.5,vM.z), gM=clamp(vM.x,0.,1.), gH=clamp(vM.y,0.,1.), jas=clamp(diffuseColor.g/.50,.35,1.15), aG=smoothstep(.0,.66,gM)*uOn*sk, aH=smoothstep(.0,.80,gH)*uOn*sk, sw=max(aG,aH*uSl);
  `).replace('#include <colorspace_fragment>',`#include <colorspace_fragment>
 {float L=dot(gl_FragColor.rgb,vec3(.3,.6,.1)), rz=smoothstep(.16,.80,L), przod=clamp(dot(normal,normalize(vViewPosition)),0.,1.);
@@ -85,19 +86,28 @@ function obraz(){kopia();mT.uniforms.as.value=cam.aspect;r.setRenderTarget(null)
     for(let n=0;n<2;n++){mR.uniforms.t.value=a.texture;mR.uniforms.p.value.set(1/w,0);q2(mR,b);mR.uniforms.t.value=b.texture;mR.uniforms.p.value.set(0,1/h);q2(mR,a)} z=a.texture});
   mZ.uniforms.o.value=fb;mZ.uniforms.a.value=RT[0][0].texture;mZ.uniforms.b.value=RT[1][0].texture;mZ.uniforms.c.value=RT[2][0].texture;q2(mZ)}
   const sprzet=new T.Group(); s.add(sprzet);
-  return {r,s,cam,sw,K,ruchy,MN,MB,nv,aM,LK,KB:{},at,uP,uT,uK,uR,uB,uF,pod,st_,obraz,sprzet,wRece:[],kNr:'',
+  return {geo,r,s,cam,sw,K,ruchy,MN,MB,nv,aM,LK,KB:{},at,uP,uT,uK,uR,uNg,uB,uF,pod,st_,obraz,sprzet,wRece:[],kNr:'',
     spocz:Object.fromEntries(Object.entries(K).map(([n,b])=>[n,b.position.clone()])),mats:Object.fromEntries(Object.entries(MAT).map(([k,m])=>[k,new T.MeshStandardMaterial(m)]))};
 }
 
 function maluj(z,main,help){
-  const {MN,MB,nv,aM}=z, a=aM.array, dodaj=(k,c)=>{const q=MN.indexOf(k)*nv; if(q<0)throw Error('mięsień '+k); for(let i=0;i<nv;i++)a[i*4+c]=Math.max(a[i*4+c],MB[q+i])};
-  a.fill(0); const [m,h]=pola(main,help); m.forEach(k=>dodaj(k,0)); h.forEach(k=>dodaj(k,1)); dodaj('spodenki',2); aM.needsUpdate=true;
+  const {MN,MB,nv,aM}=z, a=aM.array, dodaj=(k,c)=>{const q=MN.indexOf(k)*nv; if(q<0)return; /* mięsień głęboki, z wierzchu go nie widać */ for(let i=0;i<nv;i++)a[i*4+c]=Math.max(a[i*4+c],MB[q+i])};
+  a.fill(0); const [m,h]=pola(main,help); m.forEach(k=>dodaj(k,0)); h.forEach(k=>dodaj(k,1)); dodaj('spodenki',2); dodaj('cien',3); aM.needsUpdate=true;
 }
 
-/* Poprawki zginania: kroki całkowite, zapisane różnicami po fazach i po punktach. */
+/* Poprawki zginania: kroki całkowite, zapisane jako różnica od średniej sąsiadów na siatce i od poprzedniej fazy (pakuj.py). */
+function sasiedzi(z){
+  if(z.sas)return z.sas; const n=z.nv, p=z.geo.attributes.position, I=z.geo.index.array, wz=new Int32Array(n).fill(-1), M=new Map();
+  for(let i=0;i<n;i++){const k=p.getX(i)+','+p.getY(i)+','+p.getZ(i), j=M.get(k); if(j===undefined)M.set(k,i); else wz[i]=j}
+  const L=Array.from({length:n},()=>[]), e=(a,b)=>{if(a<b)[a,b]=[b,a]; if(a!==b&&!L[a].includes(b))L[a].push(b)}; for(let i=0;i<I.length;i+=3){e(I[i],I[i+1]);e(I[i+1],I[i+2]);e(I[i+2],I[i])}
+  const od=new Int32Array(n+1), nb=[]; for(let i=0;i<n;i++){if(wz[i]>=0)nb.push(wz[i]); else if(L[i].length)nb.push(...L[i]); else if(i)nb.push(i-1); od[i+1]=nb.length}
+  return z.sas={od,nb:Int32Array.from(nb)};
+}
 async function korekty(z,id){
-  if(z.KB[id]||!z.LK[id])return; const b=new Uint8Array(await gz('kor_'+id+'.bin')), n=z.nv, F=z.LK[id].u.length*2, h=b.length/2, o=Array.from({length:F},()=>new Int16Array(n*4));
-  let i=0; for(let c=0;c<3;c++)for(let j=0;j<F;j++){let v=0; const a=o[j]; for(let k=0;k<n;k++,i++){v=(v+(b[i]|b[i+h]<<8))<<16>>16;a[k*4+c]=v} if(j%(F/2)){const p=o[j-1]; for(let k=c;k<n*4;k+=4)a[k]+=p[k]}}
+  if(z.KB[id]||!z.LK[id])return; const b=new Uint8Array(await gz('zg_'+id+'.bin')), n=z.nv, F=z.LK[id].u.length*2, h=b.length/2, o=Array.from({length:F},()=>new Int16Array(n*4));
+  const {od,nb}=sasiedzi(z), v=new Int32Array(n);
+  let i=0; for(let j=0;j<F;j++)for(let c=0;c<3;c++){const a=o[j], p=j%(F/2)?o[j-1]:null;
+    for(let k=0;k<n;k++,i++){let s=0; const x=od[k], y=od[k+1], m=y-x; for(let q=x;q<y;q++)s+=v[nb[q]]; v[k]=(m?Math.floor((2*s+m)/(2*m)):0)+((b[i]|b[i+h]<<8)<<16>>16); a[k*4+c]=v[k]+(p?p[k*4+c]:0)}}
   z.KB[id]=o;
 }
 function korekta(z,id,u){
@@ -109,11 +119,13 @@ function korekta(z,id,u){
 function ustawSprzet(z,cw){
   z.wRece.forEach(m=>{m.removeFromParent();m.geometry.dispose()}); z.wRece=[];
   z.sprzet.traverse(o=>{if(o.geometry)o.geometry.dispose()}); z.sprzet.clear();
-  const jazda={drazek:new T.Group(),stos:new T.Group()}; z.sprzet.add(jazda.drazek,jazda.stos); z.linki=[]; z.przod=[]; z.jazda=jazda;
+  const jazda={drazek:new T.Group(),stos:new T.Group(),ram_r:new T.Group(),ram_l:new T.Group()}; z.sprzet.add(...Object.values(jazda)); z.linki=[]; z.liny=[]; z.przod=[]; z.jazda=jazda;
   for(const p of cw.sprzet){
     const m=new T.Mesh(p.size?new T.RoundedBoxGeometry(...p.size,3,p.zaokr||Math.min(.012,Math.min(...p.size)*.25)):walec(p.r,p.f),z.mats[p.m]); m.castShadow=m.receiveShadow=true;
     if(p.z==='rece'){for(const s of ['r','l']){const k=m.clone(), f=s==='r'?1:-1, o=z.ruchy.dlon.offset, w=z.ruchy.dlon.os, at=(v,t)=>v.set((o[0]+w[0]*t)*f,o[1]+w[1]*t,o[2]+w[2]*t); roz(k,at(_a,p.a),at(_b,p.b)); z.K['hand_'+s].add(k); z.wRece.push(k)} continue}
-    if(p.size)m.position.set(...p.at); else roz(m,_a.set(...p.a),_b.set(...p.b));
+    if(p.z==='ram'){for(const f of [1,-1]){const k=m.clone(); if(p.size){k.position.set(p.at[0]*f,p.at[1],p.at[2]); if(p.obrot)k.rotation.set(p.obrot[0]*RAD,p.obrot[1]*RAD*f,p.obrot[2]*RAD*f)} else roz(k,_a.set(p.a[0]*f,p.a[1],p.a[2]),_b.set(p.b[0]*f,p.b[1],p.b[2])); jazda[f>0?'ram_r':'ram_l'].add(k)} continue}
+    if(p.z==='lina'){for(const s of ['r','l']){const k=m.clone(); z.sprzet.add(k); z.liny.push({m:k,s,t:p.t})} continue}
+    if(p.size){m.position.set(...p.at); if(p.obrot)m.rotation.set(...p.obrot.map(x=>x*RAD))} else roz(m,_a.set(...p.a),_b.set(...p.b));
     if(p.z==='linka'||p.z==='linkaStosu')z.linki.push({m,a:new T.Vector3(...p.a),b:p.z==='linka'?null:new T.Vector3(...p.b)});
     if(p.przod)z.przod.push(m); (jazda[p.z]||z.sprzet).add(m);
   }
@@ -131,7 +143,11 @@ function poza(z,cw,id,u){
   z.K.root.position.copy(z.spocz.root).add(v(cw.root,_a)); z.uP.value=u; z.uB.value=.70+.55*u; korekta(z,id,u);
   ['foot_l','foot_r'].forEach((k,j)=>{z.K[k].getWorldPosition(z.uF.value[j]);z.uF.value[j].z+=.05});
   for(const [k,s] of [['x','l'],['y','r']]){const b=z.K['upper_arm_'+s]; b.updateWorldMatrix(true,false); _d.set(s==='l'?.45:-.45,-.89,0).transformDirection(b.matrixWorld); z.uR.value[k]=Math.min(1,Math.max(0,(_d.y+.8)/.75))}
-  if(cw.drazek){v(cw.drazek,_b); z.jazda.drazek.position.copy(_b); z.jazda.stos.position.y=cw.drazek[1]-_b.y; z.linki.forEach(l=>roz(l.m,l.a,l.b?_a.copy(l.b).setY(l.b.y+z.jazda.stos.position.y):_b))}
+  z.uNg.value=Math.min(1,Math.max(0,(2*Math.acos(Math.min(1,Math.abs(z.K.thigh_l.quaternion.w)))/RAD-15)/30));
+  if(cw.drazek){v(cw.drazek,_b); z.jazda.drazek.position.copy(_b); z.jazda.stos.position.y=cw.stos?mix(cw.stos[i],cw.stos[Math.min(n-1,i+1)],e):cw.drazek[1]-_b.y; z.linki.forEach(l=>roz(l.m,l.a,l.b?_a.copy(l.b).setY(l.b.y+z.jazda.stos.position.y):_b));
+    for(const l of z.liny){const h=z.K['hand_'+l.s], g=l.s==='r'?1:-1, o=z.ruchy.dlon.offset, w=z.ruchy.dlon.os; h.updateWorldMatrix(true,false); roz(l.m,_b,_a.set((o[0]+w[0]*l.t)*g,o[1]+w[1]*l.t,o[2]+w[2]*l.t).applyMatrix4(h.matrixWorld))}}
+  if(cw.ram){const j=Math.min(n-1,i+1), qa=new T.Quaternion(...cw.ram.slice(i*7+3,i*7+7)), qb=new T.Quaternion(...cw.ram.slice(j*7+3,j*7+7)), p=[0,1,2].map(k=>mix(cw.ram[i*7+k],cw.ram[j*7+k],e)); qa.slerp(qb,e);
+    z.jazda.ram_r.position.set(...p); z.jazda.ram_r.quaternion.copy(qa); z.jazda.ram_l.position.set(-p[0],p[1],p[2]); z.jazda.ram_l.quaternion.set(qa.x,-qa.y,-qa.z,qa.w)}
 }
 
 /* ruch, zatrzymanie, powrót, przerwa → faza 0–1 z łagodnym startem i końcem */

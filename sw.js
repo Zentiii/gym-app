@@ -3,7 +3,7 @@
 const CACHE = 'silka-v8';
 // Duże pliki modelu 3D: zapisują się przy pierwszym otwarciu opisu z animacją i potem zawsze idą z pamięci telefonu.
 // Podmieniasz cokolwiek z tych plików — podbij MODEL.
-const MODEL = 'silka-model-v2';
+const MODEL = 'silka-model-v3';
 const BIG = /\/model\/([a-z_]+\.(bin|webp)|three\.min\.js)$/;
 const ASSETS = ['./', './index.html', './biblioteka.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
   ...Array.from({ length: 12 }, (_, i) => './instrukcja/' + String(i + 1).padStart(2, '0') + '.webp')];

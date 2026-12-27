@@ -55,7 +55,9 @@ vi_,top_,jw8=U['vi'],U['top'],U['jw']; W8=np.zeros((nl,NJ)); tl=np.zeros((nl,8),
 for q in range(8): np.add.at(W8,(np.arange(nl),tl[:,q]),wl[:,q])
 ia=[k[0] for k in K].index('upper_arm_l'); d0=np.array(json.load(open('stawy.json'))['stawy']['forearm_l'])-SH if 'forearm_l' in json.load(open('stawy.json'))['stawy'] else np.array([.45,-.89,0]); d0/=np.linalg.norm(d0)
 ax=np.abs(X0[:,0]); reg_=np.clip(1.7-np.sqrt(((ax-.155)/.105)**2+((X0[:,1]-1.395)/.10)**2+((X0[:,2]-.01)/.13)**2),0,1)[:,None]; ss_=lambda x,a,b:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); pas_=1-(ss_(X0[:,1],.925,.965)*(1-ss_(X0[:,1],1.04,1.10))*(ax<.24))[:,None]; N0=norml(X0); out=bytearray(); meta={}; import gzip
+import os; sys.path.insert(0,os.getcwd()); from pakuj import siatka,pakuj; SI=siatka(); KX,KN=2e-4,.03; TYLKO=PR.get('tylko') # {"tylko":["bich"]} = licz tylko te cwiczenia, reszta zostaje
 for cid,cw in R['cwiczenia'].items():
+    if TYLKO and cid not in TYLKO: continue
     fr=np.linspace(0,cw['klatki']-1,PR['klucze']).round().astype(int); C=[];NN=[]
     for f in fr:
         _,AF,MJ=poza(cw,f); PF=np.einsum('nij,nj->ni',AF[:,:,:3],V)+AF[:,:,3]; Ps=smooth(PF,PR['it']); Q=Ps+np.einsum('nij,nj->ni',ramka(Ps),dl); Q=PF+(Q-PF)*maska[:,None]; Q=arap(Q)
@@ -77,5 +79,6 @@ for cid,cw in R['cwiczenia'].items():
                 w_o=os_[X0[os_,0]*z_>0]; print('ostre',cid,f,z_,len(w_o),[(X0[w].round(3).tolist(),Y[w].round(2).tolist()) for w in w_o[np.argsort(-h_[w_o])][:9]])
             odwr=(tn*sn[Fl].mean(1)).sum(1)<-.1; zl=X0[Fl[odwr]].mean(1); zl[:,0]=np.abs(zl[:,0]); g_x=zl[zl[:,1]>1.2]; print(cid,f,'odwrocone trojkaty',int(odwr.sum()),'u gory',len(g_x),'srodek',g_x.mean(0).round(3) if len(g_x) else '','zakres',g_x.min(0).round(3) if len(g_x) else '',g_x.max(0).round(3) if len(g_x) else '')
     C=np.array(C)[:,vi_]; NN=np.array(NN)[:,vi_]; print('stopa min y',[round(float((gnij(poza(cw,q)[2],W8,X0))[X0[:,1]<.05,1].min()),4) for q in(0,cw['klatki']-1)]); print(cid,'korekta mm 99%',(np.percentile(np.linalg.norm(C,axis=2),99)*1000).round(1),'maks',(np.linalg.norm(C,axis=2).max()*1000).round(1),'ruszane',round(float((np.abs(C).max((0,2))>0).mean()),2))
-    a=np.clip(np.round(C/1e-4),-32767,32767).astype(np.int16); b=np.clip(np.round(NN/.02),-32767,32767).astype(np.int16); m={'u':(fr/(cw['klatki']-1)).tolist(),'n':len(vi_)}; bl_=np.concatenate([a,b]).transpose(2,0,1).copy(); F_=len(fr); r_=bl_.copy(); r_[:,1:F_]-=bl_[:,:F_-1]; r_[:,F_+1:]-=bl_[:,F_:-1]; bl_=r_.copy(); bl_[:,:,1:]-=r_[:,:,:-1]; by=bl_.astype('<i2').tobytes(); by=np.frombuffer(by,np.uint8).reshape(-1,2).T.tobytes(); gz=gzip.compress(by,9); open(f'../nowa/lkor_{cid}.gz','wb').write(gz); meta[cid]=m; print(cid,'kB',len(gz)//1024)
-json.dump({'kx':1e-4,'kn':.02,**meta},open('../nowa/lkor.json','w')); print('czas',round(time.time()-t0,1))
+    a=np.clip(np.round(C/KX),-32767,32767); b=np.clip(np.round(NN/KN),-32767,32767); meta[cid]={'u':(fr/(cw['klatki']-1)).tolist(),'n':len(vi_)}; gz=pakuj(a,b,SI); open(f'../nowa/zg_{cid}.gz','wb').write(gz); print(cid,'kB',len(gz)//1024)
+stare=json.load(open('../nowa/lkor.json')) if TYLKO else {}
+json.dump({**{k:v for k,v in stare.items() if k in R['cwiczenia']},'kx':KX,'kn':KN,**meta},open('../nowa/lkor.json','w')); print('czas',round(time.time()-t0,1))
