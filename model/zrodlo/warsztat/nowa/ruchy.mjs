@@ -42,11 +42,13 @@ for(const s of ['_l','_r']){
   const wp=od('index_01'+s,'little_01'+s), h=od('hand'+s,'middle_01'+s), f=od('forearm'+s,'hand'+s);
   put('hand',baza(h[1],wp[1]).multiply(baza(h[0],wp[0]).invert())); put('radius',baza(f[1],wp[1]).multiply(baza(f[0],wp[0]).invert()));
   for(const p of ['index','middle','ring','little','thumb']){minr(p+'_01',p+'_02','hand'); minr(p+'_02',p+'_03',p+'_01'); put(p+'_03',at(p+'_02'))}
-  minr('thigh','shin'); minr('shin','foot','thigh'); minr('foot','toes','shin'); put('toes',at('foot'));
+  minr('thigh','shin'); minr('shin','foot','thigh'); /* stopy zostają jak u postaci: szkielet źródłowy stoi ze stopami rozchylonymi o ok. 20° bardziej („kaczka”) */
 }
 J.forEach((j,i)=>{if(j.ease){const o=j.ease.of, pr=J[i].parent; A[i].slerpQuaternions(A[J[o].parent],A[o],j.ease.share)}});
 const NOGI=/^(thigh|shin|foot|toes)/;
-function swiat2(q,root,stoi){const w=world(q,[0,0,0]), R=[],p=[]; J.forEach((j,i)=>{
+/* osie kostki i palców obrócone tak, żeby zginały stopę wzdłuż stopy postaci, a nie rozchylonej stopy szkieletu */
+const SKRET=J.map((j,i)=>{const m=/^(foot|toes)(_[rl])$/.exec(j.name); if(!m)return null; const [a,b]=od('foot'+m[2],'toes'+m[2]), y=d=>Math.atan2(d.x,d.z); return new Q().setFromAxisAngle(new V(0,1,0),y(a)-y(b))});
+function swiat2(q0,root,stoi){const q=q0.map((x,i)=>SKRET[i]?SKRET[i].clone().multiply(x).multiply(SKRET[i].clone().invert()):x), w=world(q,[0,0,0]), R=[],p=[]; J.forEach((j,i)=>{
   R.push(stoi&&NOGI.test(j.name)?new Q():w.r[i].clone().multiply(A[i])); p.push(j.parent<0?O2[i].clone().add(v3(root)):O2[i].clone().applyQuaternion(R[j.parent]).add(p[j.parent]))}); return {r:R,p}}
 const lokalne=R=>J.map((j,i)=>j.parent<0?R[i].clone():R[j.parent].clone().invert().multiply(R[i]));
 const both=o=>Object.fromEntries(Object.entries(o).flatMap(([k,a])=>ix.has(k)?[[k,a]]:[[k+'_r',a],[k+'_l',a]]));
@@ -111,12 +113,13 @@ const staw=(ang,root,n,stoi)=>swiat2(solve(Object.keys(ang).some(k=>/_r$/.test(k
 const biodro=(ang,cel)=>{const h=staw(ang,[0,0,0],'thigh_r'); return [0,cel[1]-h.y,cel[2]-h.z]}; /* przesunięcie postaci, przy którym biodra są w zadanym punkcie */
 const obroc=(st,root,p)=>new V(...p).applyAxisAngle(new V(1,0,0),st*rad).add(v3(root)).toArray(); /* punkt ciała w pozie spoczynkowej -> miejsce po pochyleniu */
 const os=(o,st)=>new Q().setFromAxisAngle(v3(o),st*rad).toArray();
-/* Stopa płasko na podłodze: kąty nogi dla kostki w zadanym punkcie, palce o tyle stopni na zewnątrz. */
-const LEG=[['thigh','flexion'],['thigh','abduction'],['thigh','rotation'],['shin','flexion'],['foot','dorsiflexion'],['foot','inversion']];
+/* Stopa płasko na podłodze: kąty nogi dla kostki w zadanym punkcie; palce = skręt stopy na zewnątrz w stopniach (naturalnie 5–15, na podpórkach prawie prosto). */
+const LEG=[['thigh','flexion'],['thigh','abduction'],['thigh','rotation'],['shin','flexion'],['foot','dorsiflexion'],['foot','inversion'],['shin','rotation']];
+const STOPA=9; /* o tyle stopnia na zewnątrz stoją stopy postaci w spoczynku */
 function noga(ang,root,kostka,palce,x0,kolano=-.02,pochyl=0){
-  const poz=x=>{const a={}; LEG.forEach(([j,d],i)=>{(a[j]||(a[j]={}))[d]=x[i]}); return a}, cel=new Q().setFromAxisAngle(new V(0,1,0),-palce*rad).multiply(new Q().setFromAxisAngle(new V(1,0,0),pochyl*rad)).invert(), st=[60,15,5,80,5,0];
+  const poz=x=>{const a={}; LEG.forEach(([j,d],i)=>{(a[j]||(a[j]={}))[d]=x[i]}); return a}, cel=new Q().setFromAxisAngle(new V(0,1,0),(STOPA-palce)*rad).multiply(new Q().setFromAxisAngle(new V(1,0,0),pochyl*rad)).invert(), st=[60,15,5,80,5,0,0]; x0=x0&&[...x0,0].slice(0,7);
   const res=x=>{const w=swiat2(solve(both({...ang,...poz(x)})),root), f=ix.get('foot_r'), q=w.r[f].clone().multiply(cel), z=q.w<0?-1:1, r=w.p[f].clone().sub(v3(kostka)).multiplyScalar(400).toArray();
-    r.push(q.x*z*60,q.y*z*14,q.z*z*60,(w.p[ix.get('shin_r')].x-kostka[0]+kolano)*150); LEG.forEach(([j,d],i)=>{const [lo,hi]=J[ix.get(j+'_r')].limits[d].limit; r.push(Math.max(0,x[i]-hi+2,lo+2-x[i])*4,(x[i]-st[i])*(i===2?.02:.004))}); return r};
+    r.push(q.x*z*60,q.y*z*45,q.z*z*60,(w.p[ix.get('shin_r')].x-kostka[0]+kolano)*80); LEG.forEach(([j,d],i)=>{const [lo,hi]=J[ix.get(j+'_r')].limits[d].limit; r.push(Math.max(0,x[i]-hi+2,lo+2-x[i])*4,(x[i]-st[i])*(i===2||i===6?.02:.004))}); return r};
   const x=lm(res,x0||st), m=swiat2(solve(both({...ang,...poz(x)})),root).p[ix.get('foot_r')].distanceTo(v3(kostka))*1000; if(m>4)console.log('  stopa mija cel o '+m.toFixed(0)+' mm',x.map(v=>v.toFixed(0)).join(' '));
   return {ang:poz(x),x};
 }
@@ -131,7 +134,7 @@ const SIEDZISKO=z=>[{size:[.34,.075,.38],at:[0,.385,z],m:'skaj',zaokr:.03},{size
 /* rozpiętki: ramiona obracają się nad barkami wokół pionowej osi, uchwyty wiszą na wysokości barków; s: po której stronie stoi słup */
 const RB=.56, OSB=[-.2,1.53,-.02], MOTYL=(s,d=.55)=>[{r:.024,a:[0,0,0],b:[-RB,0,0],m:'rama',z:'ram'},{r:.018,a:[-RB,.012,0],b:[-RB,-.46,0],m:'rama',z:'ram'},{r:.0175,a:[-RB,-.46,0],b:[-RB,-.64,0],m:'guma',z:'ram'},{r:.036,f:.005,a:[0,-.045,0],b:[0,.05,0],m:'guma',z:'ram'},
   {size:[.5,.06,.07],at:[0,1.60,-.02],m:'rama'},{size:[.07,.06,d],at:[0,1.60,s*d/2],m:'rama'},{size:[.07,.05,d],at:[0,.03,s*d/2],m:'rama'},...KOLUMNA(s*d,1.63)];
-const motyl=(c,fi,cialo,b,prev,u)=>{const root=biodro(cialo,b), L=noga(cialo,root,[-.21,.085,.36],10,c.n); c.n=L.x; const base=both({...GRIP,...cialo,...L.ang}), k=(f,l)=>[-Math.cos(f*rad)*l,Math.sin(f*rad)*l], [x,z]=k(fi,RB), sh=staw(base,root,'upper_arm_r'), [ex,ez]=k(fi-13,.27), e=new V(sh.x+ex,sh.y-.02,sh.z+ez); e.wy=9;
+const motyl=(c,fi,cialo,b,prev,u)=>{const root=biodro(cialo,b), L=noga(cialo,root,[-.21,.085,.36],14,c.n); c.n=L.x; const base=both({...GRIP,...cialo,...L.ang}), k=(f,l)=>[-Math.cos(f*rad)*l,Math.sin(f*rad)*l], [x,z]=k(fi,RB), sh=staw(base,root,'upper_arm_r'), [ex,ez]=k(fi-13,.27), e=new V(sh.x+ex,sh.y-.02,sh.z+ez); e.wy=9;
   return {...chwyt(base,root,new V(OSB[0]+x,.98,OSB[2]+z),new V(0,-1,0),e,prev||(u<.5?[0,85,0,20,-80,0,0]:[88,0,0,20,-80,0,0]),[mix(0,88,u),mix(85,0,u),0,20,-80,0,0]),bar:[0,0,0],stos:.2*u,ram:[...OSB,...os([0,1,0],fi)]}};
 const CW={
   wznosy:{czas:[1.3,.35,1.9,.35],kamera:[28,8,3.85,.90,.06],
@@ -165,7 +168,7 @@ const CW={
     klatka(u,prev){
       const lean=mix(-3,-9,u), base=both({...GRIP,pelvis:{flexion:lean},spine_03:{flexion:mix(0,-3,u)},spine_04:{flexion:mix(0,-4,u)},spine_05:{flexion:mix(0,-4,u)},
         neck_01:{flexion:mix(-4,2,u)},head:{flexion:mix(-6,3,u)},scapula:{elevation:mix(3,-7,u),protraction:mix(4,-14,u)},
-        thigh:{flexion:90+lean,abduction:14,rotation:10},shin:{flexion:90},foot:{dorsiflexion:2,inversion:0}});
+        thigh:{flexion:90+lean,abduction:14,rotation:10},shin:{flexion:90,rotation:-14},foot:{dorsiflexion:2,inversion:0}});
       const hip=new V(-.087,.462,.079), w=swiat2(solve(base),[0,0,0]), h=w.p[ix.get('thigh_r')], root=[0,hip.y-h.y,hip.z-h.z];
       const bar=new V(0,mix(1.51,1.03,u),mix(.17,.215,u)), sh=swiat2(solve(base),root).p[ix.get('upper_arm_r')];
       const start=prev||[130,40,-20,20,-150,0,0];
@@ -187,14 +190,14 @@ Object.assign(CW,{
   /* ---- ławka ---- */
   plaska:{czas:[1.2,.3,1.9,.35],kamera:[50,16,3.7,.56,.10],
     klatka(u,prev){
-      const w0={root:{flexion:-90},scapula:{protraction:mix(-12,-4,u)},neck_01:{flexion:-6},head:{flexion:-8}}, root=[0,.583,1.1], L=noga({...w0},root,[-.25,.085,.66],8,this.n); this.n=L.x;
+      const w0={root:{flexion:-90},scapula:{protraction:mix(-12,-4,u)},neck_01:{flexion:-6},head:{flexion:-8}}, root=[0,.583,1.1], L=noga({...w0},root,[-.25,.085,.66],15,this.n); this.n=L.x;
       const base=both({...GRIP,...w0,...L.ang}), sh=staw(base,root,'upper_arm_r'), e=new V(mix(-.435,-.235,u),mix(.47,.82,u),sh.z+mix(.13,.03,u)); e.wy=6;
       return chwyt(base,root,new V(mix(-.415,-.15,Math.pow(u,1.2)),mix(.765,1.125,u),sh.z+mix(.12,.03,u)),new V(-.95,0,.3),e,prev||[10,60,0,100,-150,0,0],[mix(5,88,u),mix(60,8,u),0,mix(100,12,u),-150,0,0])},
     sprzet:[...HANTEL(.055,.08),{size:[.29,.075,1.08],at:[0,.39,-.17],m:'skaj',zaokr:.03},{size:[.07,.06,1.0],at:[0,.325,-.17],m:'rama'},...[-.55,.22].flatMap(z=>[{size:[.06,.30,.06],at:[0,.165,z],m:'rama'},{size:[.42,.045,.07],at:[0,.0225,z],m:'rama'}]),{size:[.05,.045,.74],at:[0,.03,-.165],m:'rama'}]},
 
   skos:{czas:[1.2,.3,1.9,.35],kamera:[46,13,3.75,.66,.09],
     klatka(u,prev){
-      const w0={root:{flexion:-60},scapula:{protraction:mix(-12,-4,u)},neck_01:{flexion:-2},head:{flexion:-6}}, root=biodro({...w0},[0,.55,.19]), L=noga(w0,root,[-.24,.085,.66],8,this.n); this.n=L.x;
+      const w0={root:{flexion:-60},scapula:{protraction:mix(-12,-4,u)},neck_01:{flexion:-2},head:{flexion:-6}}, root=biodro({...w0},[0,.55,.19]), L=noga(w0,root,[-.24,.085,.66],15,this.n); this.n=L.x;
       const base=both({...GRIP,...w0,...L.ang}), sh=staw(base,root,'upper_arm_r'), e=new V(mix(-.435,-.235,u),sh.y+mix(-.13,.26,u),sh.z+mix(.09,.03,u)); e.wy=6;
       return chwyt(base,root,new V(mix(-.415,-.15,Math.pow(u,1.2)),sh.y+mix(.17,.565,u),sh.z+mix(.12,.04,u)),new V(-.95,0,.3),e,prev||[20,60,0,110,-150,0,0],[mix(20,110,u),mix(55,15,u),0,mix(110,12,u),-150,0,0])},
     sprzet:()=>{const r=biodro({root:{flexion:-60}},[0,.55,.19]), p=(y,z)=>obroc(-60,r,[0,y,z]); return [...HANTEL(.055,.08),{size:[.29,.86,.075],at:p(1.30,-.195),obrot:[-60,0,0],m:'skaj',zaokr:.03},{size:[.07,.72,.05],at:p(1.29,-.255),obrot:[-60,0,0],m:'rama'},
@@ -202,7 +205,7 @@ Object.assign(CW,{
 
   vraise:{czas:[1.4,.5,2.0,.35],kamera:[135,20,3.85,.72,.04],
     klatka(u,prev){
-      const w0={root:{flexion:45},scapula:{elevation:mix(0,-4,u),protraction:mix(10,-8,u)},neck_01:{flexion:mix(-4,-8,u)},head:{flexion:mix(-4,-10,u)}}, root=biodro(w0,[0,.845,-.17]), L=noga(w0,root,[-.15,.085,-.40],6,this.n); this.n=L.x;
+      const w0={root:{flexion:45},scapula:{elevation:mix(0,-4,u),protraction:mix(10,-8,u)},neck_01:{flexion:mix(-4,-8,u)},head:{flexion:mix(-4,-10,u)}}, root=biodro(w0,[0,.845,-.17]), L=noga(w0,root,[-.15,.085,-.40],9,this.n); this.n=L.x;
       const base=both({...GRIP,...w0,...L.ang}), sh=staw(base,root,'upper_arm_r'), a=mix(0,1,u), k=new V(0,Math.cos(45*rad),Math.sin(45*rad)), t=new V(0,-Math.sin(45*rad),Math.cos(45*rad));
       const d0=new V(-.06,-1,.12).normalize(), d1=new V(-.52,0,0).addScaledVector(k,.85).addScaledVector(t,.03).normalize(), d=new V().copy(d0).applyQuaternion(new Q().slerp(new Q().setFromUnitVectors(d0,d1),a)).normalize();
       const kc=new V(0,0,1).lerp(t.clone().negate(),a), kciuk=kc.addScaledVector(d,-kc.dot(d)).normalize(), e=sh.clone().addScaledVector(d,.275); e.wy=12;
@@ -232,16 +235,16 @@ Object.assign(CW,{
   rozpodw:{czas:[1.3,.45,1.9,.3],kamera:[150,15,4.0,.80,.02],
     klatka(u,prev){const fi=mix(98,-10,u); return motyl(this,fi,{scapula:{protraction:mix(12,-14,u)}},[0,.53,.0],prev,1-u)},
     sprzet:()=>[...SIEDZISKO(-.03),{size:[.26,.36,.08],at:[0,.93,.17],m:'skaj',zaokr:.03},{size:[.06,.06,.50],at:[0,.95,.45],m:'rama',przod:1},...MOTYL(1,.72)]},
-  wioslo:{czas:[1.2,.45,1.8,.3],kamera:[142,13,4.0,.72,.22],
+  wioslom:{czas:[1.2,.45,1.8,.3],kamera:[142,13,4.0,.72,.22],
     klatka(u,prev){
-      const w0={scapula:{protraction:mix(18,-16,u),elevation:mix(2,-3,u)},spine_04:{flexion:mix(2,-4,u)},spine_05:{flexion:mix(2,-4,u)},neck_01:{flexion:mix(-3,2,u)}}, root=biodro(w0,[0,.53,0]), L=noga(w0,root,[-.17,.085,.30],8,this.n); this.n=L.x;
+      const w0={scapula:{protraction:mix(18,-16,u),elevation:mix(2,-3,u)},spine_04:{flexion:mix(2,-4,u)},spine_05:{flexion:mix(2,-4,u)},neck_01:{flexion:mix(-3,2,u)}}, root=biodro(w0,[0,.53,0]), L=noga(w0,root,[-.17,.085,.30],11,this.n); this.n=L.x;
       const base=both({...GRIP,...w0,...L.ang}), sh=staw(base,root,'upper_arm_r'), a=mix(3,-29,u), P=new V(-.27,.17,.52), l=.77, up=new V(0,Math.cos(a*rad),Math.sin(a*rad)), e=new V(mix(-.27,-.33,u),mix(.94,.79,u),mix(.26,-.14,u)); e.wy=9;
       return {...chwyt(base,root,P.clone().addScaledVector(up,l),up.clone().negate(),e,prev||[75,0,0,15,-80,0,0],[mix(75,-15,u),mix(0,15,u),0,mix(15,95,u),-80,0,0]),bar:[0,0,0],stos:.17*u,ram:[...P.toArray(),...os([1,0,0],a)]}},
     sprzet:()=>[...SIEDZISKO(-.03),{size:[.26,.36,.08],at:[0,.90,.17],m:'skaj',zaokr:.03},{size:[.06,.78,.06],at:[0,.44,.262],m:'rama'},{size:[.06,.06,.75],at:[0,.06,.62],m:'rama'},
       {r:.019,a:[-.085,0,0],b:[-.085,.60,0],m:'rama',z:'ram'},{r:.019,a:[-.085,.60,0],b:[0,.685,0],m:'rama',z:'ram'},{r:.0165,a:[0,.685,0],b:[0,.85,0],m:'guma',z:'ram'},{r:.035,f:.005,a:[-.12,0,0],b:[-.05,0,0],m:'guma',z:'ram'},{r:.018,a:[-.33,.17,.52],b:[.33,.17,.52],m:'stal'},...KOLUMNA(1.05,1.45)]},
-  wznosym:{czas:[1.2,.4,1.9,.3],kamera:[26,11,4.0,.80,-.02],
+  wznosyms:{czas:[1.2,.4,1.9,.3],kamera:[26,11,4.0,.80,-.02],
     klatka(u){
-      const w0={scapula:{elevation:mix(0,3,u)}}, root=biodro(w0,[0,.53,0]), L=noga(w0,root,[-.17,.085,.42],8,this.n); this.n=L.x;
+      const w0={scapula:{elevation:mix(0,3,u)}}, root=biodro(w0,[0,.53,0]), L=noga(w0,root,[-.17,.085,.42],11,this.n); this.n=L.x;
       const ang=both({...GRIP,...w0,...L.ang,upper_arm:{horizontal:mix(0,8,u),abduction:mix(10,86,u),flexion:mix(4,0,u),rotation:0},forearm:{flexion:88},radius:{supination:-80},hand:{flexion:0,deviation:0}});
       const s=staw(ang,root,'upper_arm_r'), e=staw(ang,root,'forearm_r'), b=Math.atan2(s.x-e.x,s.y-e.y)/rad;
       return {root,ang,bar:[0,0,0],stos:.2*u,ram:[s.x,s.y,0,...os([0,0,1],-b)]}},
@@ -254,6 +257,37 @@ Object.assign(CW,{
       return {...chwyt(b0,root,new V(-.37,1.93,.17),new V(-1,0,0),Object.assign(new V(mix(-.33,-.37,u),mix(1.65,1.62,u),sh.z+mix(.09,.07,u)),{wy:9}),prev||[130,40,-20,20,-150,0,0],[mix(130,25,u),mix(45,40,u),0,mix(15,115,u),-150,0,0]),bar:[0,y,0],stos:.22*(1-u)}},
     sprzet:()=>[{r:.015,a:[-.5,1.93,.17],b:[.5,1.93,.17],m:'stal'},...[-1,1].flatMap(s=>[{r:.0195,a:[s*.46,1.93,.17],b:[s*.28,1.93,.17],m:'guma'},{r:.018,a:[s*.5,1.93,.17],b:[s*.3,2.05,.72],m:'rama',przod:1}]),
       {size:[.44,.07,.42],at:[0,.424,-.10],m:'skaj',zaokr:.03,z:'drazek'},{size:[.07,.05,.80],at:[0,.365,.28],m:'rama',z:'drazek'},{size:[.40,.12,.07],at:[0,.365,.70],m:'rama',z:'drazek',przod:1},...[-.25,.25].map(x=>({size:[.06,2.2,.06],at:[x,1.1,.76],m:'rama',przod:1})),{size:[.56,.06,.06],at:[0,2.17,.76],m:'rama',przod:1},...[-.25,.25].map(x=>({size:[.05,.045,1.1],at:[x*1.15,.0225,.25],m:'rama'})),{size:[.62,.045,.06],at:[0,.0225,-.27],m:'rama'},...KOLUMNA(1.0,1.9)]}
+});
+/* ================= maszyny ze zdjęć użytkownika =================
+   wioslo: wyciąg dolny siedząc – tułów prosto, kolana lekko ugięte, stopy na podpórkach, uchwyt do brzucha, łokcie blisko ciała. wznosym: stojąc na podeście twarzą do maszyny, osie tarcz na wysokości barków, prawie proste ręce do poziomu. */
+const nizej=(p,d)=>p.map(o=>{const n={...o}; for(const k of ['at','a','b'])if(Array.isArray(n[k]))n[k]=[n[k][0],n[k][1]+d,n[k][2]]; return n});
+const UCHW=.545, ZU=.035, KU=26; /* wznosy: uchwyt od osi, w głąb i jego pochylenie */
+/* lekki skłon przy wznosach: biodra w tył, kolana miękkie, plecy proste */
+const POCHYL=u=>{const w={pelvis:{flexion:13},spine_03:{flexion:1.5},spine_04:{flexion:1.5},neck_01:{flexion:-4},head:{flexion:-4},scapula:{elevation:mix(0,3,u)}}; return [w,biodro(w,[0,.862,-.125])]};
+const KOSTKA=[-.115,.265,.77], PODP=-58; /* kostka na podpórce i pochylenie stopy */
+Object.assign(CW,{
+  wioslo:{czas:[1.2,.45,1.8,.3],kamera:[126,12,4.25,.66,.44],
+    klatka(u,prev){
+      const w0={pelvis:{flexion:mix(7,0,u)},spine_03:{flexion:mix(2,-1,u)},spine_04:{flexion:mix(3,-3,u)},spine_05:{flexion:mix(3,-4,u)},scapula:{protraction:mix(18,-16,u),elevation:mix(2,-4,u)},neck_01:{flexion:mix(-7,3,u)},head:{flexion:mix(-4,1,u)}}, root=biodro(w0,[0,.47,0]), L=noga(w0,root,KOSTKA,4,this.n||[80,8,5,25,0,0],-.01,PODP); this.n=L.x;
+      const base=both({...GRIP,...w0,...L.ang}), sh=staw(base,root,'upper_arm_r'), bar=new V(0,mix(.80,.70,u),mix(.635,.13,u)), e=new V(mix(-.17,-.235,u),mix(.86,.72,u),mix(.35,-.20,u)); e.wy=8;
+      return {...chwyt(base,root,new V(-.062,bar.y,bar.z),new V(0,-1,mix(-.15,.05,u)).normalize(),e,prev||[60,0,0,15,-80,0,0],[mix(60,-25,u),mix(0,12,u),0,mix(15,90,u),-80,0,0]),bar:bar.toArray(),stos:wznios([0,.80,1.13],null,bar,this)}},
+    sprzet:()=>{const c=Math.cos(PODP*rad), s=Math.sin(PODP*rad), p=(y,z)=>[KOSTKA[1]+y*c-z*s,KOSTKA[2]+y*s+z*c], [py,pz]=p(-.0955,.066); return [
+      ...[-1,1].flatMap(k=>[{r:.0145,a:[k*.062,-.075,-.012],b:[k*.062,.075,.014],m:'guma',z:'drazek'},{r:.0085,a:[k*.062,.074,.014],b:[0,.030,.125],m:'stal',z:'drazek'},{r:.0085,a:[k*.062,-.074,-.012],b:[0,-.012,.125],m:'stal',z:'drazek'}]),{r:.012,f:.004,a:[0,-.02,.125],b:[0,.038,.125],m:'stal',z:'drazek'},{r:.013,f:.004,a:[0,.008,.125],b:[0,.008,.175],m:'stal',z:'drazek'},
+      {r:.004,a:[0,.80,1.13],b:[0,.008,.17],m:'linka',z:'linka'},{r:.055,f:.004,a:[-.016,.76,1.15],b:[.016,.76,1.15],m:'guma'},{size:[.45,.05,.05],at:[0,.70,1.17],m:'rama'},...[-.2,.2].map(x=>({size:[.05,.05,.25],at:[x,.70,1.30],m:'rama'})),{size:[.06,.72,.06],at:[0,.38,1.17],m:'rama'},
+      {size:[.32,.075,.66],at:[0,.325,-.10],m:'skaj',zaokr:.03},{size:[.07,.05,.56],at:[0,.265,-.08],m:'rama'},{size:[.07,.24,.07],at:[0,.14,-.30],m:'rama'},{size:[.42,.045,.07],at:[0,.0225,-.30],m:'rama'},{size:[.07,.24,.07],at:[0,.14,.16],m:'rama'},{size:[.07,.06,1.75],at:[0,.05,.545],m:'rama'},
+      ...[-1,1].map(k=>({size:[.13,.024,.30],at:[k*.12,py,pz],obrot:[-PODP*-1,0,0],m:'guma'})),{r:.022,a:[-.2,py-.03,pz+.045],b:[.2,py-.03,pz+.045],m:'rama'},{size:[.05,.22,.05],at:[0,.15,pz+.045],m:'rama'},...KOLUMNA(1.42,1.72)]}},
+
+  wznosym:{czas:[1.3,.4,1.9,.3],kamera:[146,9,4.8,.98,.24],podloga:-.07,
+    klatka(u,prev){
+      const [w0,root]=POCHYL(u), L=noga(w0,root,[-.13,.085,-.05],10,this.n); this.n=L.x; const base=both({...GRIP,...w0,...L.ang}), s0=staw(...POCHYL(0),'upper_arm_r'), P=new V(s0.x,s0.y,0), fi=mix(9,87,u), q=new Q().setFromAxisAngle(new V(0,0,1),-fi*rad), k=(x,y,z)=>new V(x,y,z).applyQuaternion(q);
+      const h=k(0,-UCHW,ZU).add(P), sh=staw(base,root,'upper_arm_r'), e=sh.clone().lerp(h,.49).add(new V(0,mix(0,.012,u),-.035)); e.wy=10;
+      return {...chwyt(base,root,h,k(0,-Math.sin(KU*rad),-Math.cos(KU*rad)),e,prev||[5,9,0,15,-80,0,0],[mix(5,0,u),fi,0,15,-80,0,0]),bar:[0,0,0],stos:.24*u,ram:[P.x,P.y,0,...os([0,0,1],-fi)]}},
+    sprzet:()=>{const s=staw(...POCHYL(0),'upper_arm_r'), x=-s.x, y=s.y, d=[0,-Math.sin(KU*rad),-Math.cos(KU*rad)], g=t=>[0,-UCHW+d[1]*t,ZU+d[2]*t], z0=.44, t0=-(z0-ZU)/Math.cos(KU*rad); return [
+      {r:.034,f:.006,a:[0,0,z0-.025],b:[0,0,.50],m:'stal',z:'ram',przod:1},{r:.019,a:[0,.0,z0],b:[0,g(t0)[1],z0],m:'rama',z:'ram',przod:1},{r:.026,f:.004,a:[0,-.07,z0],b:[0,-.15,z0],m:'guma',z:'ram',przod:1},{r:.019,a:[0,g(t0)[1],z0],b:g(-.09),m:'rama',z:'ram',przod:1},{r:.0155,a:g(-.10),b:g(.085),m:'guma',z:'ram'},{r:.018,f:.004,a:g(.085),b:g(.093),m:'stal',z:'ram'},
+      ...[-1,1].flatMap(k=>[{r:.150,f:.006,a:[k*x,y,.475],b:[k*x,y,.515],m:'guma',przod:1},{r:.128,a:[k*x,y,.470],b:[k*x,y,.476],m:'stal',przod:1},{r:.096,a:[k*x,y,.466],b:[k*x,y,.476],m:'guma',przod:1},
+        {r:.015,a:[k*.29,-.02,.56],b:[k*.29,2.02,.56],m:'stal',przod:1},{r:.023,a:[k*.29,-.02,.56],b:[k*.29,.92,.56],m:'rama',przod:1},{size:[.07,.12,.07],at:[k*.29,y,.56],m:'rama',przod:1},{size:[.05,.05,.30],at:[k*.29,2.02,.69],m:'rama',przod:1},{size:[.07,.05,1.24],at:[k*.33,-.045,.28],m:'rama'}]),
+      {size:[.56,.07,.05],at:[0,y,.555],m:'rama',przod:1},{size:[.24,.13,.03],at:[0,y-.20,.535],m:'rama',przod:1},{size:[.05,.2,.04],at:[0,y-.1,.55],m:'rama',przod:1},{size:[.74,.05,.07],at:[0,-.045,.88],m:'rama'},{size:[.63,.05,.05],at:[0,2.02,.84],m:'rama',przod:1},
+      {size:[.72,.055,.74],at:[0,-.0275,-.05],m:'plyta',zaokr:.01},...nizej(KOLUMNA(.84,2.16),-.07)]}}
 });
 /* ================= klatka =================
    Założenia techniki: wyciskanie – łokcie 45–60° od tułowia, na dole przedramiona pionowo, sztanga dotyka dolnej części klatki i kończy nad barkami; rozpiętki – stałe zgięcie łokcia 10–20°,
@@ -271,7 +305,7 @@ function sztanga(c,u,prev,st,root,nogi,dot,x=.385,tor=1.7,pion=0){
   const zg=pion?D.z:sh.z+.03, dx=x+sh.x, gora=sh.y+Math.sqrt(.553*.553-dx*dx-(zg-sh.z)**2), bar=new V(0,mix(D.y,gora,u),mix(D.z,zg,1-Math.pow(1-u,tor)));
   const e=new V(mix(-x-.02,(-x+sh.x)/2-.03,u),mix(D.y-.30,(gora+sh.y)/2-.01,u),mix(D.z+(st<-100?.05:.018),(zg+sh.z)/2+.02,u)); e.wy=9;
   return {...chwyt(base,root,new V(-x,bar.y,bar.z),new V(-1,0,0),e,prev||[10,60,0,100,-150,0,0],[mix(5,88,u),mix(55,10,u),0,mix(100,12,u),-150,0,0]),bar:bar.toArray()}}
-const NOGI_P=(w0,c)=>{const L=noga(w0,[0,.583,1.1],[-.25,.085,.66],8,c.n); c.n=L.x; return L.ang}, RS=()=>biodro({root:{flexion:-60}},[0,.55,.19]), NOGI_S=(w0,c)=>{const L=noga(w0,RS(),[-.24,.085,.66],8,c.n); c.n=L.x; return L.ang};
+const NOGI_P=(w0,c)=>{const L=noga(w0,[0,.583,1.1],[-.25,.085,.66],15,c.n); c.n=L.x; return L.ang}, RS=()=>biodro({root:{flexion:-60}},[0,.55,.19]), NOGI_S=(w0,c)=>{const L=noga(w0,RS(),[-.24,.085,.66],15,c.n); c.n=L.x; return L.ang};
 /* rozpiętki: dłoń po łuku wokół barku z kierunku d0 do d1; zg = stałe zgięcie łokcia, kciuk = dokąd wskazuje */
 function luk(base,root,u,d0,d1,kciuk,prev,wol,ro=.562,stoi,zg=20){
   let w, sh=staw(base,root,'upper_arm_r',stoi); const a=v3(d0).normalize(), b=v3(d1).normalize(), q=new Q().slerp(new Q().setFromUnitVectors(a,b),u), d=a.clone().applyQuaternion(q), os_=new V().crossVectors(a,b).normalize(), tyl=d.clone().applyAxisAngle(os_,-90*rad);
@@ -281,14 +315,14 @@ function luk(base,root,u,d0,d1,kciuk,prev,wol,ro=.562,stoi,zg=20){
   w=chwyt(base,root,sh.clone().addScaledVector(d,ro),al,e,w?w.x:prev,wol,stoi); sh=staw(w.ang,root,'upper_arm_r',stoi)}
   return w}
 /* postać w wykroku przy bramie: prawa stopa z przodu, lewa z tyłu na palcach */
-function wykrok(c,w0,hy=.872){const root=biodro(w0,[0,hy,0]), P=noga(w0,root,[-.12,.085,.20],6,c.p,-.0), L=noga(w0,root,[-.12,.136,-.30],8,c.l,.0,22); c.p=P.x;c.l=L.x;
+function wykrok(c,w0,hy=.872){const root=biodro(w0,[0,hy,0]), P=noga(w0,root,[-.12,.085,.20],7,c.p,-.0), L=noga(w0,root,[-.12,.136,-.30],10,c.l,.0,22); c.p=P.x;c.l=L.x;
   const nogi={}; for(const [k,a] of Object.entries(P.ang))nogi[k+'_r']=a; for(const [k,a] of Object.entries(L.ang))nogi[k+'_l']=a; nogi.toes_l={extension:22}; return {root,base:{...both({...GRIP,...w0}),...nogi}}}
 const BRAMA=y=>[{r:.0035,z:'brama',a:[-1.10,y,-.16],b:[0,1,0],m:'linka'},...[-1,1].flatMap(s=>[{size:[.07,2.2,.07],at:[s*1.18,1.1,-.24],m:'rama'},{size:[.07,.07,.10],at:[s*1.14,y,-.19],m:'stal'},{r:.045,a:[s*1.10-.012,y,-.19],b:[s*1.10+.012,y,-.19],m:'guma'},{size:[.10,.045,.62],at:[s*1.18,.0225,-.24],m:'rama'},
   ...Array.from({length:7},(_,i)=>({size:[.12,.03,.22],at:[s*1.18,.09+i*.034,-.40],m:'plyta'})),...Array.from({length:5},(_,i)=>({size:[.12,.03,.22],at:[s*1.18,.334+i*.034,-.40],m:'plyta',z:'stos'})),{r:.010,a:[s*1.18,.04,-.40],b:[s*1.18,2.16,-.40],m:'stal'},{size:[.07,.06,.24],at:[s*1.18,2.17,-.33],m:'rama'}]),{size:[2.43,.07,.07],at:[0,2.2,-.24],m:'rama'}];
 const OPARTY=()=>[...SIEDZISKO(.02),{size:[.28,.62,.08],at:[0,.86,-.168],m:'skaj',zaokr:.03},{size:[.07,1.52,.07],at:[0,.78,-.31],m:'rama'}];
 /* pompki: ciało to prosta deska, która obraca się wokół palców stóp; pal = wysokość podparcia palców, k = pochylenie ciała (głowa wyżej = plus) */
 function pompka(u,prev,pal,k0,k1,cofnij,szyja){
-  const k=mix(k0,k1,u), w0={root:{flexion:90-k},scapula:{protraction:mix(-12,12,u)},neck_01:{flexion:szyja},head:{flexion:szyja},thigh:{flexion:0,abduction:1},shin:{flexion:2},foot:{dorsiflexion:14},toes:{extension:mix(72,72,u)}};
+  const k=mix(k0,k1,u), w0={root:{flexion:90-k},scapula:{protraction:mix(-12,12,u)},neck_01:{flexion:szyja},head:{flexion:szyja},thigh:{flexion:0,abduction:1,rotation:-7},shin:{flexion:2},foot:{dorsiflexion:14},toes:{extension:mix(72,72,u)}};
   const b=both({...OTWARTA,...w0}), t=staw(b,[0,0,0],'toes_r'), root=[0,pal+.022-t.y,-.80-t.z], sh=staw(b,root,'upper_arm_r');
   const w1={...w0,root:{flexion:90-k0}}, t1=staw(both(w1),[0,0,0],'toes_r'), s0=staw(both(w1),[0,pal+.022-t1.y,-.80-t1.z],'upper_arm_r'), H=new V(-.36,0,s0.z-cofnij);
   const e=new V(mix(-.42,-.295,u),mix(.27,(sh.y)/2+.02,u),mix(sh.z-.19,(H.z+sh.z)/2-.03,u)); e.wy=9; e.palce=new V(Math.sin(.3),0,Math.cos(.3)); e.wiele=!prev; e.podloga=[.030,.042];
@@ -305,20 +339,20 @@ Object.assign(CW,{
   lawkasz:{czas:[1.3,.3,2.0,.35],kamera:[38,20,4.15,.62,.02],klatka(u,prev){return sztanga(this,u,prev,-90,[0,.583,1.1],NOGI_P,[1.24,.134])},sprzet:()=>[...SZTANGA(),...LAWKA(),...STOJAKI(-.50,1.0)]},
   skossz:{czas:[1.3,.3,2.0,.35],kamera:[36,15,4.2,.74,.02],klatka(u,prev){return sztanga(this,u,prev,-60,RS(),NOGI_S,[1.305,.130],.385,1.5)},sprzet:()=>[...SZTANGA(),...LAWKA_SKOS(),...STOJAKI(-.52,1.28)]},
   ujemsz:{czas:[1.3,.3,2.0,.35],kamera:[42,17,4.2,.72,.10],
-    klatka(u,prev){const root=biodro({root:{flexion:-110}},[0,.80,.20]); return sztanga(this,u,prev,-110,root,(w0,c)=>{const L=noga(w0,root,[-.13,.46,.735],4,c.n,.0,24); c.n=L.x; return L.ang},[1.215,.133])},
+    klatka(u,prev){const root=biodro({root:{flexion:-110}},[0,.80,.20]); return sztanga(this,u,prev,-110,root,(w0,c)=>{const L=noga(w0,root,[-.13,.46,.735],7,c.n,.0,24); c.n=L.x; return L.ang},[1.215,.133])},
     sprzet:()=>{const r=biodro({root:{flexion:-110}},[0,.80,.20]), p=(y,z)=>obroc(-110,r,[0,y,z]); return [...SZTANGA(),{size:[.29,.98,.075],at:p(1.29,-.193),obrot:[-110,0,0],m:'skaj',zaokr:.03},{size:[.07,.9,.05],at:p(1.27,-.255),obrot:[-110,0,0],m:'rama'},{r:.024,a:p(1.62,-.26),b:[0,.05,-.44],m:'rama'},{r:.026,a:p(.93,-.26),b:[0,.05,.30],m:'rama'},
       {size:[.05,.045,1.22],at:[0,.03,.12],m:'rama'},{size:[.42,.045,.07],at:[0,.0225,-.46],m:'rama'},{size:[.42,.045,.07],at:[0,.0225,.70],m:'rama'},{size:[.05,.72,.05],at:[0,.40,.60],m:'rama'},{r:.055,f:.01,a:[-.27,.79,.565],b:[.27,.79,.565],m:'skaj'},{size:[.045,.045,.26],at:[0,.545,.72],m:'rama'},{r:.045,f:.01,a:[-.27,.555,.815],b:[.27,.555,.815],m:'skaj'}]}},
   smithpl:{czas:[1.3,.3,2.0,.35],kamera:[36,16,4.35,.76,-.02],klatka(u,prev){return sztanga(this,u,prev,-90,[0,.583,1.1],NOGI_P,[1.25,.134],.385,1.7,1)},
     sprzet:()=>{const z=1.1-1.25; return [...SZTANGA(.15,.68,.86),...LAWKA(),...[-1,1].flatMap(s=>[{r:.019,a:[s*.56,.05,z],b:[s*.56,1.62,z],m:'stal'},{r:.034,f:.004,a:[s*.56,-.05,0],b:[s*.56,.05,0],m:'guma',z:'drazek'},{size:[.06,1.67,.06],at:[s*.56,.835,z-.30],m:'rama'},{size:[.06,.05,.80],at:[s*.56,.025,z-.02],m:'rama'},{size:[.05,.05,.33],at:[s*.56,1.63,z-.15],m:'rama'}]),{size:[1.12,.06,.06],at:[0,1.64,z-.30],m:'rama'}]}},
   klmasz:{czas:[1.2,.35,1.9,.35],kamera:[40,13,4.0,.80,.06],
     klatka(u,prev){
-      const w0={scapula:{protraction:mix(-13,2,u),elevation:-2}}, root=biodro(w0,[0,.53,0]), L=noga(w0,root,[-.20,.085,.38],10,this.n); this.n=L.x; const base=both({...GRIP,...w0,...L.ang}), P=new V(-.33,1.60,.33), l=.725, a=mix(-10.5,13,u), d=new V(0,-Math.cos(a*rad),Math.sin(a*rad)), h=P.clone().addScaledVector(d,l), sh=staw(base,root,'upper_arm_r');
+      const w0={scapula:{protraction:mix(-13,2,u),elevation:-2}}, root=biodro(w0,[0,.53,0]), L=noga(w0,root,[-.20,.085,.38],13,this.n); this.n=L.x; const base=both({...GRIP,...w0,...L.ang}), P=new V(-.33,1.60,.33), l=.725, a=mix(-10.5,13,u), d=new V(0,-Math.cos(a*rad),Math.sin(a*rad)), h=P.clone().addScaledVector(d,l), sh=staw(base,root,'upper_arm_r');
       const e=new V(mix(-.405,-.32,u),mix(.835,.90,u),mix(h.z-.295,(h.z+sh.z)/2-.02,u)); e.wy=9;
       return {...chwyt(base,root,h,new V(-1,0,0),e,prev||[-10,50,0,90,-150,0,0],[mix(-10,75,u),mix(50,15,u),0,mix(90,15,u),-150,0,0]),bar:[0,0,0],stos:.2*u,ram:[...P.toArray(),...os([1,0,0],-a)]}},
     sprzet:()=>[...OPARTY(),{r:.021,a:[-.13,0,0],b:[-.13,-.725,0],m:'rama',z:'ram'},{r:.0165,a:[-.14,-.725,0],b:[.085,-.725,0],m:'guma',z:'ram'},{r:.036,f:.005,a:[-.16,0,0],b:[-.10,0,0],m:'guma',z:'ram'},{r:.02,a:[-.47,1.60,.33],b:[.47,1.60,.33],m:'stal'},{size:[.07,.06,.90],at:[0,1.60,-.10],m:'rama'},{size:[.07,.05,.55],at:[0,.03,-.28],m:'rama'},...KOLUMNA(-.55,1.63)]},
   klmaszs:{czas:[1.2,.35,1.9,.35],kamera:[42,12,4.1,.84,.0],
     klatka(u,prev){
-      const st=-22, w0={root:{flexion:st},scapula:{protraction:mix(-13,2,u),elevation:mix(-2,2,u)},neck_01:{flexion:6},head:{flexion:6}}, root=biodro(w0,[0,.53,.08]), L=noga(w0,root,[-.20,.085,.46],10,this.n); this.n=L.x; const base=both({...GRIP,...w0,...L.ang}), sh=staw(base,root,'upper_arm_r');
+      const st=-22, w0={root:{flexion:st},scapula:{protraction:mix(-13,2,u),elevation:mix(-2,2,u)},neck_01:{flexion:6},head:{flexion:6}}, root=biodro(w0,[0,.53,.08]), L=noga(w0,root,[-.20,.085,.46],13,this.n); this.n=L.x; const base=both({...GRIP,...w0,...L.ang}), sh=staw(base,root,'upper_arm_r');
       const H0=new V(...obroc(st,root,[-.35,1.325,.185])), P=new V(-.35,H0.y+.52,H0.z-.50), r0=H0.clone().sub(P), a=mix(0,-30,u), h=r0.clone().applyAxisAngle(new V(1,0,0),a*rad).add(P);
       const e=new V(mix(-.42,-.33,u),mix(H0.y-.20,(h.y+sh.y)/2-.03,u),mix(H0.z-.215,(h.z+sh.z)/2,u)); e.wy=9; 
       return {...chwyt(base,root,h,new V(-1,0,0),e,prev||[10,50,0,100,-150,0,0],[mix(10,105,u),mix(50,20,u),0,mix(100,15,u),-150,0,0]),bar:[0,0,0],stos:.2*u,ram:[...P.toArray(),...os([1,0,0],a)]}},

@@ -123,7 +123,7 @@ function ustawSprzet(z,cw){
   for(const p of cw.sprzet){
     const m=new T.Mesh(p.size?new T.RoundedBoxGeometry(...p.size,3,p.zaokr||Math.min(.012,Math.min(...p.size)*.25)):walec(p.r,p.f),z.mats[p.m]); m.castShadow=m.receiveShadow=true;
     if(p.z==='rece'){for(const s of ['r','l']){const k=m.clone(), f=s==='r'?1:-1, o=z.ruchy.dlon.offset, w=z.ruchy.dlon.os, at=(v,t)=>v.set((o[0]+w[0]*t)*f,o[1]+w[1]*t,o[2]+w[2]*t); roz(k,at(_a,p.a),at(_b,p.b)); z.K['hand_'+s].add(k); z.wRece.push(k)} continue}
-    if(p.z==='ram'){for(const f of [1,-1]){const k=m.clone(); if(p.size){k.position.set(p.at[0]*f,p.at[1],p.at[2]); if(p.obrot)k.rotation.set(p.obrot[0]*RAD,p.obrot[1]*RAD*f,p.obrot[2]*RAD*f)} else roz(k,_a.set(p.a[0]*f,p.a[1],p.a[2]),_b.set(p.b[0]*f,p.b[1],p.b[2])); jazda[f>0?'ram_r':'ram_l'].add(k)} continue}
+    if(p.z==='ram'){for(const f of [1,-1]){const k=m.clone(); if(p.size){k.position.set(p.at[0]*f,p.at[1],p.at[2]); if(p.obrot)k.rotation.set(p.obrot[0]*RAD,p.obrot[1]*RAD*f,p.obrot[2]*RAD*f)} else roz(k,_a.set(p.a[0]*f,p.a[1],p.a[2]),_b.set(p.b[0]*f,p.b[1],p.b[2])); if(p.przod)z.przod.push(k); jazda[f>0?'ram_r':'ram_l'].add(k)} continue}
     if(p.z==='brama'){for(const s of ['r','l']){const k=[m.clone(),m.clone(),m.clone()]; z.sprzet.add(...k); z.bramy.push({k,s,a:new T.Vector3(p.a[0]*(s==='r'?1:-1),p.a[1],p.a[2])})} continue}
     if(p.z==='lina'){for(const s of ['r','l']){const k=m.clone(); z.sprzet.add(k); z.liny.push({m:k,s,t:p.t})} continue}
     if(p.size){m.position.set(...p.at); if(p.obrot)m.rotation.set(...p.obrot.map(x=>x*RAD))} else roz(m,_a.set(...p.a),_b.set(...p.b));
@@ -159,12 +159,23 @@ const lagodnie=x=>x*x*(3-2*x);
 function faza(czas,t){const [a,b,c,d]=czas; t%=a+b+c+d; return t<a?lagodnie(t/a):t<a+b?1:t<a+b+c?1-lagodnie((t-a-b)/c):0}
 
 /* ================= to, co widzi index.html ================= */
-const st={id:null,box:null,cw:null,t:0,gra:true,az:0,v:0,raf:0,ost:0,nr:0,wolne:0,ile:0};
+/* az/el: obrót w bok i góra–dół (°), v/ve: rozpęd po puszczeniu, zoom: powiększenie, cel: punkt, na który patrzy kamera, do: dokąd ma dopłynąć powiększenie po puszczeniu palców */
+const st={id:null,box:null,cw:null,t:0,gra:true,az:0,el:0,v:0,ve:0,zoom:1,cel:new T.Vector3(),do:null,raf:0,ost:0,nr:0,wolne:0,ile:0};
+const ELMIN=-4, ELMAX=86, ZMAX=5, POL=Math.tan(12*RAD), ogr=(x,a,b)=>Math.min(b,Math.max(a,x));
+const dal=()=>st.cw.kamera[2]*1.16*Math.max(1,1/sc.cam.aspect); /* węższe okienko: dalej, żeby ręce się mieściły */
+const srodek=()=>_d.set(0,st.cw.kamera[3],st.cw.kamera[4]);
+/* wektor w płaszczyźnie ekranu: x w prawo, y w górę */
+const ekran=(x,y)=>{const a=st.az*RAD, e=st.el*RAD; return new T.Vector3(x*Math.cos(a)-y*Math.sin(a)*Math.sin(e),y*Math.cos(e),-x*Math.sin(a)-y*Math.cos(a)*Math.sin(e))};
+const skala=()=>2*dal()*POL/st.zoom/sc.h; /* ile metrów ma jeden piksel */
+/* powiększony obraz daje się przesunąć tylko do brzegu kadru; bez powiększenia wraca na środek */
+function wKadrze(cel,zoom){const c=srodek(), o=cel.clone().sub(c), m=Math.max(0,dal()*POL*1.15*(1-1/zoom)), l=o.length(); return l>m?c.clone().addScaledVector(o,l?m/l:0):cel}
+/* zmiana powiększenia tak, żeby punkt pod palcami (piksele od środka, y w górę) został na miejscu */
+const przybliz=(zoom,x,y)=>{const k=skala(), n=k*st.zoom/zoom; return st.cel.clone().add(ekran(x*(k-n),y*(k-n)))};
 function rysuj(){
-  const z=sc; if(!z||!st.cw)return; const [,el,d0,cy,cz]=st.cw.kamera, d=d0*1.16*Math.max(1,1/z.cam.aspect), /* węższe okienko: dalej, żeby ręce się mieściły */ a=st.az*RAD, e=el*RAD;
+  const z=sc; if(!z||!st.cw)return; const d=dal(), a=st.az*RAD, e=st.el*RAD, c=st.cel;
   poza(z,st.cw,st.id,faza(st.cw.czas,st.t));
-  z.cam.position.set(Math.sin(a)*Math.cos(e)*d,cy+Math.sin(e)*d,cz+Math.cos(a)*Math.cos(e)*d); z.cam.lookAt(0,cy,cz);
-  const zPrzodu=Math.cos(a)>.75; z.przod.forEach(m=>{m.visible=!zPrzodu});
+  z.cam.position.set(c.x+Math.sin(a)*Math.cos(e)*d,c.y+Math.sin(e)*d,c.z+Math.cos(a)*Math.cos(e)*d); z.cam.lookAt(c); if(z.cam.zoom!==st.zoom){z.cam.zoom=st.zoom;z.cam.updateProjectionMatrix()}
+  const zPrzodu=Math.cos(a)*Math.cos(e)>.74; z.przod.forEach(m=>{m.visible=!zPrzodu});
   z.sw.rotation.y=a; z.s.environmentRotation.y=a; z.obraz();
 }
 /* Słabszy telefon: gdy przez ok. 1,5 s ruch idzie wolniej niż 40 klatek/s, obraz schodzi o stopień ostrości (2 → 1,5 → 1). */
@@ -176,29 +187,43 @@ function klatka(teraz){
   st.raf=0; if(!sc||!st.box||!st.box.isConnected||document.hidden)return;
   const dt=Math.min(.05,(teraz-st.ost)/1000||0); st.ost=teraz; tempo(dt);
   if(st.gra){st.t+=dt;sc.uT.value+=dt}
-  if(!st.trzyma&&Math.abs(st.v)>.02){st.az+=st.v*dt*60; st.v*=Math.pow(.92,dt*60)}else if(!st.trzyma)st.v=0;
-  rysuj(); if(st.gra||st.trzyma||st.v)puls(1);
+  if(!st.trzyma){const h=Math.pow(.92,dt*60); st.az+=st.v*dt*60; st.el=ogr(st.el+st.ve*dt*60,ELMIN,ELMAX); st.v=Math.abs(st.v)>.02?st.v*h:0; st.ve=Math.abs(st.ve)>.02?st.ve*h:0}
+  if(st.do&&st.cw){const k=RUCH_MNIEJ.matches?1:1-Math.exp(-dt*13); st.zoom*=Math.pow(st.do.zoom/st.zoom,k); st.cel.lerp(st.do.cel,k); if(Math.abs(st.zoom/st.do.zoom-1)<.002&&st.cel.distanceTo(st.do.cel)<.001){st.zoom=st.do.zoom;st.cel.copy(st.do.cel);st.do=null}}
+  rysuj(); if(st.gra||st.trzyma||st.v||st.ve||st.do)puls(1);
 }
 function puls(dalej){if(!st.raf){if(!dalej)st.ost=performance.now();st.raf=requestAnimationFrame(klatka)}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st.box)puls()});
 
 function rozmiar(){const z=sc, w=st.box.clientWidth, h=st.box.clientHeight; if(!w||!h)return; if(z.w!==w||z.h!==h){z.w=w;z.h=h;z.r.setSize(w,h,false);z.cam.aspect=w/h;z.cam.updateProjectionMatrix()}}
+const RUCH_MNIEJ=matchMedia('(prefers-reduced-motion: reduce)');
+/* Jeden palec obraca (w bok i góra–dół), dwa przybliżają i przesuwają, podwójne dotknięcie przybliża albo wraca do całości. */
 function palec(el){
-  let x=0; if(el._palec)return; el._palec=true;
-  el.addEventListener('pointerdown',e=>{x=e.clientX;st.trzyma=true;st.v=0;try{el.setPointerCapture(e.pointerId)}catch(_){}puls()});
-  el.addEventListener('pointermove',e=>{if(!st.trzyma)return;const d=(x-e.clientX)*.55;x=e.clientX;st.az+=d;st.v=d});
-  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>el.addEventListener(n,()=>{st.trzyma=false;puls()}));
+  if(el._palec)return; el._palec=true; const P=new Map(); let m=null, droga=0, dwa=false, tap=null, kiedy=0;
+  const srod=()=>{const a=[...P.values()], b=el.getBoundingClientRect(); return {x:a.reduce((s,q)=>s+q.x,0)/a.length-b.left-b.width/2,y:b.top+b.height/2-a.reduce((s,q)=>s+q.y,0)/a.length,d:a.length>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0}};
+  const wroc=(zoom,cel)=>{zoom=ogr(zoom,1,ZMAX); if(zoom<1.04)zoom=1; st.do={zoom,cel:wKadrze(cel,zoom).clone()}};
+  el.addEventListener('pointerdown',e=>{if(P.size>1||!st.cw)return; try{el.setPointerCapture(e.pointerId)}catch(_){} if(P.size)dwa=true;else{droga=0;dwa=false} P.set(e.pointerId,{x:e.clientX,y:e.clientY}); m=srod(); st.trzyma=true; st.v=st.ve=0; st.do=null; puls()});
+  el.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!st.cw)return; P.set(e.pointerId,{x:e.clientX,y:e.clientY}); const n=srod(), dx=n.x-m.x, dy=n.y-m.y; kiedy=performance.now(); droga+=Math.hypot(dx,dy);
+    if(n.d&&m.d){const zoom=ogr(st.zoom*n.d/m.d,.8,ZMAX*1.15); st.cel.copy(przybliz(zoom,m.x,m.y)); st.zoom=zoom; const k=skala(); st.cel.sub(ekran(dx*k,dy*k)); st.cel.copy(wKadrze(st.cel,Math.max(1,zoom)))}
+    else{const w=1/Math.sqrt(st.zoom); st.v=-dx*.55*w; st.ve=-dy*.45*w; st.az+=st.v; st.el=ogr(st.el+st.ve,ELMIN,ELMAX)} m=n});
+  const koniec=e=>{if(!P.delete(e.pointerId))return; if(P.size){m=srod();st.v=st.ve=0;return} st.trzyma=false; if(!st.cw)return; if(performance.now()-kiedy>60)st.v=st.ve=0;else st.ve*=.5; /* palec zatrzymany przed puszczeniem: bez rozpędu */
+    if(dwa){st.v=st.ve=0;wroc(st.zoom,st.cel);tap=null}
+    else if(droga<8&&e.type==='pointerup'){const q=tap, t=performance.now(); st.v=st.ve=0; if(q&&t-q.t<320&&Math.hypot(q.x-e.clientX,q.y-e.clientY)<40){tap=null; if(st.zoom>1)wroc(1,st.cel);else wroc(2.4,przybliz(2.4,m.x,m.y))}else tap={t,x:e.clientX,y:e.clientY}}
+    puls()};
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>el.addEventListener(n,koniec));
+  el.addEventListener('wheel',e=>{if(!e.ctrlKey||!st.cw)return; e.preventDefault(); const b=el.getBoundingClientRect(), zoom=ogr(st.zoom*Math.exp(-e.deltaY*.01),1,ZMAX), c=przybliz(zoom,e.clientX-b.left-b.width/2,b.top+b.height/2-e.clientY); st.do=null; st.zoom=zoom; st.cel.copy(wKadrze(c,zoom)); puls()},{passive:false}); /* rozsuwanie palców na gładziku */
 }
-export function stop(){cancelAnimationFrame(st.raf);st.raf=0;st.box=null;st.id=null;st.cw=null;st.trzyma=false;st.v=0;st.nr++}
+export function stop(){cancelAnimationFrame(st.raf);st.raf=0;st.box=null;st.id=null;st.cw=null;st.trzyma=false;st.v=st.ve=0;st.do=null;st.nr++}
 /* Wkłada model do pudełka. To samo ćwiczenie po przerysowaniu okienka: ruch i obrót zostają. */
 export async function mount(box,id,main,help,gra){
   const nowe=st.id!==id, nr=nowe?++st.nr:st.nr; st.box=box; st.id=id;
   if(nowe){st.cw=null;st.gra=gra}
   const z=await scena(); await korekty(z,id); if(nr!==st.nr||st.box!==box)return false;
-  if(nowe||!st.cw){maluj(z,main,help); st.cw=przygotuj(z,id); st.az=st.cw.kamera[0]; st.t=st.gra?0:st.cw.czas[0]; st.v=0}
+  if(nowe||!st.cw){maluj(z,main,help); st.cw=przygotuj(z,id); st.az=st.cw.kamera[0]; st.el=st.cw.kamera[1]; st.zoom=1; st.cel.copy(srodek()); st.do=null; st.t=st.gra?0:st.cw.czas[0]; st.v=st.ve=0}
   box.prepend(z.r.domElement); palec(z.r.domElement); rozmiar(); rysuj(); puls(); return true;
 }
 export const graj=on=>{st.gra=on;puls()};
 export const rozmiarZmieniony=()=>{if(st.box&&sc){rozmiar();puls()}};
-/* do podglądu przy ustawianiu ruchów: dowolna faza i kąt */
-export const podglad=(u,az)=>{st.gra=false;const c=st.cw.czas;let lo=0,hi=1;for(let i=0;i<30;i++){const m=(lo+hi)/2;lagodnie(m)<u?lo=m:hi=m}st.t=lo*c[0];st.az=az;rysuj()};
+/* do podglądu przy ustawianiu ruchów: dowolna faza, kąt, wysokość i powiększenie */
+export const podglad=(u,az,el,zoom=1)=>{st.gra=false;const c=st.cw.czas;let lo=0,hi=1;for(let i=0;i<30;i++){const m=(lo+hi)/2;lagodnie(m)<u?lo=m:hi=m}st.t=lo*c[0];st.az=az;st.el=el??st.cw.kamera[1];st.zoom=zoom;st.cel.copy(srodek());rysuj()};
+/* do testów: skąd teraz patrzy kamera */
+export const widok=()=>({az:st.az,el:st.el,zoom:st.zoom,cel:st.cel.toArray(),spokoj:!st.do&&!st.v&&!st.ve});
