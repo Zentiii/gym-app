@@ -39,9 +39,9 @@ def uklad(s): # uklad rownan dla jednego barku: s=1 lewy (x>0), s=-1 prawy
     Lm=np.zeros((N_,N_)); a_=nr[Ei]; b_=nr[Ej]; np.add.at(Lm,(a_,a_),we); g_=b_>=0; np.add.at(Lm,(a_[g_],b_[g_]),-we[g_]); Lm[np.arange(N_),np.arange(N_)]+=mk; Li=np.linalg.inv(Lm); print('ARAP punktow',N_,round(time.time()-t0,1),'s',flush=True)
     return ID,Ei,Ej,we,mk,a_,b_,g_,Li,V[Ei]-V[Ej],np.searchsorted(a_,np.arange(N_))
 UKL={1:uklad(1)}; lus=np.array([kd.find(LU[i])[1] for i in UKL[1][0]])
-def niesym(cw): # czy ruch jest rozny po obu stronach (np. praca jedna reka)
+def niesym(cw): # czy ruch jest rozny po obu stronach (np. praca jedna reka, na zmiane albo skret tulowia); sprawdza kazda klatke
     q=lambda k,f:np.array(cw['ruch'][k][f*4:f*4+4] if k in cw['ruch'] else cw['stale'].get(k,[0,0,0,1]),float)
-    return any(abs(cw['root'][f*3])>1e-4 or any(np.abs(q(k[0],f)-q(k[0][:-2]+'_l',f)*[1,-1,-1,1]).max()>2e-3 for k in K if k[0].endswith('_r') and k[0].startswith(('upper_arm','forearm','scapula','thigh'))) for f in (0,cw['klatki']-1))
+    return any(abs(cw['root'][f*3])>1e-4 or any(np.abs(q(k[0],f)-q(k[0][:-2]+'_l',f)*[1,-1,-1,1]).max()>2e-3 for k in K if k[0].endswith('_r') and k[0].startswith(('upper_arm','forearm','scapula','thigh'))) or any(np.abs(q(k[0],f)[1:3]).max()>2e-3 for k in K if k[0].startswith(('root','pelvis','spine'))) for f in range(cw['klatki']))
 def arap(Q,obie=False):
     X=Q.copy()
     for s in ((1,-1) if obie else (1,)):

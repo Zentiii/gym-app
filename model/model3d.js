@@ -9,8 +9,10 @@ const url=f=>new URL(f,import.meta.url), RAD=Math.PI/180, mix=(a,b,t)=>a+(b-a)*t
 async function pobierz(f){const r=await fetch(url(f)); if(!r.ok)throw Error(f+' '+r.status); return r}
 const json=f=>pobierz(f).then(r=>r.json()), gz=async f=>new Response((await pobierz(f)).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 
-/* Które pole świeci: środek pleców to jedna plama z dolnym czworobocznym, a boczny i przedni bark razem dają jedną poświatę. */
+/* Które pole świeci: środek pleców to jedna plama z dolnym czworobocznym, a boczny i przedni bark razem dają jedną poświatę.
+   Głębokie mięśnie brzucha są pod mięśniem prostym i nie mają własnego pola: gdy to one pracują najmocniej, świeci prosty. */
 function pola(main,help){
+  if(main.includes('gleb')){main=[...new Set([...main,'brzuch'])]; help=help.filter(k=>k!=='brzuch')}
   const razem=main.includes('barkb')&&help.includes('barkp'), n=k=>k==='srodek'?'plecy':razem&&k==='barkb'?'barkbs':razem&&k==='barkp'?'barkpb':k;
   return [main.map(n),help.map(n)];
 }
@@ -43,7 +45,7 @@ async function zbuduj(){
 key.castShadow=true; key.shadow.mapSize.set(1024,1024); Object.assign(key.shadow.camera,{left:-1.3,right:1.3,top:1.4,bottom:-1.4,near:.5,far:7}); key.shadow.bias=-.0003; key.shadow.normalBias=.012; key.shadow.radius=6;key.shadow.blurSamples=14;
   const g=(await new T.GLTFLoader().parseAsync(glb,'')).scene, K={}, cialo=[]; g.traverse(o=>{if(o.isSkinnedMesh)cialo.push(o); if(o.isBone)K[o.name]=o}); s.add(g);
   const geo=cialo[0].geometry, nv=geo.attributes.position.count, SX=(m=>-m[12]/m[0])(cialo[0].skeleton.boneInverses[0].elements);
-  const MB=new Uint8Array(mb), aM=new T.BufferAttribute(new Uint8Array(nv*4),4,true); geo.setAttribute('aM',aM);
+  const MB=new Uint8Array(mb), aM=new T.BufferAttribute(new Uint8Array(nv*4),4,true); geo.setAttribute('aM',aM); const aS=new T.BufferAttribute(new Uint8Array(nv*4),4,true); geo.setAttribute('aS',aS); /* pośladki: jedyne mięśnie, które świecą przez spodenki */
   const uP={value:0}, uOn={value:1}, uSl={value:.82}, uT={value:0}, uK={value:0}, uKq={value:new T.Vector2(LK.kx,LK.kn)}, uR={value:new T.Vector2()}, uNg={value:0};
   const T_AO=`vec2 aoT=texture2D(aoMap,vAoMapUv).rg; float ao=mix(aoT.r,aoT.g,vR); ao=mix(ao,max(ao,.85),uNg*(1.-smoothstep(.88,1.02,vP.y))); /* cień w kroczu policzony dla stania: przy rozstawionych nogach znika */ reflectedLight.indirectDiffuse*=ao; reflectedLight.indirectSpecular*=ao;`;
   /* 8 kości na punkt i poprawka zginania: shader miesza dwie sąsiednie fazy ruchu */
@@ -52,12 +54,12 @@ key.castShadow=true; key.shadow.mapSize.set(1024,1024); Object.assign(key.shadow
   .replace('#include <skinning_vertex>',`mat4 n8=getBoneMatrix(joints_1.x)*weights_1.x+getBoneMatrix(joints_1.y)*weights_1.y+getBoneMatrix(joints_1.z)*weights_1.z+getBoneMatrix(joints_1.w)*weights_1.w; vec4 v4=skinWeight*(1.-dot(weights_1,vec4(1.))); transformed=(bindMatrixInverse*((v4.x*boneMatX+v4.y*boneMatY+v4.z*boneMatZ+v4.w*boneMatW+n8)*(bindMatrix*vec4(transformed,1.)))).xyz;transformed+=mix(kA,kB,uK).xyz*uKq.x;`)};
   /* Świecenie nakładane po filtrze AgX, żeby go nie odbarwiał. gM = główny (żar: brzeg czerwonawy, środek bursztynowy), gH = pomocniczy (matowy). */
   const mat=new T.MeshStandardMaterial({map:tk,normalMap:tn,aoMap:ta,roughness:.9,metalness:0});
-  mat.onBeforeCompile=sh=>{vs(sh);sh.uniforms.uR=uR;Object.assign(sh.uniforms,{uOn,uP,uSl,uT,uNg});sh.uniforms.uSx={value:SX};sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform vec2 uR;uniform float uSx;varying float vR;attribute vec4 aM;varying vec4 vM;varying vec3 vP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvM=aM;vP=position;vR=mix(uR.y,uR.x,smoothstep(.0,.04,position.x-uSx));');
- sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vR;varying vec4 vM;uniform float uOn,uP,uSl,uNg;uniform float uT;varying vec3 vP;const vec3 e0=vec3(.95,.16,.0),e1=vec3(1.,.27,.0),e2=vec3(1.,.45,.04),e3=vec3(1.,.79,.24);').replace('#include <map_fragment>',`#include <map_fragment>
+  mat.onBeforeCompile=sh=>{vs(sh);sh.uniforms.uR=uR;Object.assign(sh.uniforms,{uOn,uP,uSl,uT,uNg});sh.uniforms.uSx={value:SX};sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform vec2 uR;uniform float uSx;varying float vR;attribute vec4 aM,aS;varying vec4 vM;varying vec2 vS;varying vec3 vP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvM=aM;vS=aS.xy;vP=position;vR=mix(uR.y,uR.x,smoothstep(.0,.04,position.x-uSx));');
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vR;varying vec4 vM;varying vec2 vS;uniform float uOn,uP,uSl,uNg;uniform float uT;varying vec3 vP;const vec3 e0=vec3(.95,.16,.0),e1=vec3(1.,.27,.0),e2=vec3(1.,.45,.04),e3=vec3(1.,.79,.24);').replace('#include <map_fragment>',`#include <map_fragment>
 diffuseColor.rgb=mix(diffuseColor.rgb*(1.+4.*vM.w),mix(mix(vec3(.39,.39,.38),vec3(.43,.43,.42),smoothstep(.8,1.,vP.y)),vec3(.06),step(.5,vM.z)),smoothstep(.25,.75,vM.w)*.9); /* cień namalowany na postaci (cien.py): rozjaśniony, a w najciemniejszych miejscach zastąpiony równym kolorem skóry */
-float sk=1.-step(.5,vM.z), gM=clamp(vM.x,0.,1.), gH=clamp(vM.y,0.,1.), jas=clamp(diffuseColor.g/.50,.35,1.15), aG=smoothstep(.0,.66,gM)*uOn*sk, aH=smoothstep(.0,.80,gH)*uOn*sk, sw=max(aG,aH*uSl);
+float sp=step(.5,vM.z), sk=1., gM=clamp(mix(vM.x,vS.x,sp),0.,1.), gH=clamp(mix(vM.y,vS.y,sp),0.,1.), jas=clamp(diffuseColor.g/.50,.35,1.15), aG=smoothstep(.0,.66,gM)*uOn*sk, aH=smoothstep(.0,.80,gH)*uOn*sk, sw=max(aG,aH*uSl);
  `).replace('#include <colorspace_fragment>',`#include <colorspace_fragment>
-{float L=dot(gl_FragColor.rgb,vec3(.3,.6,.1)), rz=smoothstep(.16,.80,L), przod=clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+{float L=dot(gl_FragColor.rgb,vec3(.3,.6,.1))*mix(1.,1.9,step(.5,vM.z)) /* ciemne spodenki: ten sam żar co na skórze */, rz=smoothstep(.16,.80,L), przod=clamp(dot(normal,normalize(vViewPosition)),0.,1.);
  vec3 dn=normal-nonPerturbedNormal; float wl=clamp(dot(dn,vec3(.35,.75,.55))*2.6-length(dn)*.7,-.6,.4), rel=clamp(mix(.25,1.,rz)*mix(.38,1.,smoothstep(.15,.92,przod))*mix(.8,1.,ao)+wl,0.,1.15);
  float fala=.5+.5*sin(vP.y*46.+sin(vP.x*31.)*1.6+sin(vP.z*27.)*1.4-uT*3.2), moc=mix(.80,1.06,uP);
  float h=(gM*1.10+.10*fala*aG)*moc;
@@ -86,13 +88,13 @@ function obraz(){kopia();mT.uniforms.as.value=cam.aspect;r.setRenderTarget(null)
     for(let n=0;n<2;n++){mR.uniforms.t.value=a.texture;mR.uniforms.p.value.set(1/w,0);q2(mR,b);mR.uniforms.t.value=b.texture;mR.uniforms.p.value.set(0,1/h);q2(mR,a)} z=a.texture});
   mZ.uniforms.o.value=fb;mZ.uniforms.a.value=RT[0][0].texture;mZ.uniforms.b.value=RT[1][0].texture;mZ.uniforms.c.value=RT[2][0].texture;q2(mZ)}
   const sprzet=new T.Group(); s.add(sprzet);
-  return {geo,r,s,cam,sw,K,ruchy,MN,MB,nv,aM,LK,KB:{},at,uP,uT,uK,uR,uNg,uB,uF,pod,st_,obraz,sprzet,wRece:[],kNr:'',
+  return {geo,r,s,cam,sw,K,ruchy,MN,MB,nv,aM,LK,KB:{},at,uP,uT,uK,uR,uNg,uB,uF,aS,pod,st_,obraz,sprzet,wRece:[],kNr:'',
     spocz:Object.fromEntries(Object.entries(K).map(([n,b])=>[n,b.position.clone()])),mats:Object.fromEntries(Object.entries(MAT).map(([k,m])=>[k,new T.MeshStandardMaterial(m)]))};
 }
 
 function maluj(z,main,help){
-  const {MN,MB,nv,aM}=z, a=aM.array, dodaj=(k,c)=>{const q=MN.indexOf(k)*nv; if(q<0)return; /* mięsień głęboki, z wierzchu go nie widać */ for(let i=0;i<nv;i++)a[i*4+c]=Math.max(a[i*4+c],MB[q+i])};
-  a.fill(0); const [m,h]=pola(main,help); m.forEach(k=>dodaj(k,0)); h.forEach(k=>dodaj(k,1)); dodaj('spodenki',2); dodaj('cien',3); aM.needsUpdate=true;
+  const {MN,MB,nv,aM,aS}=z, a=aM.array, b=aS.array, dodaj=(k,c)=>{const q=MN.indexOf(k)*nv; if(q<0)return; /* mięsień głęboki, z wierzchu go nie widać */ for(let i=0;i<nv;i++)a[i*4+c]=Math.max(a[i*4+c],MB[q+i]); if(k==='posl'||k==='odw'){const X=z.geo.attributes.position; for(let i=0;i<nv;i++){const x=Math.min(1,Math.abs(X.getX(i))/.055); b[i*4+c]=Math.max(b[i*4+c],MB[q+i]*(k==="posl"?.2+.8*x*x*(3-2*x):1))}}}; /* dwa pośladki, nie jedna plama */
+  a.fill(0); b.fill(0); const [m,h]=pola(main,help); m.forEach(k=>dodaj(k,0)); h.forEach(k=>dodaj(k,1)); dodaj('spodenki',2); dodaj('cien',3); aM.needsUpdate=aS.needsUpdate=true;
 }
 
 /* Poprawki zginania: kroki całkowite, zapisane jako różnica od średniej sąsiadów na siatce i od poprzedniej fazy (pakuj.py). */
