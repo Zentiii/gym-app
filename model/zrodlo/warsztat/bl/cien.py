@@ -22,4 +22,9 @@ def wyrownaj(maska,gdzie,pc,nazwa):
     low=roz(lum*maska,18)/np.maximum(roz(maska,18),1e-3); w=(gdzie>.9)&(maska>0); cel=np.float64(pc) if pc<1 else np.percentile(low[w],pc); print(nazwa,'typowa jasnosc',cel.round(3),'rozklad',np.percentile(low[w],[1,5,10,25,50,75,95]).round(3))
     z+=(roz(np.clip(cel/np.maximum(low,1e-3),1,5),5)-1)*gdzie
 wyrownaj(sk,rece*(1-nogi),80,'rece'); wyrownaj(sk,nogi,.38,'nogi'); wyrownaj(spod,roz(spod,2)*(1-nogi),75,'spodenki')
+# mala plamka po wewnetrznej stronie kostki: za drobna dla rozmycia wyzej, wiec drugie, wezsze przejscie (tylko okolica kostki, tylko to, co wyraznie ciemniejsze od otoczenia)
+kost=roz((y>.045)*(y<.17)*(X[:,2]<.02)*(ax<.130)*sk,4); jas=lum*z; waski=roz(jas*sk,4)/np.maximum(roz(sk,4),1e-3); szer=roz(jas*sk,60)/np.maximum(roz(sk,60),1e-3); st_=waski/szer
+plama=np.clip((.97-st_)/.10,0,1)*(kost>.3)
+for _ in range(4): plama=np.maximum(plama,lap(plama)) # troche szerzej niz sama plamka
+plama=roz(plama,4)*kost; print('kostka: najciemniejsze miejsce',st_[kost>.9].min().round(2),'otoczenia, ile punktow',int((plama>.5).sum())); z=np.maximum(z,1+4*.72*plama) # od .25 do .75 odtwarzacz zastepuje kolor rowna skora
 o=np.round(np.clip((z-1)/4,0,1)*255).astype(np.uint8)[vi]; G=gzip.compress(np.vstack([M,o[None]]).tobytes(),9); open('../nowa/lmies.gz','wb').write(G); json.dump(names+['cien'],open('../nowa/lmies.json','w')); print('kB',len(G)//1024)

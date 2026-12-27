@@ -68,7 +68,7 @@ ax=np.abs(X0[:,0]); reg_=np.clip(1.7-np.sqrt(((ax-.155)/.105)**2+((X0[:,1]-1.395
 import os; sys.path.insert(0,os.getcwd()); from pakuj import siatka,pakuj; SI=siatka(); KX,KN=2e-4,.03; TYLKO=PR.get('tylko') # {"tylko":["bich"]} = licz tylko te cwiczenia, reszta zostaje
 for cid,cw in R['cwiczenia'].items():
     if TYLKO and cid not in TYLKO: continue
-    fr=np.linspace(0,cw['klatki']-1,PR['klucze']).round().astype(int); C=[];NN=[]; NS=niesym(cw); NS and print(cid,'niesymetryczny: oba barki osobno')
+    fr=np.linspace(0,cw['klatki']-1,cw.get('klucze',PR['klucze'])).round().astype(int); C=[];NN=[]; NS=niesym(cw); NS and print(cid,'niesymetryczny: oba barki osobno')
     for f in fr:
         _,AF,MJ=poza(cw,f); PF=np.einsum('nij,nj->ni',AF[:,:,:3],V)+AF[:,:,3]; Ps=smooth(PF,PR['it']); Q=Ps+np.einsum('nij,nj->ni',ramka(Ps),dl); Q=PF+(Q-PF)*maska[:,None]; Q=arap(Q,NS)
         up=np.clip(((MJ[ia,:,:3]@d0)[1]+.1)/.7,0,1); uV=up

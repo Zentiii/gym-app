@@ -1,9 +1,9 @@
 // Tryb offline: najpierw sieć (żeby zawsze była najnowsza wersja), a bez zasięgu — kopia z pamięci.
 // Zapytania do Google (synchronizacja, fonty) idą zawsze prosto do sieci.
-const CACHE = 'silka-v13';
+const CACHE = 'silka-v14';
 // Duże pliki modelu 3D: zapisują się przy pierwszym otwarciu opisu z animacją i potem zawsze idą z pamięci telefonu.
 // Podmieniasz cokolwiek z tych plików — podbij MODEL.
-const MODEL = 'silka-model-v6';
+const MODEL = 'silka-model-v7';
 const BIG = /\/model\/([a-z_]+\.(bin|webp)|three\.min\.js)$/;
 const ASSETS = ['./', './index.html', './biblioteka.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
   ...Array.from({ length: 12 }, (_, i) => './instrukcja/' + String(i + 1).padStart(2, '0') + '.webp')];

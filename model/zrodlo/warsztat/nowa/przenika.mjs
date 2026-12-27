@@ -14,7 +14,7 @@ let ile=0;
 for(const [id,c] of Object.entries(d)){if(tylko&&!tylko.includes(id))continue; const S=c.sprzet||[], N=c.klatki, r=new Map();
   const st=S.filter(p=>!p.z), ruch=S.filter(p=>['stos','drazek','ram'].includes(p.z)), li=S.filter(p=>p.z==='linka');
   const odbij=p=>({...p,...(p.at?{at:[-p.at[0],p.at[1],p.at[2]],obrot:p.obrot&&[p.obrot[0],-p.obrot[1],-p.obrot[2]]}:{a:[-p.a[0],p.a[1],p.a[2]],b:[-p.b[0],p.b[1],p.b[2]]})});
-  const cz=ruch.flatMap(p=>p.z==='ram'?[[p,1],[odbij(p),-1]]:[[p,0]]).map(([p,s])=>({p,s,pk:punkty(p),w:wnetrze(p)}));
+  const cz=ruch.flatMap(p=>p.z==='ram'?(p.strona?[[p,1]]:[[p,1],[odbij(p),-1]]):[[p,0]]).map(([p,s])=>({p,s,pk:punkty(p),w:wnetrze(p)}));
   const ust=(o,i)=>{if(o.p.z==='stos'){const y=c.stos?c.stos[i]:0; return x=>x.setY(x.y+y)} if(o.p.z==='drazek'){const b=c.drazek.slice(i*3,i*3+3); return x=>x.add(new V(...b))}
     const m=c.ram.slice(i*7,i*7+7), P=new V(m[0]*o.s,m[1],m[2]), q=o.s>0?new Q(m[3],m[4],m[5],m[6]):new Q(m[3],-m[4],-m[5],m[6]); return x=>x.applyQuaternion(q).add(P)};
   const zapisz=(k,g,i)=>{if(g>.004&&(!r.has(k)||r.get(k)[0]<g))r.set(k,[g,i])};
