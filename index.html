@@ -353,6 +353,10 @@ body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(110px 
 .swact{position:absolute;top:0;bottom:0;width:88px;border:0;border-radius:26px;padding:0;color:#fff;font-size:14px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
   opacity:var(--p,0);transform:scale(calc(.7 + .3*var(--p,0)));transition:none}
 .swact.swap{left:0;background:#0A6FE0} .swact.del{right:0;background:#D8322A} .swact:active{filter:brightness(1.15)}
+/* Małe pytanie na środku ekranu (askBox) */
+.overlay.ask{z-index:58} .askwrap{position:fixed;inset:0;z-index:59;display:grid;place-items:center;pointer-events:none}
+.askbox{pointer-events:auto;width:min(310px,100vw - 48px);padding:22px 16px 16px;border-radius:30px;background:#232326;box-shadow:var(--edge),0 24px 60px rgba(0,0,0,.6);text-align:center}
+.askbox h3{font-size:19px;font-weight:700;letter-spacing:-.02em} .askbox p{margin:6px 8px 0;font-size:15px;line-height:1.4;color:var(--dim)} .askbox .row2{margin-top:18px} .askbox .btn{padding:14px 12px} .askbox .btn.ghost{background:var(--panel3)}
 .addex{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;background:var(--f-info);color:var(--t-info);box-shadow:none}
 /* Wybór ćwiczenia do planu: biblioteka z ui.lib.pick, w opisie cel i przyklejony przycisk. */
 .pickfor{font-size:15px;color:var(--dim);line-height:1.4} .pickfor b{color:var(--dt);font-weight:600} .setpage>.pickfor+*{margin-top:16px}
@@ -763,11 +767,11 @@ function render(){
     </div>${t==='trening'?treningTop():''}</div></div>
   <div class="wrap">${ui.saveErr?'<div class="warn savewarn"><span>Dane nie zapisują się w telefonie. Zrób kopię, zanim zamkniesz aplikację.</span><button class="btn" data-act="jsonout">Zapisz kopię</button></div>':''}
   <div data-anim="v:${t==='trening'?'trening|'+ui.date+'|'+ui.day:set?'wiecej|'+(ui.set.sec||''):lib?'lib|'+(ui.lib.part||''):t}" data-at="${set||lib?'push':'view'}" data-dir="${(set&&ui.set.back)||(lib&&ui.lib.back)?-1:1}">${t==='trening'?viewTrening():t==='kalendarz'?viewCalendar():t==='cialo'?viewBody():lib?viewLib():viewSettings()}</div></div>
-  ${ui.chart?chartSheet(ui.chart):ui.info?infoSheet(ui.info):ui.rep&&t==='kalendarz'?repSheet():ui.addAct&&t==='kalendarz'?actSheet():t==='cialo'&&ui.body.form?bodySheet():''}${ui.dp?dpSheet():''}${incOpen()?incSheet():''}
+  ${ui.chart?chartSheet(ui.chart):ui.info?infoSheet(ui.info):ui.rep&&t==='kalendarz'?repSheet():ui.addAct&&t==='kalendarz'?actSheet():t==='cialo'&&ui.body.form?bodySheet():''}${ui.dp?dpSheet():''}${ui.ask?askBox():''}${incOpen()?incSheet():''}
   ${t==='cialo'&&!ui.body.form?`<div class="bodyfab"><div class="wrap"><button class="btn add" data-act="bnew">${ic('plus',18)}Nowy pomiar</button></div></div>`:''}
   ${set||lib?'':bottomNav()}`;
   document.body.dataset.tab=t;
-  document.body.style.overflow=incOpen()||ui.chart||ui.info||ui.dp||ui.rep||ui.addAct||(t==='cialo'&&ui.body.form)?'hidden':'';
+  document.body.style.overflow=incOpen()||ui.ask||ui.chart||ui.info||ui.dp||ui.rep||ui.addAct||(t==='cialo'&&ui.body.form)?'hidden':'';
   rt.querySelectorAll('.sheet').forEach(el=>{if(keep[el.dataset.anim])el.scrollTop=keep[el.dataset.anim]});
   if(fk){const el=[...rt.querySelectorAll('[data-act]')].find(x=>x.dataset.act===fk);if(el)el.focus({preventScroll:true})}
   afterRender(); m3Sync();
@@ -842,7 +846,8 @@ function swipeTo(id,x){
 }
 function dragStart(e){
   const act=e.target.closest('.swact'), el=e.target.closest('.swipe'), id=el&&el.dataset.id;
-  if(ui.swipe&&!act&&ui.swipe.id!==id)swipeTo(ui.swipe.id,0); /* dotknięcie gdzie indziej zasłania przyciski */
+  if(ui.swipe&&!act&&!ui.ask&&ui.swipe.id!==id)swipeTo(ui.swipe.id,0); /* dotknięcie gdzie indziej zasłania przyciski */
+  if(ui.ask)return;
   drag=null; if(!el||act||!e.isPrimary||e.button||el.querySelector('.ex.open'))return;
   drag={id,pid:e.pointerId,x:e.clientX,y:e.clientY,on:false,t:e.timeStamp,v:0};
 }
@@ -893,6 +898,22 @@ function planDel(id){
   const card=el.querySelector('.ex'); el.querySelectorAll('.swact').forEach(b=>anim(b,[{opacity:getComputedStyle(b).opacity},{opacity:0}],{duration:140,fill:'forwards'}));
   leave(go,[anim(card,[{transform:getComputedStyle(card).transform,opacity:1},{transform:'translateX(-110%)',opacity:0}],{duration:240,easing:'cubic-bezier(.4,0,.7,.4)',fill:'forwards'}),
     anim(el,[{height:el.offsetHeight+'px',marginTop:'12px'},{height:'0px',marginTop:'0px'}],{duration:260,delay:90,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'})]);
+}
+/* Pytanie przed usunięciem (ui.ask = {id}). Karta czeka odsłonięta; Anuluj, Wstecz i dotknięcie obok zasłaniają ją z powrotem. */
+function askBox(){
+  const s=findSlot(ui.ask.id); if(!s)return '';
+  return `<div class="overlay ask" data-act="back" data-anim="ov:ask" data-at="fade"></div><div class="askwrap"><div class="askbox" role="alertdialog" aria-modal="true" aria-labelledby="askt" aria-describedby="askd" data-anim="ask" data-at="menu">
+    <h3 id="askt">Usunąć z ${esc(dayById(ui.day).name)}?</h3><p id="askd">${esc(EX(s.cur).name)}</p>
+    <div class="row2"><button class="btn ghost" data-act="back">Anuluj</button><button class="btn danger" data-act="askok">Usuń</button></div></div></div>`;
+}
+const askOut=()=>[anim(document.querySelector('.askbox'),[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.92)'}],{duration:150,easing:'ease-in',fill:'forwards'}),anim(document.querySelector('.overlay.ask'),[{opacity:1},{opacity:0}],{duration:170,easing:'ease-in',fill:'forwards'})];
+function askOpen(id){
+  if(!dayById(ui.day).slots.some(s=>s.id===id))return;
+  openLayer(()=>{ui.ask={id}}); const b=document.querySelector('.askbox .btn.ghost'); if(b)b.focus({preventScroll:true});
+}
+function askYes(){
+  const a=ui.ask; if(!a||a.done)return; a.done=true; /* drugie szybkie dotknięcie nic już nie robi */
+  leave(()=>closeLayers(1,()=>{ui.ask=null; render(); planDel(a.id)}),askOut());
 }
 /* Wybór ćwiczenia: ta sama biblioteka z ui.lib.pick = {day, slot (wymiana) albo null (dodanie)}. Wymiana zaczyna od tej samej partii ciała;
    partia i lista partii to osobne kroki wstecz, dlatego dwa wpisy w historii. */
@@ -1834,6 +1855,7 @@ function dismissLayer(){
   if(leaving)leaving.flush();
   if(ui.inc&&ui.inc.open){const s=document.querySelector('.sheet.inc');return leave(()=>{if(ui.inc){if(ui.inc.done)ui.inc=null;else ui.inc.open=false}render()},
     [s&&anim(s,[{transform:'none'},{transform:'translateY(100%)'}],OUT),s&&anim(document.querySelector('.overlay.inc'),[{opacity:1},{opacity:0}],OUT)])}
+  if(ui.ask){const id=ui.ask.id; return leave(()=>{ui.ask=null;render();swipeTo(id,0)},askOut())}
   if(ui.dp){const s=document.querySelector('.sheet.dp');return leave(()=>{ui.dp=null;render()},[s&&anim(s,[{transform:getComputedStyle(s).transform},{transform:'translateY(100%)'}],OUT),
     anim(document.querySelector('.overlay.dp'),[{opacity:1},{opacity:0}],OUT)])}
   if(ui.menu){return leave(()=>{ui.menu=null;render()},[anim(document.querySelector('.menu'),[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.92)'}],{duration:160,easing:'ease-in',fill:'forwards'})])}
@@ -1910,7 +1932,7 @@ function toggleDone(id){
 function act(a){
   if(leaving)leaving.flush();
   const p=a.split(':'), k=p[0], v=p[1];
-  if(k!=='slotdel')ui.swipe=null;
+  if(k!=='slotdel'&&!ui.ask)ui.swipe=null;
   switch(k){
     case 'settings': return openLayer(()=>{ui.prevTab=ui.tab;ui.tab='wiecej';ui.set.sec=null;ui.set.back=false;ui.newAct='';ui.addAct=false;window.scrollTo(0,0)});
     case 'setsec': return openLayer(()=>{ui.set.sec=v;ui.set.back=false;window.scrollTo(0,0)});
@@ -1977,7 +1999,8 @@ function act(a){
     case 'pics': return togglePics();
     case 'm3retry': m3.err=false; return render();
     case 'info': return libEx(v)&&openLayer(()=>{ui.info=v;if(picking())goalStart(v)});
-    case 'slotdel': return planDel(v);
+    case 'slotdel': return askOpen(v);
+    case 'askok': return askYes();
     case 'swap': {const s=dayById(ui.day).slots.find(x=>x.id===v); return s&&pickOpen(s)}
     case 'planadd': return pickOpen(null);
     case 'goal': return goalStep(v,p[2]);
@@ -2023,7 +2046,7 @@ root.addEventListener('pointerdown',dragStart); document.addEventListener('point
 root.addEventListener('click',e=>{const el=e.target.closest('.swipe'), same=el&&ui.swipe&&ui.swipe.id===el.dataset.id&&!e.target.closest('.swact');
   if(performance.now()-dragEnd<60||same){e.stopPropagation();e.preventDefault();if(same&&performance.now()-dragEnd>=60)swipeTo(ui.swipe.id,0)}},true);
 root.addEventListener('focusin',e=>{const b=e.target.closest('.swact'); if(b&&b.matches(':focus-visible'))swipeTo(b.parentNode.dataset.id,b.classList.contains('del')?-SW:SW)});
-root.addEventListener('focusout',e=>{const b=e.target.closest('.swact'); if(b&&b.isConnected&&ui.swipe&&!drag&&e.relatedTarget&&!b.parentNode.contains(e.relatedTarget))swipeTo(b.parentNode.dataset.id,0)});
+root.addEventListener('focusout',e=>{const b=e.target.closest('.swact'); if(b&&b.isConnected&&ui.swipe&&!ui.ask&&!drag&&e.relatedTarget&&!b.parentNode.contains(e.relatedTarget))swipeTo(b.parentNode.dataset.id,0)});
 root.addEventListener('click',e=>{
   if(e.target.type==='date'&&e.target.showPicker){try{e.target.showPicker()}catch(_){}return}
   const el=e.target.closest('[data-act]');if(el)act(el.dataset.act)});
@@ -2041,7 +2064,7 @@ root.addEventListener('keydown',e=>{const t=e.target;
   if(e.key!=='Enter')return;
   if(t.dataset.nact)act('addact');else if(t.dataset.w!==undefined||t.dataset.b||t.dataset.lib)t.blur()});
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(incOpen()||ui.dp||ui.menu||ui.chart||ui.info||ui.rep||ui.addAct||ui.body.form||ui.tab==='wiecej'||ui.tab==='biblioteka'))closeLayer()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(incOpen()||ui.ask||ui.dp||ui.menu||ui.chart||ui.info||ui.rep||ui.addAct||ui.body.form||ui.tab==='wiecej'||ui.tab==='biblioteka'))closeLayer()});
 
 async function copyText(t,msg){
   try{await navigator.clipboard.writeText(t);toast(msg,'ok')}
