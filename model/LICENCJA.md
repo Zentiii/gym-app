@@ -1,6 +1,6 @@
 # Skąd są pliki w `model/`
 
-- **Postać** (`postac.bin`, `kolor.webp`, `rzezba.webp`, `cienie.webp`): wygenerowana przez AI w Magnific (silnik Tripo 3.1) na płatnym planie, potem uproszczona. Nie jest objęta licencją CC BY z dalszej części tego pliku.
+- **Postać** (`postac.bin`, `kolor.webp`, `rzezba.webp`, `cienie.webp`, `obraz_*.webp`): wygenerowana przez AI w Magnific (silnik Tripo 3.1) na płatnym planie, potem uproszczona. Nie jest objęta licencją CC BY z dalszej części tego pliku.
 - **Szkielet, zakresy ruchu i podział na mięśnie** (`ruchy.json`, `miesnie.*`, `kor*`, ustawienie kości w `postac.bin`): oparte na human-muscle-rig, CC BY 4.0. Zmienione: dopasowane do innej postaci; ruchy, sprzęt i kolory dodane w tej aplikacji.
 - **`three.min.js`**: three.js © 2010–2026 Three.js Authors, licencja MIT.
 

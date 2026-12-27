@@ -13,7 +13,7 @@ Skrypty Blendera uruchamiaj z folderu `bl/`: `./run.sh skrypt.py -- argument`.
 | Wagi i zapis modelu | `./run.sh pak.py -- 100000` | `lekki_100000.glb.gz` |
 | Mapa rzeźby i cieni | `./run.sh ao2.py` | webp |
 
-Na końcu `./do_aplikacji.sh` i podbicie `MODEL` w `sw.js`.
+Na końcu `./do_aplikacji.sh`, potem `node obrazki.mjs` (zwykłe obrazki początku i końca ruchu, przy włączonej aplikacji) i podbicie `MODEL` w `sw.js`.
 
 - `postac/model.glb`: oryginał z Magnific. Kształtu spoczynkowego i kolorów nie zmieniamy, poprawiamy tylko zginanie.
 - `rig/`: opis szkieletu i zakresy ruchu z human-muscle-rig 1.1.1 (CC BY 4.0).

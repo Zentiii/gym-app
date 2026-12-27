@@ -106,6 +106,8 @@ button.setrow{cursor:pointer} button.setrow:active{opacity:.6}
 .setpage>.s{font-size:14px}
 .setrow+.setrow{border-top:1px solid var(--line)}
 .setrow>.ic{color:var(--dim2)}
+.sw{width:52px;height:32px;flex:none;border-radius:999px;background:var(--panel3);position:relative;transition:background .2s} .sw::after{content:'';position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);transition:transform .25s cubic-bezier(.3,1.2,.5,1)}
+[aria-checked="true"]>.sw{background:var(--c-ok)} [aria-checked="true"]>.sw::after{transform:translateX(20px)}
 .seticon{width:34px;height:34px;flex:none;border-radius:10px;background:var(--panel3);display:flex;align-items:center;justify-content:center}
 .setname{flex:1;min-width:0} .setval{font-size:14px;font-weight:500;color:var(--dim)}
 .setlist.bad .setname{color:var(--t-bad)} .setlist.bad .seticon{background:var(--f-bad);color:var(--t-bad)}
@@ -360,6 +362,18 @@ body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(110px 
 .m3d{position:relative;height:clamp(300px,46vh,400px);margin-top:14px;border-radius:22px;background:var(--card);box-shadow:var(--edge);overflow:hidden}
 .m3d canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:pan-y;cursor:grab;outline:none}
 .m3d .st{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--dim);font-size:15px;padding:24px;text-align:center} .m3d .st .btn{width:auto}
+.pics{margin-top:14px} .pics figure{margin:0;min-width:0} .pics img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:18px;background:var(--card);box-shadow:var(--edge);color:var(--dim);font-size:13px} .pics button{display:block;position:relative;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:18px;transition:transform .18s cubic-bezier(.2,.8,.2,1)} .pics button:active{transform:scale(.97)}
+.pics button>.ic{position:absolute;right:8px;bottom:8px;box-sizing:content-box;padding:7px;border-radius:50%;background:rgba(255,255,255,.14);color:var(--text)}
+/* Obrazek na cały ekran: przybliżanie dwoma palcami albo podwójnym dotknięciem (zoomOpen) */
+.zoom{position:fixed;inset:0;z-index:55;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:contain} .zoom .bg{position:absolute;inset:0;background:rgba(0,0,0,.7);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.zoom .stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;cursor:grab} .zoom .pic{position:relative;flex:none;aspect-ratio:3/4;width:min(100vw - 32px,72vh);border-radius:22px;overflow:hidden;background:var(--card);will-change:transform}
+.zoom .pic img{position:absolute;inset:0;width:100%;height:100%;-webkit-user-drag:none;pointer-events:none} .zoom .pic img[data-on="0"]{visibility:hidden}
+.zoom .x{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top));background:rgba(70,70,74,.72)}
+.zoom .seg2{position:absolute;left:50%;transform:translateX(-50%);width:min(260px,70vw);bottom:calc(24px + env(safe-area-inset-bottom))} .zoom .seg2 button{min-height:44px;font-size:14px}
+.pics figcaption{margin-top:6px;text-align:center;font-size:13px;color:var(--dim)}
+.dots{display:flex;gap:8px;padding-top:8px} .dots i{width:9px;height:9px;border-radius:50%;background:var(--dim);will-change:transform;animation:dots 1.2s infinite both} .dots i:nth-child(2){animation-delay:.15s} .dots i:nth-child(3){animation-delay:.3s}
+@keyframes dots{0%,50%,100%{transform:none;opacity:.45;animation-timing-function:cubic-bezier(.3,0,.4,1)} 25%{transform:translateY(-8px);opacity:1;animation-timing-function:cubic-bezier(.6,0,.7,1)}}
+@keyframes dotsfade{0%,60%,100%{opacity:.35} 30%{opacity:1}}
 .m3d .play{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:999px;border:0;background:rgba(255,255,255,.14);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .m3d .play[hidden],.m3d .st[hidden]{display:none}
 .lic p+p{margin-top:12px} .lic{overflow-wrap:anywhere}
@@ -387,7 +401,7 @@ ol.steps{list-style:none}
 .setupnote{background:var(--card);box-shadow:var(--edge);border-radius:20px;padding:16px;font-size:16px;line-height:1.5;color:#D1D1D6}
 .setupnote>b{display:block;font-size:18px;color:var(--text);margin-bottom:4px} .setupnote .btn{margin-top:14px}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important} .dots i{animation-name:dotsfade}}
 </style>
 </head>
 <body>
@@ -397,7 +411,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <script src="biblioteka.js"></script>
 <script>
 /* ================= stałe i helpery ================= */
-const KEY='silka:v1', SYNCKEY='silka:sync', DRAFTKEY='silka:drafts', SEENKEY='silka:seen';
+const KEY='silka:v1', SYNCKEY='silka:sync', DRAFTKEY='silka:drafts', SEENKEY='silka:seen', PICKEY='silka:obrazki';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>Number(String(v==null?'':v).replace(/\s/g,'').replace(',','.'));
 const r2=n=>Math.round(n*100)/100;
@@ -608,11 +622,12 @@ const FILL={
   gear:'<path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>',
   cloud:'<path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/>',
   bolt:'<path d="M13.6 2 4.5 13.6h6.1L9.4 22l9.1-11.6h-6.1z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
+  cube:'<path d="M12 1.8 3.4 6.4 12 11l8.6-4.6zM2.6 8.2v8.3l8.4 4.9v-8.7zM21.4 8.2v8.3L13 21.4v-8.7z"/>',
   copy:'<rect x="8" y="7" width="13" height="15" rx="3"/><path d="M6 17.5V8a3 3 0 0 1 3-3h7.5A3 3 0 0 0 13.6 2H6a3 3 0 0 0-3 3v9.5a3 3 0 0 0 3 3Z"/>',
   trash:'<path d="M6 8h12v10.5a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z"/><rect x="4" y="4" width="16" height="2.6" rx="1.3"/><rect x="9" y="2" width="6" height="3" rx="1.2"/>',
   chart:'<rect x="3.5" y="12" width="4.6" height="9" rx="1.8"/><rect x="9.7" y="7" width="4.6" height="14" rx="1.8"/><rect x="15.9" y="3" width="4.6" height="18" rx="1.8"/>'
 };
-const STROKE={info:'<path d="M12 11v6.5M12 6.5h.01"/>', search:'<path d="M11 4.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13M16 16l4 4"/>',
+const STROKE={expand:'<path d="M14 4.5h5.5V10M19 5l-5.5 5.5M10 19.5H4.5V14M5 19l5.5-5.5"/>', info:'<path d="M12 11v6.5M12 6.5h.01"/>', search:'<path d="M11 4.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13M16 16l4 4"/>',
   check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', x:'<path d="M7 7l10 10M17 7L7 17"/>',
   left:'<path d="M14.5 6l-6 6 6 6"/>', right:'<path d="M9.5 6l6 6-6 6"/>', up:'<path d="M12 19V5M6 11l6-6 6 6"/>', plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>', down:'<path d="M6.5 9.5l5.5 5.5 5.5-5.5"/>'};
 const ic=(k,s)=>FILL[k]
@@ -797,8 +812,62 @@ function viewLib(){
    Ćwiczenia z gotową animacją (model/ruchy.json + kor_<id>.bin). Reszta ma na razie ramki .ph. */
 const RUCHY=new Set(['wznosy','drazek']);
 const m3={mod:null,id:null,on:!RM.matches,err:false,t:0};
-const m3Box=id=>`<div class="m3d" data-m3="${id}"><div class="st" role="status">Wczytuję model</div>
+const m3Box=id=>`<div class="m3d" data-m3="${id}"><div class="st" role="status"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>Wczytuję model</div>
   <button class="play" data-act="m3play" aria-label="${m3.on?'Zatrzymaj ruch':'Odtwórz ruch'}" hidden>${ic(m3.on?'pause':'play',20)}</button></div>`;
+/* Ustawienie tego telefonu (nie idzie do chmury): zwykłe obrazki początku i końca ruchu zamiast modelu, wtedy nic z 3D się nie wczytuje. */
+const pics=()=>localStorage.getItem(PICKEY)==='1', picUrl=(id,n)=>`model/obraz_${id}_${n}.webp`;
+const picBox=x=>`<div class="moves pics">${[['start','Start'],['koniec','Koniec']].map(([n,t])=>`<figure><button data-act="zoom:${n}" aria-label="Powiększ: ${t.toLowerCase()} ruchu"><img src="${picUrl(x.id,n)}" alt="" width="600" height="800">${ic('expand',14)}</button><figcaption>${t}</figcaption></figure>`).join('')}</div>`;
+function togglePics(){
+  const on=!pics(); try{on?localStorage.setItem(PICKEY,'1'):localStorage.removeItem(PICKEY)}catch(e){return toast('Nie udało się zapisać ustawienia','err')}
+  if(on)RUCHY.forEach(id=>['start','koniec'].forEach(n=>fetch(picUrl(id,n)).catch(()=>{}))); /* małe pliki, od razu na zapas bez sieci */
+  const b=document.querySelector('[data-act="pics"]'); if(b){b.setAttribute('aria-checked',!on);b.querySelector('.setval').textContent=on?'obrazki':''}
+}
+/* ---------- obrazek na cały ekran ----------
+   Osobny element poza #root, więc przerysowanie aplikacji (np. status synchronizacji) nie przerywa gestu. Wstecz go zamyka (dismissLayer).
+   s = powiększenie, x/y = przesunięcie środka w px. Start i Koniec leżą na sobie, więc zmiana zachowuje powiększenie i łatwo je porównać. */
+let zoom=null;
+const ZMAX=5, zThumb=n=>document.querySelector(`[data-act="zoom:${n}"] img`);
+function zoomOpen(n){
+  const x=libEx(ui.info); if(!x||zoom)return;
+  const el=document.createElement('div'); el.className='zoom'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label',x.name);
+  el.innerHTML=`<div class="bg"></div><div class="stage"><div class="pic">${[['start','Początek ruchu'],['koniec','Koniec ruchu']].map(([k,t])=>`<img data-k="${k}" src="${picUrl(x.id,k)}" alt="${t}" draggable="false">`).join('')}</div></div>
+    <button class="x" aria-label="Zamknij">${ic('x',18)}</button><div class="seg2"><button data-k="start">Start</button><button data-k="koniec">Koniec</button></div>`;
+  document.body.append(el); zoom={el,pic:el.querySelector('.pic'),n,s:1,x:0,y:0,p:new Map(),tap:null}; zoomPick(n);
+  el.querySelector('.x').onclick=closeLayer; el.querySelector('.seg2').onclick=e=>{const b=e.target.closest('[data-k]');if(b)zoomPick(b.dataset.k)};
+  zoomGestures(el.querySelector('.stage')); history.pushState({layer:1},''); el.querySelector('.x').focus({preventScroll:true});
+  if(RM.matches)return ENTER.fade(el);
+  anim(el.querySelector('.bg'),[{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'}); anim(zoom.pic,[{transform:zoomFrom(n)},{transform:'none'}],SP.sheet);
+}
+/* położenie miniatury względem dużego obrazka: stąd wyrasta i tu wraca */
+function zoomFrom(n){const a=zThumb(n), p=zoom.pic, w=p.offsetWidth; if(!a)return 'scale(.8)'; const r=a.getBoundingClientRect(); return `translate(${r.left+r.width/2-innerWidth/2}px,${r.top+r.height/2-innerHeight/2}px) scale(${r.width/w})`}
+function zoomPick(n){zoom.n=n; zoom.el.querySelectorAll('[data-k]').forEach(e=>{const on=e.dataset.k===n; e.dataset.on=on?1:0; if(e.tagName==='BUTTON')e.setAttribute('aria-pressed',on)})}
+const zoomT=()=>`translate(${zoom.x}px,${zoom.y}px) scale(${zoom.s})`;
+function zoomFit(){const z=zoom, mx=Math.max(0,(z.pic.offsetWidth*z.s-innerWidth)/2), my=Math.max(0,(z.pic.offsetHeight*z.s-innerHeight)/2); z.x=Math.max(-mx,Math.min(mx,z.x)); z.y=Math.max(-my,Math.min(my,z.y))}
+/* zmiana powiększenia tak, żeby punkt pod palcami (px,py od środka ekranu) został na miejscu */
+function zoomAt(s,px,py){const z=zoom, k=s/z.s; z.x=px-(px-z.x)*k; z.y=py-(py-z.y)*k; z.s=s}
+function zoomDraw(soft){const z=zoom, from=getComputedStyle(z.pic).transform; z.pic.getAnimations().forEach(a=>a.cancel()); z.pic.style.transform=zoomT(); if(soft&&!RM.matches)anim(z.pic,[{transform:from},{transform:zoomT()}],SP.view)}
+function zoomGestures(st){
+  const z=zoom, mid=()=>{const a=[...z.p.values()]; return {x:a.reduce((s,q)=>s+q.x,0)/a.length-innerWidth/2,y:a.reduce((s,q)=>s+q.y,0)/a.length-innerHeight/2,d:a.length>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0}};
+  let m=null, moved=0, multi=false, x0=0;
+  st.addEventListener('pointerdown',e=>{if(z.p.size>1)return; try{st.setPointerCapture(e.pointerId)}catch(_){} if(!z.p.size){moved=0;multi=false;x0=e.clientX}else multi=true; z.p.set(e.pointerId,{x:e.clientX,y:e.clientY}); m=mid()});
+  st.addEventListener('pointermove',e=>{if(!z.p.has(e.pointerId)||zoom!==z)return; z.p.set(e.pointerId,{x:e.clientX,y:e.clientY}); const n=mid(); moved+=Math.hypot(n.x-m.x,n.y-m.y);
+    if(n.d&&m.d)zoomAt(Math.max(.7,Math.min(ZMAX,z.s*n.d/m.d)),m.x,m.y);
+    if(n.d||z.s>1){z.x+=n.x-m.x;z.y+=n.y-m.y} if(!n.d)zoomFit(); m=n; if(n.d||z.s>1)zoomDraw()});
+  const up=e=>{if(!z.p.delete(e.pointerId)||zoom!==z)return; if(z.p.size){m=mid();return}
+    if(z.s<1.02){z.s=1;z.x=z.y=0} zoomFit();
+    const dx=e.clientX-x0; if(!multi&&z.s===1&&Math.abs(dx)>50&&e.type==='pointerup')return zoomPick(dx<0?'koniec':'start'); /* przesunięcie palcem zmienia Start/Koniec */
+    if(multi||moved>10||e.type!=='pointerup'){z.tap=null;return zoomDraw(multi)}
+    const r=z.pic.getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return closeLayer(); /* dotknięcie obok obrazka */
+    const q=z.tap, now=performance.now(); if(q&&now-q.t<320&&Math.hypot(q.x-e.clientX,q.y-e.clientY)<40){z.tap=null; if(z.s>1){z.s=1;z.x=z.y=0}else zoomAt(2.5,e.clientX-innerWidth/2,e.clientY-innerHeight/2); zoomFit(); zoomDraw(true)}else z.tap={t:now,x:e.clientX,y:e.clientY}};
+  st.addEventListener('pointerup',up); st.addEventListener('pointercancel',up);
+  st.addEventListener('wheel',e=>{e.preventDefault(); zoomAt(Math.max(1,Math.min(ZMAX,z.s*Math.exp(-e.deltaY*(e.ctrlKey?.01:.002)))),e.clientX-innerWidth/2,e.clientY-innerHeight/2); zoomFit(); zoomDraw()},{passive:false});
+}
+function zoomClose(){
+  const z=zoom, el=z.el, done=()=>{el.remove(); if(zoom===z)zoom=null; const a=zThumb(z.n); if(a)a.parentNode.focus({preventScroll:true})};
+  z.p.clear(); el.style.pointerEvents='none'; [...el.querySelectorAll('.x,.seg2')].forEach(b=>b.style.visibility='hidden');
+  leave(done,[anim(z.pic,[{transform:getComputedStyle(z.pic).transform},{transform:zoomFrom(z.n)}],{...OUT,easing:'cubic-bezier(.3,0,.2,1)'}),anim(el.querySelector('.bg'),[{opacity:1},{opacity:0}],OUT)]);
+}
+window.addEventListener('resize',()=>{if(zoom){zoomFit();zoomDraw()}});
 /* Po każdym przerysowaniu: włóż model do okienka albo go zatrzymaj, gdy okienka nie ma.
    Pierwsze wczytanie czeka, aż okienko wjedzie, żeby nie szarpało. */
 function m3Sync(){
@@ -822,7 +891,7 @@ function infoSheet(id){
   <div class="sheet info" role="dialog" aria-label="${esc(x.name)}" data-anim="sheet:info:${id}" data-at="sheet">
     <div class="sheethead"><h3>${esc(x.name)}</h3><button class="x" data-act="back" aria-label="Zamknij">${ic('x',18)}</button></div>
     <div class="infosub">${LIB_EQ[x.eq]}</div>
-    ${RUCHY.has(id)?m3Box(id):ph('model','Model 3D mięśni','Pokazuje, co pracuje. Obracasz go palcem.')}
+    ${RUCHY.has(id)?(pics()?picBox(x):m3Box(id)):ph('model','Model 3D mięśni','Pokazuje, co pracuje. Obracasz go palcem.')}
     <div class="card" style="margin-top:10px">${mus(x.main,'','główna praca')}${mus(x.help,' h','pomagają')}</div>
     <div class="sec"><h2>Co daje</h2><p>${esc(x.why)}</p></div>
     <div class="sec"><h2>Jak robić</h2>${RUCHY.has(id)?'':`<div class="moves" style="margin-bottom:16px">${ph('move','Start','pozycja początkowa')}${ph('move','Koniec','pozycja końcowa')}</div>`}
@@ -1221,6 +1290,8 @@ function viewSettings(){
     <span class="setname">${SETSECS[id][0]}</span><span class="setval">${val}</span>${ic('right',16)}</button>`;
   return `<div class="sec setpage"><h2>Ustawienia</h2>
     <div class="card setlist">${row('sync','')}${row('acts',S.acts.length)}${row('copy','')}${row('lic','')}</div>
+    <div class="card setlist"><button class="setrow" data-act="pics" role="switch" aria-checked="${!pics()}"><span class="seticon">${ic('cube',18)}</span>
+      <span class="setname">Model 3D</span><span class="setval">${pics()?'obrazki':''}</span><span class="sw"></span></button></div>
     <div class="card setlist bad">${row('reset','')}</div></div>`;
 }
 function setSyncHtml(){
@@ -1402,7 +1473,7 @@ function unlink(){localStorage.removeItem(SYNCKEY); localStorage.removeItem(SEEN
 function factoryReset(){
   if(!confirm(syncUrl()?'Wyczyścić wszystko w telefonie i rozłączyć z chmurą? Dane na Dysku Google zostaną.'
     :'Wyczyścić wszystko? Treningi i pomiary znikną na zawsze, chyba że masz kopię.'))return;
-  unlink(); localStorage.removeItem(KEY); localStorage.removeItem(DRAFTKEY);
+  unlink(); localStorage.removeItem(KEY); localStorage.removeItem(DRAFTKEY); localStorage.removeItem(PICKEY);
   S=normalize(seed());
   ui.drafts={}; ui.undo={}; ui.open=null; ui.day=null; ui.newAct=''; ui.saveErr=false;
   Object.assign(ui.body,{loaded:null,orig:null,carried:false,f:{},pt:null});
@@ -1522,6 +1593,7 @@ function dismissLayer(){
   if(ui.dp){const s=document.querySelector('.sheet.dp');return leave(()=>{ui.dp=null;render()},[s&&anim(s,[{transform:getComputedStyle(s).transform},{transform:'translateY(100%)'}],OUT),
     anim(document.querySelector('.overlay.dp'),[{opacity:1},{opacity:0}],OUT)])}
   if(ui.menu){return leave(()=>{ui.menu=null;render()},[anim(document.querySelector('.menu'),[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.92)'}],{duration:160,easing:'ease-in',fill:'forwards'})])}
+  if(zoom)return zoomClose();
   const commit=()=>{let y=null;if(ui.chart)ui.chart=null;else if(ui.info)ui.info=null;else if(ui.rep){ui.rep=null;ui.undo={}}else if(ui.addAct){ui.addAct=false;ui.newAct=''}else if(ui.body.form)ui.body.form=false;else if(ui.tab==='biblioteka'){y=ui.lib.ys.pop()||0;if(ui.lib.part){ui.lib.part=null;ui.lib.eq=null;ui.lib.back=true}else ui.tab='trening'}else if(ui.tab==='wiecej'){if(ui.set.sec==='setup'){ui.set.sec='sync';ui.set.back=true}else if(ui.set.sec){ui.set.sec=null;ui.set.back=true;ui.set.syncUrl=null;ui.newAct=''}else ui.tab=ui.prevTab||'trening';window.scrollTo(0,0)}render();if(y!==null)window.scrollTo(0,y)};
   const sh=document.querySelector('.sheet:not(.dp)');
   if((ui.chart||ui.info||ui.rep||ui.addAct||ui.body.form)&&sh)return leave(commit,[anim(sh,[{transform:getComputedStyle(sh).transform==='none'?'none':getComputedStyle(sh).transform},{transform:'translateY(100%)'}],OUT),
@@ -1652,6 +1724,8 @@ function act(a){
     case 'r': {const sl=findSlot(cx().open); if(!sl)return; const d=draft(sl), i=Number(v);
       d.reps[i]=Math.max(0,d.reps[i]+(p[2]==='+'?1:-1)); touched(d); return render()}
     case 'm3play': m3.on=!m3.on; if(m3.mod)m3.mod.graj(m3.on); return m3Btn(document.querySelector('.m3d'));
+    case 'zoom': return zoomOpen(v);
+    case 'pics': return togglePics();
     case 'm3retry': m3.err=false; return render();
     case 'info': return libEx(v)&&openLayer(()=>{ui.info=v});
     case 'libopen': return openLayer(()=>{ui.lib={part:null,eq:null,q:'',back:false,ys:[window.scrollY]};ui.tab='biblioteka';window.scrollTo(0,0)});
