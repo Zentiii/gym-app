@@ -7,6 +7,7 @@ Skrypty Blendera uruchamiaj z folderu `bl/`: `./run.sh skrypt.py -- argument`.
 | Co | Jak | Wynik w `nowa/` |
 |---|---|---|
 | Ruchy ćwiczeń | `node nowa/ruchy.mjs rig` (z folderu `warsztat`) | `ruchy.json` |
+| Odstęp gryfu od ciała (po każdej zmianie ruchu z drążkiem) | `./run.sh odstep.py` | wypis w mm; liczba ujemna = gryf wchodzi w ciało |
 | Poprawki zginania skóry (po każdej zmianie ruchów) | `./run.sh kor3.py` | `zg_<id>.gz`, `lkor.json` (tylko wybrane: `-- '{"tylko":["bich"]}'`) |
 | Pola mięśni do świecenia | `./run.sh mies.py`, potem `./run.sh cien.py` (usuwa cień namalowany na rękach, pod pachami, na nogach i spodenkach) | `lmies.gz`, `lmies.json` |
 | Odchudzenie oryginału | `./run.sh od.py -- 100000` | `lekki/lo_100000.npz` |

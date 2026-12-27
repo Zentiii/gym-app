@@ -122,12 +122,12 @@ function ustawSprzet(z,cw){
   const jazda={drazek:new T.Group(),stos:new T.Group(),ram_r:new T.Group(),ram_l:new T.Group()}; z.sprzet.add(...Object.values(jazda)); z.linki=[]; z.liny=[]; z.bramy=[]; z.przod=[]; z.jazda=jazda;
   for(const p of cw.sprzet){
     const m=new T.Mesh(p.size?new T.RoundedBoxGeometry(...p.size,3,p.zaokr||Math.min(.012,Math.min(...p.size)*.25)):walec(p.r,p.f),z.mats[p.m]); m.castShadow=m.receiveShadow=true;
-    if(p.z==='rece'){for(const s of ['r','l']){const k=m.clone(), f=s==='r'?1:-1, o=z.ruchy.dlon.offset, w=z.ruchy.dlon.os, at=(v,t)=>v.set((o[0]+w[0]*t)*f,o[1]+w[1]*t,o[2]+w[2]*t); roz(k,at(_a,p.a),at(_b,p.b)); z.K['hand_'+s].add(k); z.wRece.push(k)} continue}
-    if(p.z==='ram'){for(const f of [1,-1]){const k=m.clone(); if(p.size){k.position.set(p.at[0]*f,p.at[1],p.at[2]); if(p.obrot)k.rotation.set(p.obrot[0]*RAD,p.obrot[1]*RAD*f,p.obrot[2]*RAD*f)} else roz(k,_a.set(p.a[0]*f,p.a[1],p.a[2]),_b.set(p.b[0]*f,p.b[1],p.b[2])); if(p.przod)z.przod.push(k); jazda[f>0?'ram_r':'ram_l'].add(k)} continue}
-    if(p.z==='brama'){for(const s of ['r','l']){const k=[m.clone(),m.clone(),m.clone()]; z.sprzet.add(...k); z.bramy.push({k,s,a:new T.Vector3(p.a[0]*(s==='r'?1:-1),p.a[1],p.a[2])})} continue}
+    if(p.z==='rece'){for(const s of ['r','l']){if(p.strona&&p.strona!==s)continue; const k=m.clone(), f=s==='r'?1:-1, o=z.ruchy.dlon.offset, w=z.ruchy.dlon.os, at=(v,t)=>v.set((o[0]+w[0]*t)*f,o[1]+w[1]*t,o[2]+w[2]*t); roz(k,at(_a,p.a),at(_b,p.b)); z.K['hand_'+s].add(k); z.wRece.push(k)} continue}
+    if(p.z==='ram'){for(const f of p.strona?[1]:[1,-1]){const k=m.clone(); if(p.size){k.position.set(p.at[0]*f,p.at[1],p.at[2]); if(p.obrot)k.rotation.set(p.obrot[0]*RAD,p.obrot[1]*RAD*f,p.obrot[2]*RAD*f)} else roz(k,_a.set(p.a[0]*f,p.a[1],p.a[2]),_b.set(p.b[0]*f,p.b[1],p.b[2])); if(p.przod)z.przod.push(k); jazda[f>0?'ram_r':'ram_l'].add(k)} continue}
+    if(p.z==='brama'){for(const s of ['r','l']){if(p.strona&&p.strona!==s)continue; const k=[m.clone(),m.clone(),m.clone()]; z.sprzet.add(...k); z.bramy.push({k,s,a:new T.Vector3(p.a[0]*(s==='r'?1:-1),p.a[1],p.a[2])})} continue}
     if(p.z==='lina'){for(const s of ['r','l']){const k=m.clone(); z.sprzet.add(k); z.liny.push({m:k,s,t:p.t})} continue}
     if(p.size){m.position.set(...p.at); if(p.obrot)m.rotation.set(...p.obrot.map(x=>x*RAD))} else roz(m,_a.set(...p.a),_b.set(...p.b));
-    if(p.z==='linka'||p.z==='linkaStosu')z.linki.push({m,a:new T.Vector3(...p.a),b:p.z==='linka'?null:new T.Vector3(...p.b)});
+    if(p.z==='linka'||p.z==='linkaStosu')z.linki.push({m,a:new T.Vector3(...p.a),b:p.z==='linka'?null:new T.Vector3(...p.b),z:new T.Vector3(...p.b)}); /* z: zaczep linki względem drążka */
     if(p.przod)z.przod.push(m); (jazda[p.z]||z.sprzet).add(m);
   }
 }
@@ -145,7 +145,7 @@ function poza(z,cw,id,u){
   ['foot_l','foot_r','hand_l','hand_r'].forEach((k,j)=>{const p=z.uF.value[j]; z.K[k].getWorldPosition(p); p.z+=.05; p.y=Math.min(1,Math.max(0,1-(p.y-z.pod.position.y-.12)/.3))});
   for(const [k,s] of [['x','l'],['y','r']]){const b=z.K['upper_arm_'+s]; b.updateWorldMatrix(true,false); _d.set(s==='l'?.45:-.45,-.89,0).transformDirection(b.matrixWorld); z.uR.value[k]=Math.min(1,Math.max(0,(_d.y+.8)/.75))}
   z.uNg.value=Math.min(1,Math.max(0,(2*Math.acos(Math.min(1,Math.abs(z.K.thigh_l.quaternion.w)))/RAD-15)/30));
-  if(cw.drazek){v(cw.drazek,_b); z.jazda.drazek.position.copy(_b); z.jazda.stos.position.y=cw.stos?mix(cw.stos[i],cw.stos[Math.min(n-1,i+1)],e):cw.drazek[1]-_b.y; z.linki.forEach(l=>roz(l.m,l.a,l.b?_a.copy(l.b).setY(l.b.y+z.jazda.stos.position.y):_b));
+  if(cw.drazek){v(cw.drazek,_b); z.jazda.drazek.position.copy(_b); z.jazda.stos.position.y=cw.stos?mix(cw.stos[i],cw.stos[Math.min(n-1,i+1)],e):cw.drazek[1]-_b.y; z.linki.forEach(l=>roz(l.m,l.a,l.b?_a.copy(l.b).setY(l.b.y+z.jazda.stos.position.y):_a.copy(l.z).add(_b)));
     for(const l of z.liny){const h=z.K['hand_'+l.s], g=l.s==='r'?1:-1, o=z.ruchy.dlon.offset, w=z.ruchy.dlon.os; h.updateWorldMatrix(true,false); roz(l.m,_b,_a.set((o[0]+w[0]*l.t)*g,o[1]+w[1]*l.t,o[2]+w[2]*l.t).applyMatrix4(h.matrixWorld))}}
   for(const l of z.bramy){ /* linka z bramy: kółko -> zaczep przed dłonią -> oba końce uchwytu */
     const h=z.K['hand_'+l.s], g=l.s==='r'?1:-1, o=z.ruchy.dlon.offset, w=z.ruchy.dlon.os, k=t=>new T.Vector3((o[0]+w[0]*t)*g,o[1]+w[1]*t,o[2]+w[2]*t).applyMatrix4(h.matrixWorld); h.updateWorldMatrix(true,false);
