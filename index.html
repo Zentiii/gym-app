@@ -810,7 +810,7 @@ function viewLib(){
 }
 /* ---------- model 3D w opisie ----------
    Ćwiczenia z gotową animacją (model/ruchy.json + zg_<id>.bin). Reszta ma na razie ramki .ph. */
-const RUCHY=new Set(['wznosy','drazek','bich','wznosyp','ohphs','plaska','skos','vraise','triceps','biceps','rozpkl','rozpodw','wioslo','wznosym','podciag','lawkasz','skossz','ujemsz','smithpl','klmasz','klmaszs','rozph','rozphs','brama','bramad','bramas','pompki','pompkin','dipkl','pullover','wioslom','wznosyms','ujemh','smithsk','drazekw','drazekp','drazekj','podcn','podcp','wioslosz','wiosloh','wioslohl','wioslog','wiosloa','wiosloi','wioslon','narciarz','szrugih','szrugis','martwy','prostl','prostm','wysokie']);
+const RUCHY=new Set(['wznosy','drazek','bich','wznosyp','ohphs','plaska','skos','vraise','triceps','biceps','rozpkl','rozpodw','wioslo','wznosym','podciag','lawkasz','skossz','ujemsz','smithpl','klmasz','klmaszs','rozph','rozphs','brama','bramad','bramas','pompki','pompkin','dipkl','pullover','wioslom','wznosyms','ujemh','smithsk','drazekw','drazekp','drazekj','podcn','podcp','wioslosz','wiosloh','wioslohl','wioslog','wiosloa','wiosloi','wioslon','narciarz','szrugih','szrugis','martwy','prostl','prostm','wysokie','ohph','ohp','ohpm','ohpsm','arnoldki','landmine','wznosyl','wznosypl','rozpodwh','rozpodwl','facepull','podbrodek','podbrodekl','rotzew','rotwew','pikowe']);
 const m3={mod:null,id:null,on:!RM.matches,err:false,t:0};
 const m3Box=id=>`<div class="m3d" data-m3="${id}"><div class="st" role="status"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>Wczytuję model</div>
   <button class="play" data-act="m3play" aria-label="${m3.on?'Zatrzymaj ruch':'Odtwórz ruch'}" hidden>${ic(m3.on?'pause':'play',20)}</button></div>`;

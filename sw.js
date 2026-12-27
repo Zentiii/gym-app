@@ -1,6 +1,6 @@
 // Tryb offline: najpierw sieć (żeby zawsze była najnowsza wersja), a bez zasięgu — kopia z pamięci.
 // Zapytania do Google (synchronizacja, fonty) idą zawsze prosto do sieci.
-const CACHE = 'silka-v11';
+const CACHE = 'silka-v12';
 // Duże pliki modelu 3D: zapisują się przy pierwszym otwarciu opisu z animacją i potem zawsze idą z pamięci telefonu.
 // Podmieniasz cokolwiek z tych plików — podbij MODEL.
 const MODEL = 'silka-model-v6';
