@@ -68,8 +68,8 @@ float sk=1.-step(.5,vM.z), gM=clamp(vM.x,0.,1.), gH=clamp(vM.y,0.,1.), jas=clamp
   const dm=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}); dm.onBeforeCompile=vs;
   cialo.forEach(o=>{o.frustumCulled=false;o.material=mat;o.customDepthMaterial=dm;o.castShadow=o.receiveShadow=true});
   const pod=new T.Mesh(new T.CircleGeometry(3,64),new T.ShadowMaterial({opacity:.05})); pod.rotation.x=-Math.PI/2; pod.receiveShadow=true; s.add(pod);
-  /* miękki cień przy stopach */
-  const uF={value:[new T.Vector3(),new T.Vector3()]}, sm=new T.MeshBasicMaterial({color:0x0b0d10,transparent:true,depthWrite:false}); sm.onBeforeCompile=sh=>{sh.uniforms.uF=uF;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform vec3 uF[2];').replace('#include <map_fragment>','float cs=0.;for(int i=0;i<2;i++){vec2 d=(vW.xz-uF[i].xz)/vec2(.075,.15);cs+=exp(-dot(d,d))*.55;d=(vW.xz-uF[i].xz)/vec2(.24,.30);cs+=exp(-dot(d,d))*.20;} diffuseColor.a=min(cs,.8);')};
+  /* miękki cień przy stopach, a w pompkach też przy dłoniach (y = siła: znika, gdy są wysoko nad podłogą) */
+  const uF={value:[0,1,2,3].map(()=>new T.Vector3())}, sm=new T.MeshBasicMaterial({color:0x0b0d10,transparent:true,depthWrite:false}); sm.onBeforeCompile=sh=>{sh.uniforms.uF=uF;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform vec3 uF[4];').replace('#include <map_fragment>','float cs=0.;for(int i=0;i<4;i++){vec2 d=(vW.xz-uF[i].xz)/vec2(.075,.15);cs+=exp(-dot(d,d))*.55*uF[i].y;d=(vW.xz-uF[i].xz)/vec2(.24,.30);cs+=exp(-dot(d,d))*.20*uF[i].y;} diffuseColor.a=min(cs,.8);')};
 const st_=new T.Mesh(new T.CircleGeometry(1.5,48),sm); st_.rotation.x=-Math.PI/2; st_.position.y=.001; s.add(st_);
   /* tło w obrazie i blask: scena jest szara, więc rozmywa się tylko to, co pomarańczowe */
   const QG=new T.PlaneGeometry(2,2), oc=new T.OrthographicCamera(-1,1,1,-1,0,1), qs=new T.Scene(), qm=new T.Mesh(QG); qm.frustumCulled=false; qs.add(qm);
@@ -119,11 +119,12 @@ function korekta(z,id,u){
 function ustawSprzet(z,cw){
   z.wRece.forEach(m=>{m.removeFromParent();m.geometry.dispose()}); z.wRece=[];
   z.sprzet.traverse(o=>{if(o.geometry)o.geometry.dispose()}); z.sprzet.clear();
-  const jazda={drazek:new T.Group(),stos:new T.Group(),ram_r:new T.Group(),ram_l:new T.Group()}; z.sprzet.add(...Object.values(jazda)); z.linki=[]; z.liny=[]; z.przod=[]; z.jazda=jazda;
+  const jazda={drazek:new T.Group(),stos:new T.Group(),ram_r:new T.Group(),ram_l:new T.Group()}; z.sprzet.add(...Object.values(jazda)); z.linki=[]; z.liny=[]; z.bramy=[]; z.przod=[]; z.jazda=jazda;
   for(const p of cw.sprzet){
     const m=new T.Mesh(p.size?new T.RoundedBoxGeometry(...p.size,3,p.zaokr||Math.min(.012,Math.min(...p.size)*.25)):walec(p.r,p.f),z.mats[p.m]); m.castShadow=m.receiveShadow=true;
     if(p.z==='rece'){for(const s of ['r','l']){const k=m.clone(), f=s==='r'?1:-1, o=z.ruchy.dlon.offset, w=z.ruchy.dlon.os, at=(v,t)=>v.set((o[0]+w[0]*t)*f,o[1]+w[1]*t,o[2]+w[2]*t); roz(k,at(_a,p.a),at(_b,p.b)); z.K['hand_'+s].add(k); z.wRece.push(k)} continue}
     if(p.z==='ram'){for(const f of [1,-1]){const k=m.clone(); if(p.size){k.position.set(p.at[0]*f,p.at[1],p.at[2]); if(p.obrot)k.rotation.set(p.obrot[0]*RAD,p.obrot[1]*RAD*f,p.obrot[2]*RAD*f)} else roz(k,_a.set(p.a[0]*f,p.a[1],p.a[2]),_b.set(p.b[0]*f,p.b[1],p.b[2])); jazda[f>0?'ram_r':'ram_l'].add(k)} continue}
+    if(p.z==='brama'){for(const s of ['r','l']){const k=[m.clone(),m.clone(),m.clone()]; z.sprzet.add(...k); z.bramy.push({k,s,a:new T.Vector3(p.a[0]*(s==='r'?1:-1),p.a[1],p.a[2])})} continue}
     if(p.z==='lina'){for(const s of ['r','l']){const k=m.clone(); z.sprzet.add(k); z.liny.push({m:k,s,t:p.t})} continue}
     if(p.size){m.position.set(...p.at); if(p.obrot)m.rotation.set(...p.obrot.map(x=>x*RAD))} else roz(m,_a.set(...p.a),_b.set(...p.b));
     if(p.z==='linka'||p.z==='linkaStosu')z.linki.push({m,a:new T.Vector3(...p.a),b:p.z==='linka'?null:new T.Vector3(...p.b)});
@@ -141,11 +142,14 @@ function poza(z,cw,id,u){
   const f=Math.min(.9999,Math.max(0,u))*(cw.klatki-1), i=Math.floor(f), e=f-i, n=cw.klatki, v=(a,o)=>o.set(...[0,1,2].map(k=>mix(a[i*3+k],a[Math.min(n-1,i+1)*3+k],e)));
   for(const [k,q] of Object.entries(cw.q))z.K[k].quaternion.slerpQuaternions(q[i],q[Math.min(n-1,i+1)],e);
   z.K.root.position.copy(z.spocz.root).add(v(cw.root,_a)); z.uP.value=u; z.uB.value=.70+.55*u; korekta(z,id,u);
-  ['foot_l','foot_r'].forEach((k,j)=>{z.K[k].getWorldPosition(z.uF.value[j]);z.uF.value[j].z+=.05});
+  ['foot_l','foot_r','hand_l','hand_r'].forEach((k,j)=>{const p=z.uF.value[j]; z.K[k].getWorldPosition(p); p.z+=.05; p.y=Math.min(1,Math.max(0,1-(p.y-z.pod.position.y-.12)/.3))});
   for(const [k,s] of [['x','l'],['y','r']]){const b=z.K['upper_arm_'+s]; b.updateWorldMatrix(true,false); _d.set(s==='l'?.45:-.45,-.89,0).transformDirection(b.matrixWorld); z.uR.value[k]=Math.min(1,Math.max(0,(_d.y+.8)/.75))}
   z.uNg.value=Math.min(1,Math.max(0,(2*Math.acos(Math.min(1,Math.abs(z.K.thigh_l.quaternion.w)))/RAD-15)/30));
   if(cw.drazek){v(cw.drazek,_b); z.jazda.drazek.position.copy(_b); z.jazda.stos.position.y=cw.stos?mix(cw.stos[i],cw.stos[Math.min(n-1,i+1)],e):cw.drazek[1]-_b.y; z.linki.forEach(l=>roz(l.m,l.a,l.b?_a.copy(l.b).setY(l.b.y+z.jazda.stos.position.y):_b));
     for(const l of z.liny){const h=z.K['hand_'+l.s], g=l.s==='r'?1:-1, o=z.ruchy.dlon.offset, w=z.ruchy.dlon.os; h.updateWorldMatrix(true,false); roz(l.m,_b,_a.set((o[0]+w[0]*l.t)*g,o[1]+w[1]*l.t,o[2]+w[2]*l.t).applyMatrix4(h.matrixWorld))}}
+  for(const l of z.bramy){ /* linka z bramy: kółko -> zaczep przed dłonią -> oba końce uchwytu */
+    const h=z.K['hand_'+l.s], g=l.s==='r'?1:-1, o=z.ruchy.dlon.offset, w=z.ruchy.dlon.os, k=t=>new T.Vector3((o[0]+w[0]*t)*g,o[1]+w[1]*t,o[2]+w[2]*t).applyMatrix4(h.matrixWorld); h.updateWorldMatrix(true,false);
+    const d=k(0), c=l.a.clone().sub(d).normalize().multiplyScalar(.16).add(d); roz(l.k[0],l.a,c); roz(l.k[1],c,k(-.072)); roz(l.k[2],c,k(.072))}
   if(cw.ram){const j=Math.min(n-1,i+1), qa=new T.Quaternion(...cw.ram.slice(i*7+3,i*7+7)), qb=new T.Quaternion(...cw.ram.slice(j*7+3,j*7+7)), p=[0,1,2].map(k=>mix(cw.ram[i*7+k],cw.ram[j*7+k],e)); qa.slerp(qb,e);
     z.jazda.ram_r.position.set(...p); z.jazda.ram_r.quaternion.copy(qa); z.jazda.ram_l.position.set(-p[0],p[1],p[2]); z.jazda.ram_l.quaternion.set(qa.x,-qa.y,-qa.z,qa.w)}
 }
